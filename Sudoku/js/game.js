@@ -17,7 +17,7 @@ import { CELLS, PEERS, UNITS } from "./grid.js";
 import { MAX_MISTAKES, MAX_HINTS, LEVELS } from "./config.js";
 import { candidates, nextStep, applyStep } from "./techniques.js";
 import { coachChain } from "./coach.js";
-import { analyzeNotes } from "./notes.js";
+import { analyzeNotes, fixedNotes } from "./notes.js";
 
 const bit = (d) => 1 << (d - 1);
 
@@ -152,6 +152,14 @@ export const coachGrid = (s) => s.givens.map((g, i) => (isLocked(s, i) ? cellVal
 
 // What the Coach can say about the current notes; see notes.js.
 export const notesReport = (s) => analyzeNotes(coachGrid(s), s.notes, s.solution);
+
+// "Fix notes" on the Coach's check page: repairs the faulty cells (notes.js), free of
+// cost. The only case in which the Coach writes into the notes. Returns true if done.
+export function fixNotes(s, errors) {
+  if (!coachAvailable(s) || hasWrong(s)) return false;
+  s.notes = fixedNotes(coachGrid(s), s.notes, errors);
+  return true;
+}
 
 // Coach chain for the current game, starting from the removals verified in the notes.
 export const coachSteps = (s) => coachChain(coachGrid(s), { verified: notesReport(s).verified });

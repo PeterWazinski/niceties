@@ -369,6 +369,31 @@ function missingFrom(shown, notes) {
   return missing;
 }
 
+// The page "Check your notes" for the mistakes of notes.js: the faulty cells, their
+// impossible digits struck through, the digits that block them ringed. It never
+// names a missing correct digit.
+export function checkPage(errors, { lang = DEFAULT_LANG, notes }) {
+  const tr = (key, values) => t(lang, key, values);
+  const name = cellNamer(lang);
+  const sentences = [];
+  const shown = {}, removed = [], blockers = new Set();
+  for (const { cell, impossible, missing } of errors) {
+    for (const { digit, blocker } of impossible) {
+      sentences.push(tr("coach.check.impossible", { cell: name(cell), d: digit, from: name(blocker) }));
+      shown[cell] = notes[cell];
+      removed.push({ cell, digit });
+      blockers.add(blocker);
+    }
+    if (missing) sentences.push(tr("coach.check.missing", { cell: name(cell) }));
+  }
+  return {
+    kind: "check", step: 0, steps: 0, part: null, title: tr("coach.check.title"), level: "", partName: "",
+    text: sentences.map(cap).join(" "), note: "", counter: "",
+    marks: marks({ keyCells: errors.map((e) => e.cell), shown, removed, blockers: [...blockers], asNotes: true }),
+    last: false, skip: true, button: "fixNotes"
+  };
+}
+
 // The pages of a chain, in the order shown. Each page: { step, steps, part, title,
 // level, partName, text, note, counter, marks, last }; marks.missing (and a sentence)
 // name shown candidates that the user's `notes` lack. A chain without steps gives
@@ -377,7 +402,7 @@ export function coachPages(chain, { lang = DEFAULT_LANG, notes = [] } = {}) {
   const tr = (key, values) => t(lang, key, values);
   const count = chain.steps.length;
   if (!count) {
-    return [{ step: 0, steps: 0, part: null, title: tr("coach"), level: "", partName: "", text: tr("coach.none"), note: "", counter: "", marks: null, last: true }];
+    return [{ step: 0, steps: 0, part: null, title: tr("coach"), level: "", partName: "", text: tr("coach.none"), note: "", counter: "", marks: null, last: true, button: "fill" }];
   }
   const name = cellNamer(lang);
   const pages = [];
@@ -393,11 +418,12 @@ export function coachPages(chain, { lang = DEFAULT_LANG, notes = [] } = {}) {
         note: step.eliminations ? tr("coach.prep") : "",
         counter: count > 1 ? tr("coach.step", { k: k + 1, n: count }) : "",
         marks: { ...step.stages[part], missing },
-        last: false
+        last: false,
+        button: "next"
       });
     }
   });
-  pages[pages.length - 1].last = true;
+  Object.assign(pages[pages.length - 1], { last: true, button: "fill" });
   return pages;
 }
 

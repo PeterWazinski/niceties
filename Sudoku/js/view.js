@@ -53,7 +53,8 @@ function template() {
       </div>
       <div class="numpad" id="numpad" role="group" data-t-label="numbers">${nums}</div>
       <section class="coach-panel" id="coach-panel" data-t-label="coach" hidden>
-        <p class="coach-title" id="coach-title"></p>
+        <div class="coach-head"><p class="coach-title" id="coach-title"></p>
+          <button type="button" class="btn" id="coach-skip" hidden data-t="skip"></button></div>
         <p class="coach-text" id="coach-text" tabindex="0"><span class="coach-note" id="coach-note"></span><strong class="coach-part" id="coach-part"></strong><span id="coach-body"></span></p>
       </section>
       <p class="tip" id="tip" hidden data-t="tip"></p>
@@ -101,7 +102,7 @@ function cellLabel(lang, state, i, coach) {
   parts.push(tr("cell.empty"));
   if (coach && coach.labels[i]) parts.push(tr("cell.label", { letter: coach.labels[i] }));
   if (coach && i in coach.shown) {
-    parts.push(tr("cell.cands", { digits: digitsIn(coach.shown[i]).join(" ") }));
+    parts.push(tr(coach.asNotes ? "cell.notes" : "cell.cands", { digits: digitsIn(coach.shown[i]).join(" ") }));
     const removed = coach.removed.filter((e) => e.cell === i).map((e) => e.digit);
     if (removed.length) parts.push(tr("cell.removed", { digits: removed.join(" ") }));
     if (coach.missing && coach.missing[i]) parts.push(tr("cell.missing", { digits: digitsIn(coach.missing[i]).join(" ") }));
@@ -129,7 +130,7 @@ export function createView(root, handlers = {}) {
     app: $(".app"), board: $("#board"), numpad: $("#numpad"), mistakes: $("#mistakes"),
     level: $("#level"), scheme: $("#scheme"), newGame: $("#new-game"), hint: $("#hint"), tip: $("#tip"), notice: $("#notice"),
     coach: $("#coach"), coachClose: $("#coach-close"), coachNext: $("#coach-next"), coachPanel: $("#coach-panel"),
-    coachTitle: $("#coach-title"), coachText: $("#coach-text"), coachNote: $("#coach-note"), coachPart: $("#coach-part"), coachBody: $("#coach-body"), helpDots: $("#help-dots"), helpText: $("#help-text"),
+    coachTitle: $("#coach-title"), coachText: $("#coach-text"), coachNote: $("#coach-note"), coachPart: $("#coach-part"), coachSkip: $("#coach-skip"), coachBody: $("#coach-body"), helpDots: $("#help-dots"), helpText: $("#help-text"),
     confetti: $("#confetti"), shockwave: $("#shockwave"), live: $("#live"), overlay: $("#overlay"), dialogTitle: $("#dialog-title"), dialogText: $("#dialog-text"), dialogBy: $("#dialog-by"),
     dialogNew: $("#dialog-new"), dialogCancel: $("#dialog-cancel"), preparing: $("#preparing")
   };
@@ -176,6 +177,7 @@ export function createView(root, handlers = {}) {
   el.coach.addEventListener("click", () => handlers.onCoach && handlers.onCoach());
   el.coachNext.addEventListener("click", () => handlers.onCoachNext && handlers.onCoachNext());
   el.coachClose.addEventListener("click", () => handlers.onCoachClose && handlers.onCoachClose());
+  el.coachSkip.addEventListener("click", () => handlers.onCoachSkip && handlers.onCoachSkip());
   $("#lang").addEventListener("click", () => handlers.onLang && handlers.onLang());
   applyTexts();
 
@@ -257,6 +259,8 @@ export function createView(root, handlers = {}) {
       coachMarks = open ? page.marks : null;
       el.app.dataset.coach = open ? "open" : "";
       el.coachPanel.hidden = !open;
+      el.coachSkip.hidden = !(open && page.skip);
+      el.coachPanel.classList.toggle("check", !!(open && page.skip));
       el.numpad.hidden = open;
       el.hint.hidden = open;
       el.coach.hidden = open;
@@ -270,7 +274,7 @@ export function createView(root, handlers = {}) {
         setText(el.coachPart, page.partName ? `${page.partName}: ` : "");
         setText(el.coachBody, page.text);
         el.coachText.scrollTop = 0;
-        setText(el.coachNext, tr(page.last ? "fill" : "next"));
+        setText(el.coachNext, tr(page.button));
       }
       paintCoach();
       cells.forEach((c, i) => setAttr(c, "aria-label", lastState ? cellLabel(lang, lastState, i, coachMarks) : c.getAttribute("aria-label")));

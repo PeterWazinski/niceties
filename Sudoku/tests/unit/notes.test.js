@@ -4,8 +4,10 @@ import { CELLS } from "../../js/grid.js";
 import { createRng } from "../../js/rng.js";
 import { generate } from "../../js/generator.js";
 import { candidates } from "../../js/techniques.js";
-import { coachChain, coachPages } from "../../js/coach.js";
-import { provenRemovals, analyzeNotes } from "../../js/notes.js";
+import { coachChain, coachPages, checkPage } from "../../js/coach.js";
+import { provenRemovals, analyzeNotes, fixedNotes } from "../../js/notes.js";
+import { newGame, notesReport, fixNotes, serialize, deserialize } from "../../js/game.js";
+import { PEERS } from "../../js/grid.js";
 import { NOTES_MIN_CELLS } from "../../js/config.js";
 import { notedPosition } from "./note-positions.js";
 
@@ -128,4 +130,87 @@ test("batch with random notes: the Coach stays correct and its proofs complete",
     }
   }
   assert.ok(fromNotes > 0, "some proof relied on the notes");
+});
+
+// an empty cell and a digit that already stands among its peers
+function impossibleIn(grid) {
+  const cell = grid.findIndex((v) => !v);
+  const blocker = PEERS[cell].find((j) => grid[j]);
+  return { cell, blocker, digit: grid[blocker] };
+}
+
+test("an impossible note digit is a mistake in every style", () => {
+  const { grid, solution } = notedPosition();
+  const { cell, digit } = impossibleIn(grid);
+  const notes = new Array(CELLS).fill(0);
+  notes[cell] = bit(digit);
+  const report = analyzeNotes(grid, notes, solution);
+  assert.equal(report.looksComplete, false);
+  assert.equal(report.errors.length, 1);
+  assert.equal(report.errors[0].cell, cell);
+  assert.equal(report.errors[0].missing, false, "partial notes: a missing digit is not reported");
+  assert.deepEqual(report.errors[0].impossible.map((e) => e.digit), [digit]);
+  assert.equal(grid[report.errors[0].impossible[0].blocker], digit);
+  assert.equal(fixedNotes(grid, notes, report.errors)[cell], 0);
+});
+
+test("a missing correct digit is a mistake only if the notes look complete", () => {
+  const { grid, full, notes, solution, chain } = notedPosition();
+  const cell = grid.findIndex((v, i) => !v && !chain.steps[0].removed.some((e) => e.cell === i));
+  const mine = notes.slice();
+  mine[cell] &= ~bit(solution[cell]);
+  const report = analyzeNotes(grid, mine, solution);
+  assert.deepEqual(report.errors, [{ cell, impossible: [], missing: true }]);
+  const fixed = fixedNotes(grid, mine, report.errors);
+  assert.ok(fixed[cell] & bit(solution[cell]), "the correct digit is back");
+  for (let i = 0; i < CELLS; i++) if (i !== cell) assert.equal(fixed[i], mine[i], "other cells untouched");
+  assert.deepEqual(analyzeNotes(grid, fixed, solution).errors, []);
+  const few = new Array(CELLS).fill(0);
+  few[cell] = full[cell] & ~bit(solution[cell]);
+  assert.deepEqual(analyzeNotes(grid, few, solution).errors, []);
+});
+
+test("Fix notes keeps the removals the user made and the techniques prove", () => {
+  const { grid, full, notes, solution, chain } = notedPosition();
+  const { cell } = chain.steps[0].removed[0];
+  const mine = notes.slice();
+  mine[cell] &= ~bit(solution[cell]);
+  const report = analyzeNotes(grid, mine, solution);
+  const fixed = fixedNotes(grid, mine, report.errors);
+  const gone = chain.steps[0].removed.filter((e) => e.cell === cell);
+  for (const e of gone) assert.equal(fixed[cell] & bit(e.digit), 0, "stays removed");
+  assert.ok(fixed[cell] & bit(solution[cell]));
+  assert.equal(fixed[cell] & ~full[cell], 0, "only digits the board allows");
+});
+
+test("check page: names every mistake, never the missing digit, in both languages", () => {
+  const notes = new Array(CELLS).fill(0);
+  notes[0] = bit(7);
+  const errors = [{ cell: 0, impossible: [{ digit: 7, blocker: 8 }], missing: false }, { cell: 40, impossible: [], missing: true }];
+  const page = checkPage(errors, { notes });
+  assert.equal(page.title, "Check your notes");
+  assert.equal(page.text, "Row 1, column 1 can't be 7: there is a 7 in row 1, column 9. The correct digit is missing from your notes in row 5, column 5.");
+  assert.deepEqual([page.button, page.skip, page.last], ["fixNotes", true, false]);
+  assert.deepEqual(page.marks.keyCells, [0, 40]);
+  assert.deepEqual(page.marks.shown, { 0: bit(7) });
+  assert.deepEqual(page.marks.removed, [{ cell: 0, digit: 7 }]);
+  assert.deepEqual(page.marks.blockers, [8]);
+  assert.equal(checkPage(errors, { notes, lang: "de" }).text,
+    "Reihe 1, Spalte 1 kann keine 7 sein: In Reihe 1, Spalte 9 steht schon eine 7. In deinen Notizen zu Reihe 5, Spalte 5 fehlt die richtige Ziffer.");
+});
+
+test("game: Fix notes costs nothing, survives a save, and is refused in a lost game", () => {
+  const { puzzle, grid } = notedPosition();
+  const s = newGame(puzzle);
+  for (let i = 0; i < CELLS; i++) if (!puzzle.givens[i] && grid[i]) s.entries[i] = grid[i];
+  const { cell, digit } = impossibleIn(grid);
+  s.notes[cell] = bit(digit);
+  const { errors } = notesReport(s);
+  const lost = { ...s, notes: s.notes.slice(), lost: true };
+  assert.equal(fixNotes(lost, errors), false);
+  assert.equal(lost.notes[cell], bit(digit));
+  assert.equal(fixNotes(s, errors), true);
+  assert.equal(s.notes[cell], 0);
+  assert.deepEqual([s.hints, s.mistakes], [0, 0]);
+  assert.deepEqual(deserialize(serialize(s)).notes, s.notes);
 });

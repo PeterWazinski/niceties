@@ -20,14 +20,19 @@ Specification: [design/PRD.md](design/PRD.md) · plan: [design/implementation.md
   that row, column and box. The first time, a small tip explains this.
 - **Hint**: the selected empty cell (or the next logical cell) slowly shows its
   digit.
-- **Coach**: explains the easiest next move on the whole board, step by step. The
-  cells involved show their candidates; candidates that a step removes are red
-  and struck through, the deciding ones bold. Often no cell can be filled
-  directly: then some steps only remove candidates ("Step 1 of 3"), each confirmed
-  with **Next**; the last step, a single, is confirmed with **Fill**, which places
-  the digit. **Close** stops
-  at any time and costs nothing. Your own notes are hidden while coaching and come
-  back unchanged.
+- **Coach**: explains the easiest next move on the whole board, each step in three
+  screens: **Look** (where to look), **Why** (the proof: blocking digits are
+  ringed, ruled-out cells crossed) and **Result**. The cells involved show their
+  candidates; candidates that a step removes are red and struck through, the
+  deciding ones bold. Often no cell can be filled directly: then some steps only
+  remove candidates ("Step 1 of 3"). **Next** moves on; **Fill** on the last screen
+  places the digit. **Close** stops at any time and costs nothing.
+- **Your notes and the Coach:** you can keep notes any way you like. Candidates you
+  have correctly removed are accepted, and the Coach skips those steps. Candidates
+  it shows that you have not noted get a dashed frame. If a noted digit cannot
+  stand there, or (when your notes list all candidates) the correct digit is
+  missing, the Coach first asks you to **Check your notes**: **Fix notes** repairs
+  them, **Skip** leaves them. This costs nothing.
 - **Helps:** Hint and Coach share four helps per game, shown as four dots between
   the two buttons (a filled dot is a used help). After the fourth both buttons do
   nothing.
@@ -53,7 +58,7 @@ Specification: [design/PRD.md](design/PRD.md) · plan: [design/implementation.md
 - Your colour scheme, language, level and the complete game in progress
   (including notes and mistakes) are remembered in the browser.
 - Keyboard (desktop): arrow keys move, `1`–`9` enter a digit, `Shift+1`–`9`
-  toggle a note, `H` gives a hint, `C` opens the Coach (`Enter` = Next/Fill,
+  toggle a note, `H` gives a hint, `C` opens the Coach (`Enter` = Next/Fill/Fix notes,
   `Esc` closes it), `Esc` cancels a question.
 
 | Level | Clues | Hardest technique needed |
@@ -127,7 +132,7 @@ css/base.css, css/themes.css      layout / colour schemes (CSS variables)
 js/                               game logic (pure) and the DOM layer
   grid, rng, solver, symmetry     geometry, seeded random, bitmask solver, symmetries
   techniques, generator           human solving techniques, puzzle generation + grading
-  coach                           Coach chain, pruning, board marks and explanation texts
+  coach, proof, notes             Coach chain and pages, the proofs, judging the user's notes
   i18n                            every text in English and German, device-language detection
   quotes                          Star Wars quotes for the popups (generated), shuffled deck
   generator.worker, generator-client, pool

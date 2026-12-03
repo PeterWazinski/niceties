@@ -367,3 +367,7 @@ Gate → commit `Sudoku: phase 9 – polish, accessibility and release`.
   itself after a new version and the game survives, no reload loop; the install
   bypasses the HTTP cache; the cache-version test now waits for the settled state
   (the self-reload re-registers the worker). `VERSION` 15.
+
+- [x] **Coach explanations and verified notes, slower shockwave** (2026-12-03): own
+  plan [implementation-explain.md](implementation-explain.md), PRD 3.4.1, 3.4.2,
+  round 9. Rollback tag `sudoku-before-coach-notes`. `VERSION` 21.

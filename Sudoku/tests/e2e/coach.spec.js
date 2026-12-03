@@ -4,7 +4,9 @@ import { openGame, cell, values, contrast } from "./helpers.js";
 import { num, waitIdle, useHint, keepWrong, mistakes, wrongFor, puzzleFor, emptyIndices, hold } from "./play-helpers.js";
 import { positionWhere, beginnerPosition, expertPosition, masterPosition, openPosition, panel, helpsUsed, pagesOf, toPage, runThrough } from "./coach-helpers.js";
 import { techniqueLevel, candidates } from "../../js/techniques.js";
-import { coachSteps, newGame } from "../../js/game.js";
+import { coachSteps, newGame, notesReport } from "../../js/game.js";
+import { checkPage } from "../../js/coach.js";
+import { PEERS } from "../../js/grid.js";
 import { notedPosition } from "../unit/note-positions.js";
 
 test.use({ reducedMotion: "reduce" });
@@ -177,12 +179,93 @@ test("a candidate missing from the notes is framed and named", async ({ page }) 
   await openPosition(page, state);
   await page.locator("#coach").click();
   // a note digit that cannot stand there is a mistake: leave the notes as they are
-  if (await page.locator("#coach-skip").isVisible()) await page.locator("#coach-skip").click();
+  await page.locator("#coach-skip").click();
   await toPage(page, k);
   await expect(page.locator("#coach-body")).toContainText("Not in your notes (dashed)");
   const frame = await cell(page, target).locator(".cands .missing").first().evaluate((e) => getComputedStyle(e).outlineStyle);
   expect(frame).toBe("dashed");
   await expect(cell(page, target)).toHaveAttribute("aria-label", /not in your notes: \d/);
+});
+
+// the noted game with one impossible digit added to the notes of one cell
+function faultyGame() {
+  const { state } = notedGame();
+  const grid = state.givens.map((g, i) => g || state.entries[i]);
+  const target = grid.findIndex((v) => !v);
+  const digit = grid[PEERS[target].find((j) => grid[j])];
+  state.notes[target] |= 1 << (digit - 1);
+  return { state, target, digit };
+}
+const noteText = (page, i) => cell(page, i).locator(".notes").textContent();
+
+test("check your notes: the mistake is shown; Fix notes repairs it for free and coaching goes on", async ({ page }) => {
+  const { state, target, digit } = faultyGame();
+  const check = checkPage(notesReport(state).errors, { notes: state.notes });
+  await openPosition(page, state);
+  await page.locator("#coach").click();
+  await expect(page.locator("#coach-title")).toHaveText("Check your notes");
+  await expect(page.locator("#coach-body")).toHaveText(check.text);
+  await expect(page.locator("#coach-next")).toHaveText("Fix notes");
+  await expect(page.locator("#coach-next")).toBeFocused();
+  await expect(page.locator("#coach-skip")).toBeVisible();
+  expect((await page.locator("#coach-skip").boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await expect(cell(page, target)).toHaveClass(/coach-key/);
+  await expect(cell(page, target).locator(".cands .removed")).toHaveText(String(digit));
+  await expect(page.locator(".cell.coach-block")).toHaveCount(check.marks.blockers.length);
+  await expect(page.locator("#live")).toContainText("Check your notes");
+  const m = await page.evaluate(() => ({ h: document.documentElement.scrollHeight <= innerHeight, w: document.documentElement.scrollWidth <= innerWidth }));
+  expect(m).toEqual({ h: true, w: true });
+  await page.locator("#coach-next").click();
+  await expect(page.locator("#coach-title")).not.toHaveText("Check your notes");
+  await expect(page.locator("#coach-skip")).toBeHidden();
+  await page.locator("#coach-close").click();
+  expect(await noteText(page, target)).not.toContain(String(digit));
+  expect(await helpsUsed(page)).toBe("0");
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("sudoku.game")).notes);
+  expect(saved[target] & (1 << (digit - 1))).toBe(0);
+});
+
+test("check your notes: Skip and Close leave the notes as they are", async ({ page }) => {
+  const { state, target } = faultyGame();
+  await openPosition(page, state);
+  const before = await noteText(page, target);
+  await page.locator("#coach").click();
+  await page.locator("#coach-close").click();
+  await expect(panel(page)).toBeHidden();
+  expect(await noteText(page, target)).toBe(before);
+  await page.locator("#coach").click();
+  await page.locator("#coach-skip").click();
+  await expect(page.locator("#coach-title")).not.toHaveText("Check your notes");
+  await expect(page.locator("#coach-skip")).toBeHidden();
+  await page.locator("#coach-close").click();
+  expect(await noteText(page, target)).toBe(before);
+  expect(await helpsUsed(page)).toBe("0");
+});
+
+test("check your notes: a missing correct digit is reported without naming it; Enter fixes", async ({ page }) => {
+  const { state } = notedGame();
+  const target = state.notes.findIndex((m) => m);
+  state.notes[target] &= ~(1 << (state.solution[target] - 1));
+  await openPosition(page, state);
+  await page.keyboard.press("c");
+  const r = Math.floor(target / 9) + 1, c = (target % 9) + 1;
+  await expect(page.locator("#coach-body")).toHaveText(`The correct digit is missing from your notes in row ${r}, column ${c}.`);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#coach-title")).not.toHaveText("Check your notes");
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("sudoku.game")).notes);
+  expect(saved[target] & (1 << (state.solution[target] - 1))).toBeTruthy();
+});
+
+test("check your notes on a short landscape screen and in German: everything fits", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  const { state } = faultyGame();
+  await openPosition(page, state);
+  await page.locator("#coach").click();
+  await page.locator("#lang").click();
+  await expect(page.locator("#coach-title")).toHaveText("Prüfe deine Notizen");
+  await expect(page.locator("#coach-next")).toHaveText("Korrigieren");
+  await expect(page.locator("#coach-skip")).toHaveText("Überspringen");
+  for (const sel of ["#coach-next", "#coach-close", "#coach-skip"]) await expect(page.locator(sel)).toBeInViewport();
 });
 
 test("cell names: long on first mention, short afterwards (texts as computed by the engine)", async ({ page }) => {

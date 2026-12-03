@@ -307,14 +307,14 @@ digits are chosen so that few digits explain many cells.
 
 | Technique | Look | Why | Result |
 |---|---|---|---|
-| Naked single | "Look at A. Which digits can still go there?" | the other eight digits, grouped: "Already in its row: 1, 4. In its column: …. In its box: …." plus removals | "Only d is left, so A is d." |
+| Naked single | "Which digits can still go into A?" | the other eight digits, grouped: "Already in its row: 1, 4. In its column: …. In its box: …." plus removals | "Only d is left, so A is d." |
 | Hidden single | "U still needs a d. Its empty cells are …. Where can the d go?" | one reason per ruled-out cell or group | "Only A is left in U, so A is d." |
 | Pointing | "Where can the d go in box b?" | reasons for the other empty cells of the box; "So in box b the d is in A or B, both in U." | "Whichever it is, U gets its d inside box b. So remove d from C." |
 | Claiming | "Where can the d go in U?" | reasons; "So in U the d is in A or B, both in box b." | "Whichever it is, box b gets its d inside U. So remove d from C." |
-| Naked pair / triple | "In U, look at A and B. Which digits can they still hold?" | "A: 2 or 8. B: 2 or 8. Two cells share just two digits, so these digits are used up there." | "No other cell of U can be 2 or 8. Remove: …." |
+| Naked pair / triple | "Which digits can A and B in U still hold?" | "A: 2 or 8. B: 2 or 8. Two cells share just two digits, so these digits are used up there." | "No other cell of U can be 2 or 8. Remove: …." |
 | Hidden pair / triple | "In U, where can d1 and d2 go?" | reasons for the other empty cells; "So d1 and d2 must go into A and B." | "A and B are taken by d1 and d2. Remove all other candidates: …." |
-| X-Wing / Swordfish | "Look at the d in rows r1 and r2." | reasons; per line "In row r1 the d is in A or B." | "Each of these rows needs its own d, in different columns, so together they use up the d of columns c1 and c2. Remove d from …." |
-| XY-Wing | "Look at A (2 or 9), B (2 or 3) and C (9 or 3). B and C each share a row, column or box with A." | "If A is 2, B must be 3. If A is 9, C must be 3. Either way B or C is 3." | "A cell that shares a row, column or box with both B and C can never be 3. Remove 3 from …." |
+| X-Wing / Swordfish | "Where can the d go in each of rows r1 and r2?" | reasons; per line "In row r1 the d is in A or B." | "Each of these rows needs its own d, in different columns, so together they use up the d of columns c1 and c2. Remove d from …." |
+| XY-Wing | "Three cells with two candidates each: A (2 or 9), B (2 or 3), C (9 or 3). B and C each share a row, column or box with A." | "If A is 2, B must be 3. If A is 9, C must be 3. Either way B or C is 3." | "A cell that shares a row, column or box with both B and C can never be 3. Remove 3 from …." |
 
 **Situations.**
 
@@ -485,7 +485,7 @@ notices, the Coach explanations and all screen-reader texts (labels, announcemen
 | This step removes candidates; no cell can be filled yet. | Dieser Schritt entfernt Kandidaten; noch kann kein Feld gefüllt werden. |
 | No technique from the list applies here. | Hier hilft keine Technik aus der Liste. |
 | Look / Why / Result | Schau hin / Warum / Ergebnis |
-| Check your notes · Fix notes · Skip | Prüfe deine Notizen · Notizen korrigieren · Überspringen |
+| Check your notes · Fix notes · Skip | Prüfe deine Notizen · Korrigieren · Überspringen |
 
 **German texts (screen readers).**
 
@@ -502,7 +502,7 @@ notices, the Coach explanations and all screen-reader texts (labels, announcemen
 **German Coach explanations** follow the same three parts and the same content as
 the English ones in 3.4.1; the exact texts are in the German table of `i18n.js`.
 Part names: **Schau hin / Warum / Ergebnis**; the check screen is **"Prüfe deine
-Notizen"** with **Notizen korrigieren** and **Überspringen**.
+Notizen"** with **Korrigieren** and **Überspringen**.
 
 ### 3.9 Star Wars quotes in the dialogs
 

@@ -108,22 +108,33 @@ Tests:
 
 Gate → commit `Sudoku: explain phase E4 – verified notes`.
 
-## Phase E5 – Check your notes, docs
+## Phase E5 – Check your notes, docs ✅ 2026-12-03
 
-- [ ] `notes.js`: mistakes (impossible digits; missing correct digit if the notes look
+- [x] `notes.js`: mistakes (impossible digits; missing correct digit if the notes look
   complete); `game.js`: `fixNotes`
-- [ ] Check screen with **Fix notes** / **Skip** / Close, board marks, both languages,
+- [x] Check screen with **Fix notes** / **Skip** / Close, board marks, both languages,
   keyboard, free of cost
-- [ ] README, `CLAUDE.md` code map, traceability below
+- [x] README, `CLAUDE.md` code map, traceability below
 
 Tests:
-- [ ] unit: both kinds of mistake, partial style not reported, Fix keeps proven
+- [x] unit: both kinds of mistake, partial style not reported, Fix keeps proven
   removals the user made and never removes a correct digit; texts never name the
   missing digit
-- [ ] e2e: Fix, Skip and Close; no help used; saved after Fix; axe scan of the check
+- [x] e2e: Fix, Skip and Close; no help used; saved after Fix; axe scan of the check
   screen; German layout; offline
 
 Gate → commit `Sudoku: explain phase E5 – check your notes`.
+
+## Acceptance traceability (PRD 9, criterion 11)
+
+| Part | Test(s) |
+|---|---|
+| Look / Why / Result per technique | unit coach (singles, pointing/claiming, subsets, fish, XY-Wing; batch proofs), unit i18n (German); e2e coach (Beginner/Expert/Master, XY-Wing letters) |
+| Proof on the board | e2e coach (blocking ring, crosses, labels) |
+| Verified notes, notes visible | unit notes; e2e coach (verified notes, missing candidates) |
+| Check your notes, Fix / Skip / Close | unit notes; e2e coach (check your notes ×4); a11y (check screen) |
+| Slower shockwave | unit shockwave; e2e shockwave |
+| Offline | unit pwa (precache); e2e offline |
 
 ## Still to do on the real devices
 

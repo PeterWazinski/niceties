@@ -121,7 +121,7 @@ test("naked single: three parts with every blocking digit", () => {
   assert.deepEqual(explain(step), {
     title: "Naked Single", level: "Youngling",
     parts: {
-      look: "Look at row 1, column 1. Which digits can still go there?",
+      look: "Which digits can still go into row 1, column 1?",
       why: "Already in its row: 1, 2 and 3. Already in its column: 4, 5 and 6. Already in its box: 7 and 8.",
       result: "Only 9 is left, so r1c1 is 9."
     }
@@ -229,12 +229,12 @@ const partsOf = (name) => explain(POSITIONS[name]()).parts;
 
 test("texts: pointing and claiming", () => {
   assert.deepEqual(partsOf("pointing"), {
-    look: "Look at box 1. Where can the 5 go in it?",
+    look: "Where can the 5 go in box 1?",
     why: "The 5 in row 1, column 9 rules out row 1, column 2. So in box 1 the 5 is in row 1, column 1 or row 2, column 1, all in column 1.",
     result: "Whichever it is, column 1 gets its 5 inside box 1. So remove the 5 from row 5, column 1."
   });
   assert.deepEqual(partsOf("claiming"), {
-    look: "Look at row 5. Where can the 2 go in it?",
+    look: "Where can the 2 go in row 5?",
     why: "The 2 in row 1, column 9 rules out row 5, column 9. So in row 5 the 2 is in row 5, column 1 or row 5, column 2, all in box 4.",
     result: "Whichever it is, box 4 gets its 2 inside row 5. So remove the 2 from row 4, column 1."
   });
@@ -243,7 +243,7 @@ test("texts: pointing and claiming", () => {
 
 test("texts: subsets", () => {
   assert.deepEqual(partsOf("nakedPair"), {
-    look: "In row 2, look at row 2, column 3 and row 2, column 7. Which digits can they still hold?",
+    look: "Which digits can row 2, column 3 and row 2, column 7 in row 2 still hold?",
     why: "In r2c3: only 4 and 8. In r2c7: only 4 and 8. Two cells share just these two digits, 4 and 8, so they are used up there, whichever goes where.",
     result: "No other cell of row 2 can be 4 or 8. Remove: 4 and 8 from row 2, column 1."
   });
@@ -258,7 +258,7 @@ test("texts: fish", () => {
   assert.deepEqual(explain(POSITIONS.xWing()), {
     title: "X-Wing", level: "Jedi",
     parts: {
-      look: "Look at the 7 in rows 2 and 5. Where can it go in each of them?",
+      look: "Where can the 7 go in each of rows 2 and 5?",
       why: "In row 2 the 7 is in row 2, column 2 or row 2, column 9. In row 5 the 7 is in row 5, column 2 or row 5, column 9.",
       result: "Rows 2 and 5 each need their own 7, in different ones of columns 2 and 9. So together they use up the 7 of columns 2 and 9. Remove the 7 from row 1, column 2."
     }
@@ -268,7 +268,7 @@ test("texts: fish", () => {
 test("texts: XY-Wing labels the three cells and walks through both cases", () => {
   const step = POSITIONS.xyWing();
   assert.deepEqual(explain(step).parts, {
-    look: "Look at three cells with two candidates each: A = row 3, column 3 (2 or 9), B = row 3, column 6 (6 or 9), C = row 6, column 3 (2 or 6). B and C each share a row, column or box with A.",
+    look: "Three cells with two candidates each: A = row 3, column 3 (2 or 9), B = row 3, column 6 (6 or 9), C = row 6, column 3 (2 or 6). B and C each share a row, column or box with A.",
     why: "If A is 9, B must be 6. If A is 2, C must be 6. Either way, B or C is 6.",
     result: "A cell that shares a row, column or box with both B and C can therefore never be 6. Remove the 6 from row 6, column 6."
   });

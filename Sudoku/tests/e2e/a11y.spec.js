@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { openGame, cell, values, peersOf } from "./helpers.js";
 import { num, enter, hold, mistakes, puzzleFor, emptyIndices, wrongFor, keepWrong, ackMistake, threeMistakes } from "./play-helpers.js";
 import { expertPosition, openPosition } from "./coach-helpers.js";
+import { PEERS } from "../../js/grid.js";
 
 test.use({ reducedMotion: "reduce" });
 
@@ -61,6 +62,20 @@ test("accessibility scan (axe): the Coach panel and its board marks in every col
   for (const s of SCHEMES) {
     await page.selectOption("#scheme", s);
     await scan(page, "scheme " + s + " (coach)");
+  }
+});
+
+test("accessibility scan (axe): the check of the notes", async ({ page }) => {
+  const { state } = expertPosition();
+  const grid = state.givens.map((g, i) => g || state.entries[i]);
+  const target = grid.findIndex((v) => !v);
+  state.notes[target] = 1 << (grid[PEERS[target].find((j) => grid[j])] - 1);
+  await openPosition(page, state);
+  await page.locator("#coach").click();
+  await expect(page.locator("#coach-skip")).toBeVisible();
+  for (const s of SCHEMES) {
+    await page.selectOption("#scheme", s);
+    await scan(page, "scheme " + s + " (check notes)");
   }
 });
 

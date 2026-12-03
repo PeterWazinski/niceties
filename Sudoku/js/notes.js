@@ -59,3 +59,16 @@ export function analyzeNotes(grid, notes, solution) {
   }
   return { noted: cells.length, complete, looksComplete, errors, verified };
 }
+
+// The notes after "Fix notes": a copy in which the faulty cells are repaired.
+// Impossible digits go; a cell lacking the correct digit gets all its candidates
+// back, except proven removals the user had already made.
+export function fixedNotes(grid, notes, errors) {
+  const cand = candidates(grid);
+  const proven = provenRemovals(grid);
+  const out = notes.slice();
+  for (const { cell, missing } of errors) {
+    out[cell] = missing ? cand[cell] & (notes[cell] | ~proven.mask[cell]) : notes[cell] & cand[cell];
+  }
+  return out;
+}

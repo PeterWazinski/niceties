@@ -126,7 +126,7 @@ test("German Coach: singles in three parts", () => {
   assert.deepEqual(de(ns), {
     title: "Naked Single", level: "Jüngling",
     parts: {
-      look: "Schau auf Reihe 1, Spalte 1. Welche Ziffern passen dort noch hinein?",
+      look: "Welche Ziffern passen noch in Reihe 1, Spalte 1?",
       why: "Schon in der Reihe: 1, 2 und 3. Schon in der Spalte: 4, 5 und 6. Schon im Block: 7 und 8.",
       result: "Nur die 9 bleibt übrig, also gehört in r1s1 die 9."
     }
@@ -141,7 +141,7 @@ test("German Coach: singles in three parts", () => {
 
 test("German Coach: pointing and claiming", () => {
   assert.deepEqual(de(POSITIONS.pointing()), { title: "Pointing", level: "Padawan", parts: {
-    look: "Schau auf Block 1. Wo kann die 5 darin stehen?",
+    look: "Wo kann die 5 in Block 1 stehen?",
     why: "Die 5 in Reihe 1, Spalte 9 schließt Reihe 1, Spalte 2 aus. Also steht die 5 in Block 1 in Reihe 1, Spalte 1 oder Reihe 2, Spalte 1, alle in Spalte 1.",
     result: "Egal in welchem Feld: Die 5 für Spalte 1 liegt damit in Block 1. Streiche die 5 in Reihe 5, Spalte 1."
   } });
@@ -150,7 +150,7 @@ test("German Coach: pointing and claiming", () => {
 
 test("German Coach: subsets", () => {
   assert.deepEqual(de(POSITIONS.nakedPair()).parts, {
-    look: "Schau in Reihe 2 auf Reihe 2, Spalte 3 und Reihe 2, Spalte 7. Welche Ziffern passen dort noch?",
+    look: "Welche Ziffern passen in Reihe 2 noch in Reihe 2, Spalte 3 und Reihe 2, Spalte 7?",
     why: "In r2s3: nur 4 und 8. In r2s7: nur 4 und 8. Zwei Felder teilen sich nur diese zwei Ziffern, 4 und 8. Sie sind dort vergeben, egal welche wohin kommt.",
     result: "Kein anderes Feld in Reihe 2 kann 4 oder 8 sein. Streiche: 4 und 8 in Reihe 2, Spalte 1."
   });

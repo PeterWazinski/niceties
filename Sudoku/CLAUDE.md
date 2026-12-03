@@ -5,7 +5,8 @@ commit after green tests) are in [../CLAUDE.md](../CLAUDE.md).
 
 - Specification: [design/PRD.md](design/PRD.md). Build log and checklists: [design/implementation.md](design/implementation.md);
   larger change requests have their own plan: [implementation-coach.md](design/implementation-coach.md) (Coach,
-  incl. the list of checks still to run on the dev notebook), [implementation-i18n.md](design/implementation-i18n.md) (German).
+  incl. the list of checks on real devices), [implementation-i18n.md](design/implementation-i18n.md) (German),
+  [implementation-explain.md](design/implementation-explain.md) (three-part explanations, verified notes).
   Read the relevant PRD section before changing behaviour, and update both files with the change.
 - Player-facing description: [README.md](README.md).
 
@@ -25,7 +26,8 @@ node tools/make-quotes.mjs                 # after editing design/quotes-en.md /
 - Pure logic, no DOM: `game.js` (state and rules: mistakes, hints, lock, notes, save/restore),
   `config.js` (all constants: `MAX_MISTAKES`, `MAX_HINTS`, animation times, levels), `grid.js`,
   `solver.js`, `techniques.js` (human solving techniques, also the hint engine), `coach.js` (Coach
-  chain, pruning, board marks, explanations), `i18n.js` (every text in English and German, `t()`,
+  chain, pruning, pages with text and board marks), `proof.js` (why a digit cannot go somewhere),
+  `notes.js` (judging the user's notes: verified removals, mistakes, fixing), `i18n.js` (every text in English and German, `t()`,
   device-language detection), `quotes.js` (Star Wars quotes for the popups, **generated** from
   `design/quotes-*.md` – never edit it by hand; shuffled deck), `generator.js`, `symmetry.js`,
   `rng.js`, `highlight.js`.
@@ -52,8 +54,9 @@ node tools/make-quotes.mjs                 # after editing design/quotes-en.md /
   (encouraging), `mistake2` (warning), `lost`, `won`; real film lines carry a speaker line. Levels are
   displayed as Youngling / Padawan / Jedi (ids stay `beginner` / `expert` / `master`).
 - Hint and Coach share at most 4 helps per game, shown as four dots between the two buttons (filled =
-  used); the Coach explains the easiest next move step by step (Next per elimination, Fill at the end,
-  Close is free). New game resets mistakes and helps.
+  used); the Coach explains the easiest next move step by step (Look / Why / Result per step, Fill at
+  the end, Close is free). It uses removals proven in the user's notes and offers to fix note mistakes
+  (PRD 3.4.2), which is the only time it writes into notes. New game resets mistakes and helps.
 - Texts: never write a user-visible or screen-reader string in the code; add a key to both tables in
   `i18n.js` (the unit tests check that every key used exists and that German has every key). Quotes
   go into `design/quotes-en.md` and `quotes-de.md` (same numbering), then `node tools/make-quotes.mjs`;
@@ -89,8 +92,8 @@ Behaviour must stay exactly the same; the existing unit and e2e tests are the sa
   `finish()`, `stop()`, frame loop): extract a shared `canvas-effect.js`.
 - [ ] `controller.js`: the animation pattern (duration from `reducedMotion()`, `animating = true`,
   `view.setBusy(true)`, `setTimeout` to unblock) appears 4× – one helper.
-- [ ] `controller.js`: building the Coach texts (`cellNamer` + `explain` per step) appears 2×
-  (`startCoach`, `toggleLang`) – one function.
+- [x] `controller.js`: building the Coach texts appeared 2× – now `coachPages` / `checkPage`
+  in `coach.js` (2026-12-03).
 - [ ] Dead code: `TECHNIQUE_TITLES` in `coach.js` (titles come from `i18n.js`; only a test uses it).
   Test-only exports: `parseGrid` / `gridToString` (`grid.js`), `QUOTE_LISTS` (`quotes.js`) – keep
   or move to test helpers.

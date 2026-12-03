@@ -3,9 +3,9 @@
 import { createView } from "./view.js";
 import {
   newGame, select, enterDigit, toggleNote, clearCell, hint, hasWrong, isWrong,
-  coachSteps, coachAvailable, clearWrongForCoach, coachFallback, coachFill
+  coachSteps, coachAvailable, clearWrongForCoach, coachFallback, coachFill, notesReport, fixNotes
 } from "./game.js";
-import { coachPages } from "./coach.js";
+import { coachPages, checkPage } from "./coach.js";
 import { t, detectLang } from "./i18n.js";
 import { createQuoteDeck } from "./quotes.js";
 import { createRng } from "./rng.js";
@@ -58,7 +58,8 @@ export function startApp(root) {
   let lang = loadLang(detectLang(device));
   const tr = (key, values) => t(lang, key, values);
   const where = (cell) => tr("cell.pos", { r: Math.floor(cell / 9) + 1, c: (cell % 9) + 1 });
-  // Coach session (PRD 3.4.1): { chain, pages, placement, index } while the panel is open.
+  // Coach session (PRD 3.4.1) while the panel is open: { chain, pages, placement, index },
+  // or first { errors, pages, index } for the check of the notes (PRD 3.4.2).
   // Not saved: a reload closes it.
   let coach = null;
   const blocked = () => !state || animating || loading || mistakeShown > 0 || losing || coach !== null;
@@ -75,6 +76,7 @@ export function startApp(root) {
     onCoach: () => openCoach(),
     onCoachNext: () => coachNext(),
     onCoachClose: () => closeCoach(),
+    onCoachSkip: () => { if (coach && coach.errors) explainMove(); },
     onNewGame: () => { closeCoach(false); requestNewGame(state && state.level); },
     onDialogNew: () => {
       if (pending) { const p = pending; pending = null; p.run(); }
@@ -185,7 +187,7 @@ export function startApp(root) {
     view.setLanguage(lang);
     if (coach) {
       // the session's pages again in the new language; cell names start long again
-      coach.pages = coachPages(coach.chain, { lang, notes: state.notes });
+      coach.pages = coach.errors ? [checkPage(coach.errors, { lang, notes: state.notes })] : coachPages(coach.chain, { lang, notes: state.notes });
       sync();
       showCoachPage(false);
     } else sync();
@@ -214,12 +216,21 @@ export function startApp(root) {
     startCoach();
   }
 
+  // mistakes in the notes are pointed out first, then the move is explained
   function startCoach() {
+    const { errors } = notesReport(state);
+    if (!errors.length) { explainMove(); return; }
+    coach = { errors, pages: [checkPage(errors, { lang, notes: state.notes })], index: 0 };
+    sync();
+    showCoachPage();
+  }
+
+  function explainMove() {
     const chain = coachSteps(state);
     // without a chain (not expected: every generated puzzle is solvable with the
     // catalogue) the one page says so and Fill takes the first empty cell
     const placement = chain.placement || coachFallback(state);
-    if (!placement) { sync(); return; }
+    if (!placement) { coach = null; view.showCoach(null); sync(); return; }
     coach = { chain, pages: coachPages(chain, { lang, notes: state.notes }), placement, index: 0 };
     sync();
     showCoachPage();
@@ -233,16 +244,17 @@ export function startApp(root) {
     view.focusCoachNext();
     const said = [
       page.counter && `${page.counter}.`,
-      page.level && `${page.title}, ${page.level}.`,
+      page.level ? `${page.title}, ${page.level}.` : page.kind === "check" && `${page.title}.`,
       page.note,
       page.partName ? `${page.partName}: ${page.text}` : page.text,
-      `${tr(page.last ? "fill" : "next")}.`
+      `${tr(page.button)}.`
     ];
     view.announce(said.filter(Boolean).join(" "));
   }
 
   function coachNext() {
     if (!coach) return;
+    if (coach.errors) { fixNotes(state, coach.errors); explainMove(); return; } // "Fix notes"
     if (coach.index < coach.pages.length - 1) { coach.index++; showCoachPage(); return; }
     const { placement } = coach;
     coach = null;
