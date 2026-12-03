@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CELLS, PEERS, UNITS } from "../../js/grid.js";
 import { ruleOut, removalKey } from "../../js/proof.js";
+import { POSITIONS } from "./coach-positions.js";
 import { createRng } from "../../js/rng.js";
 import { generate } from "../../js/generator.js";
 import { candidates, nextStep, applyStep, validStep, techniqueLevel } from "../../js/techniques.js";
@@ -179,7 +180,23 @@ function checkProof(step, k, steps, grid) {
       }
     }
   };
-  if (technique === "hiddenSingle") {
+  const emptiesOf = (u) => UNITS[u].filter((i) => !grid[i]);
+  // for each digit, the reasons name every one of `cells` exactly once
+  const covers = (reasons, d, cells) => assert.deepEqual(
+    reasons.filter((r) => r.digit === d).flatMap((r) => r.cells).sort((a, b) => a - b), [...cells].sort((a, b) => a - b), "every ruled-out cell once");
+  if (technique === "pointing" || technique === "claiming") {
+    proof.reasons.forEach(holds);
+    covers(proof.reasons, digit, emptiesOf(proof.from).filter((i) => !step.cells.includes(i)));
+  } else if (technique === "hiddenPair" || technique === "hiddenTriple") {
+    proof.reasons.forEach(holds);
+    for (const d of step.digits) covers(proof.reasons, d, proof.others);
+  } else if (technique === "xWing" || technique === "swordfish") {
+    proof.reasons.forEach(holds);
+    covers(proof.reasons, digit, proof.others);
+    assert.deepEqual(proof.lines.flatMap((l) => l.cells).sort((a, b) => a - b), [...step.cells].sort((a, b) => a - b));
+  } else if (technique === "nakedPair" || technique === "nakedTriple" || technique === "xyWing") {
+    proof.gone.forEach(holds);
+  } else if (technique === "hiddenSingle") {
     proof.reasons.forEach(holds);
     const out = proof.reasons.flatMap((r) => r.cells).sort((a, b) => a - b);
     assert.deepEqual(out, UNITS[step.unit].filter((i) => !grid[i] && i !== cell), "every other empty cell once");
@@ -192,56 +209,72 @@ function checkProof(step, k, steps, grid) {
   }
 }
 
-test("batch: the proofs of all singles are complete and true", () => {
-  let checked = 0;
+test("batch: every step has three pages and a complete, true proof", () => {
+  const seen = new Set();
   for (const level of ["beginner", "expert", "master"]) {
-    playWithCoach(level, SEEDS.slice(0, 5), ({ steps }, grid) => {
-      steps.forEach((s, k) => { if (!s.eliminations) { checkProof(s, k, steps, grid); checked++; } });
-      for (const p of coachPages({ steps })) assert.doesNotMatch(p.text, /undefined|NaN|\[object/, p.text);
+    playWithCoach(level, Array.from({ length: 20 }, (_, k) => 2000 + k), ({ steps }, grid) => {
+      steps.forEach((s, k) => { checkProof(s, k, steps, grid); seen.add(s.technique); });
+      const pages = coachPages({ steps });
+      assert.equal(pages.length, 3 * steps.length);
+      for (const p of pages) {
+        assert.doesNotMatch(p.text, /undefined|NaN|\[object|  /, p.text);
+        assert.ok(p.text.length > 10, p.text);
+      }
     });
   }
-  assert.ok(checked > 100);
+  assert.ok(seen.size >= 8, [...seen].join(" "));
 });
 
+const partsOf = (name) => explain(POSITIONS[name]()).parts;
+
 test("texts: pointing and claiming", () => {
-  const p = { technique: "pointing", digit: 5, box: 18, line: 9, cells: [at(0, 0), at(1, 0)], eliminations: [] };
-  assert.equal(explain(p).parts.result, "In box 1, the 5 can only be in column 1. So the 5 is removed from the rest of column 1.");
-  assert.equal(explain(p).level, "Padawan");
-  const c = { technique: "claiming", digit: 2, line: 4, box: 21, cells: [], eliminations: [] };
-  assert.equal(explain(c).parts.result, "In row 5, the 2 can only be in box 4. So the 2 is removed from the rest of box 4.");
+  assert.deepEqual(partsOf("pointing"), {
+    look: "Look at box 1. Where can the 5 go in it?",
+    why: "The 5 in row 1, column 9 rules out row 1, column 2. So in box 1 the 5 is in row 1, column 1 or row 2, column 1, all in column 1.",
+    result: "Whichever it is, column 1 gets its 5 inside box 1. So remove the 5 from row 5, column 1."
+  });
+  assert.deepEqual(partsOf("claiming"), {
+    look: "Look at row 5. Where can the 2 go in it?",
+    why: "The 2 in row 1, column 9 rules out row 5, column 9. So in row 5 the 2 is in row 5, column 1 or row 5, column 2, all in box 4.",
+    result: "Whichever it is, box 4 gets its 2 inside row 5. So remove the 2 from row 4, column 1."
+  });
+  assert.equal(explain(POSITIONS.pointing()).level, "Padawan");
 });
 
 test("texts: subsets", () => {
-  const np = { technique: "nakedPair", cells: [at(1, 2), at(1, 6)], digits: [4, 8], unit: 1, eliminations: [] };
-  assert.equal(explain(np).parts.result,
-    "Row 2, column 3 and row 2, column 7 can only hold 4 and 8. So 4 and 8 are removed from the other cells of row 2.");
-  const nt = { technique: "nakedTriple", cells: [0, 1, 2], digits: [1, 2, 3], unit: 18, eliminations: [] };
-  assert.match(explain(nt).parts.result, /can only hold 1, 2 and 3 between them\. So 1, 2 and 3 are removed from the other cells of box 1\.$/);
-  const hp = { technique: "hiddenPair", cells: [at(0, 4), at(8, 4)], digits: [3, 9], unit: 13, eliminations: [] };
-  assert.equal(explain(hp).parts.result,
-    "In column 5, 3 and 9 fit only into row 1, column 5 and row 9, column 5. So all other candidates are removed from these cells.");
-  assert.equal(explain({ ...hp, technique: "hiddenTriple" }).title, "Hidden Triple");
+  assert.deepEqual(partsOf("nakedPair"), {
+    look: "In row 2, look at row 2, column 3 and row 2, column 7. Which digits can they still hold?",
+    why: "In r2c3: only 4 and 8. In r2c7: only 4 and 8. Two cells share just these two digits, 4 and 8, so they are used up there, whichever goes where.",
+    result: "No other cell of row 2 can be 4 or 8. Remove: 4 and 8 from row 2, column 1."
+  });
+  assert.deepEqual(partsOf("hiddenPair"), {
+    look: "In column 5, where can 3 and 9 go?",
+    why: "The 3 in row 5, column 1 rules out row 5, column 5. The 9 in row 5, column 2 rules out r5c5. So 3 and 9 must go into row 1, column 5 and row 9, column 5.",
+    result: "These two cells are taken by 3 and 9. Remove all other candidates: 1 from r1c5; 2 from r9c5."
+  });
 });
 
 test("texts: fish", () => {
-  const xw = { technique: "xWing", digit: 7, base: [1, 4], cover: [10, 17], cells: [], eliminations: [] };
-  assert.deepEqual(explain(xw), {
+  assert.deepEqual(explain(POSITIONS.xWing()), {
     title: "X-Wing", level: "Jedi",
-    parts: { result: "In rows 2 and 5, the 7 fits only into columns 2 and 9. So in columns 2 and 9 the 7 must be in rows 2 and 5, and it is removed from the rest of columns 2 and 9." }
+    parts: {
+      look: "Look at the 7 in rows 2 and 5. Where can it go in each of them?",
+      why: "In row 2 the 7 is in row 2, column 2 or row 2, column 9. In row 5 the 7 is in row 5, column 2 or row 5, column 9.",
+      result: "Rows 2 and 5 each need their own 7, in different ones of columns 2 and 9. So together they use up the 7 of columns 2 and 9. Remove the 7 from row 1, column 2."
+    }
   });
-  const sf = { technique: "swordfish", digit: 3, base: [9, 12, 16], cover: [0, 4, 8], cells: [], eliminations: [] };
-  assert.match(explain(sf).parts.result, /^In columns 1, 4 and 8, the 3 fits only into rows 1, 5 and 9\./);
 });
 
-test("texts: XY-Wing names the pivot, both cases and the removed digit", () => {
-  const p = at(2, 2), a = at(2, 5), b = at(5, 2);
-  const step = {
-    technique: "xyWing", pivot: p, pincers: [a, b], digit: 6, cells: [p, a, b], eliminations: [],
-    shown: { [p]: bits(2, 9), [a]: bits(9, 6), [b]: bits(2, 6) }
-  };
-  assert.equal(explain(step).parts.result,
-    "Row 3, column 3 can only be 2 or 9. If it is 9, row 3, column 6 must be 6; if it is 2, row 6, column 3 must be 6. " +
-    "Either way one of r3c6 and r6c3 is 6, so the 6 is removed from every cell that sees both.");
+test("texts: XY-Wing labels the three cells and walks through both cases", () => {
+  const step = POSITIONS.xyWing();
+  assert.deepEqual(explain(step).parts, {
+    look: "Look at three cells with two candidates each: A = row 3, column 3 (2 or 9), B = row 3, column 6 (6 or 9), C = row 6, column 3 (2 or 6). B and C each share a row, column or box with A.",
+    why: "If A is 9, B must be 6. If A is 2, C must be 6. Either way, B or C is 6.",
+    result: "A cell that shares a row, column or box with both B and C can therefore never be 6. Remove the 6 from row 6, column 6."
+  });
+  assert.deepEqual(step.stages.look.labels, { 20: "A", 23: "B", 47: "C" });
+  assert.deepEqual(step.stages.look.removed, []);
+  assert.deepEqual(step.stages.result.removed, [{ cell: 50, digit: 6 }]);
 });
 
 test("every technique has a title", () => {

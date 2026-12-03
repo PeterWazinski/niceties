@@ -16,6 +16,7 @@ export function detectLang(languages) {
 const joinWith = (and) => (xs) => (xs.length <= 1 ? xs.join("") : xs.slice(0, -1).join(", ") + ` ${and} ` + xs[xs.length - 1]);
 
 const listEn = joinWith("and");
+const orEn = joinWith("or");
 
 // Unit indices as in grid.js: 0-8 rows, 9-17 columns, 18-26 boxes.
 const EN = {
@@ -77,6 +78,7 @@ const EN = {
   "cell.removed": ({ digits }) => `${digits} removed`,
   "cell.ruledOut": "ruled out",
   "cell.blocker": "blocking",
+  "cell.label": ({ letter }) => `marked ${letter}`,
 
   // announcements (screen readers)
   "say.correct": "Correct.",
@@ -133,20 +135,37 @@ const EN = {
   // hidden single
   "coach.hs.look": ({ unit, d, n }) => `${unit} still needs a ${d}. It has ${n === 1 ? "one empty cell" : `${n} empty cells`}. Where can the ${d} go?`,
   "coach.hs.result": ({ unit, d, cell }) => `Only ${cell} is left in ${unit}, so it is ${d}.`,
-  "coach.t.pointing": ({ box, line, d }) => `In ${box}, the ${d} can only be in ${line}. So the ${d} is removed from the rest of ${line}.`,
-  "coach.t.claiming": ({ line, box, d }) => `In ${line}, the ${d} can only be in ${box}. So the ${d} is removed from the rest of ${box}.`,
-  "coach.t.nakedSubset": ({ cells, digits, unit, triple }) =>
-    `${cells} can only hold ${digits}${triple ? " between them" : ""}. So ${digits} are removed from the other cells of ${unit}.`,
-  "coach.t.hiddenSubset": ({ unit, digits, cells }) =>
-    `In ${unit}, ${digits} fit only into ${cells}. So all other candidates are removed from these cells.`,
-  "coach.t.fish": ({ base, cover, d }) =>
-    `In ${base}, the ${d} fits only into ${cover}. So in ${cover} the ${d} must be in ${base}, and it is removed from the rest of ${cover}.`,
-  "coach.t.xyWing": ({ P, x, y, A, B, A2, B2, p1, p2, d }) =>
-    `${P} can only be ${p1} or ${p2}. If it is ${x}, ${A} must be ${d}; if it is ${y}, ${B} must be ${d}. ` +
-    `Either way one of ${A2} and ${B2} is ${d}, so the ${d} is removed from every cell that sees both.`
+  "coach.either": ({ items }) => orEn(items),
+  "coach.from": ({ digits, cell }) => `${digits} from ${cell}`,
+  "coach.remove": ({ items }) => `Remove: ${items}.`,
+  "coach.removeOther": ({ items }) => `Remove all other candidates: ${items}.`,
+  "coach.removeDigit": ({ d, cells }) => `Remove the ${d} from ${cells}.`,
+  // pointing, claiming
+  "coach.lc.look": ({ unit, d }) => `Look at ${unit}. Where can the ${d} go in it?`,
+  "coach.lc.so": ({ unit, d, cells, into }) => `So in ${unit} the ${d} is in ${cells}, all in ${into}.`,
+  "coach.lc.result": ({ into, unit, d, cells }) => `Whichever it is, ${into} gets its ${d} inside ${unit}. So remove the ${d} from ${cells}.`,
+  // naked pair, triple
+  "coach.sub.look": ({ unit, cells }) => `In ${unit}, look at ${cells}. Which digits can they still hold?`,
+  "coach.sub.holds": ({ cell, digits }) => `In ${cell}: only ${digits}.`,
+  "coach.sub.so": ({ n, digits }) => `${n === 2 ? "Two cells share just these two" : "Three cells share just these three"} digits, ${digits}, so they are used up there, whichever goes where.`,
+  "coach.sub.result": ({ unit, digits }) => `No other cell of ${unit} can be ${digits}.`,
+  // hidden pair, triple
+  "coach.hid.look": ({ unit, digits }) => `In ${unit}, where can ${digits} go?`,
+  "coach.hid.so": ({ digits, cells }) => `So ${digits} must go into ${cells}.`,
+  "coach.hid.result": ({ n, digits }) => `These ${n === 2 ? "two" : "three"} cells are taken by ${digits}.`,
+  // X-Wing, Swordfish
+  "coach.fish.look": ({ base, d }) => `Look at the ${d} in ${base}. Where can it go in each of them?`,
+  "coach.fish.line": ({ unit, d, cells }) => `In ${unit} the ${d} is in ${cells}.`,
+  "coach.fish.result": ({ base, cover, d }) => `${base} each need their own ${d}, in different ones of ${cover}. So together they use up the ${d} of ${cover}.`,
+  // XY-Wing
+  "coach.xy.cell": ({ letter, cell, digits }) => `${letter} = ${cell} (${digits})`,
+  "coach.xy.look": ({ A, B, C }) => `Look at three cells with two candidates each: ${A}, ${B}, ${C}. B and C each share a row, column or box with A.`,
+  "coach.xy.cases": ({ x, y, z }) => `If A is ${x}, B must be ${z}. If A is ${y}, C must be ${z}. Either way, B or C is ${z}.`,
+  "coach.xy.result": ({ z }) => `A cell that shares a row, column or box with both B and C can therefore never be ${z}.`
 };
 
 const listDe = joinWith("und");
+const orDe = joinWith("oder");
 
 // German (PRD 3.8). Technique names stay English: the "tech.*" keys are left out on
 // purpose and fall back to English (add them here to translate them later).
@@ -203,6 +222,7 @@ const DE = {
   "cell.removed": ({ digits }) => `${digits} entfernt`,
   "cell.ruledOut": "ausgeschlossen",
   "cell.blocker": "blockiert",
+  "cell.label": ({ letter }) => `Markierung ${letter}`,
 
   "say.correct": "Richtig.",
   "say.wrong": ({ n, max }) => `Falsche Ziffer. ${n} von ${max} Fehlern.`,
@@ -239,17 +259,28 @@ const DE = {
   "coach.ns.result": ({ d, cell }) => `Nur die ${d} bleibt übrig, also gehört in ${cell} die ${d}.`,
   "coach.hs.look": ({ unit, d, n }) => `In ${unit} fehlt noch die ${d}. Dort ${n === 1 ? "ist ein Feld" : `sind ${n} Felder`} leer. Wo kann die ${d} hin?`,
   "coach.hs.result": ({ unit, d, cell }) => `In ${unit} bleibt nur ${cell}, also gehört dort die ${d} hin.`,
-  "coach.t.pointing": ({ box, line, d }) => `In ${box} kann die ${d} nur in ${line} stehen. Also wird die ${d} aus dem Rest von ${line} entfernt.`,
-  "coach.t.claiming": ({ line, box, d }) => `In ${line} kann die ${d} nur in ${box} stehen. Also wird die ${d} aus dem Rest von ${box} entfernt.`,
-  "coach.t.nakedSubset": ({ cells, digits, unit, triple }) =>
-    `${cells} können${triple ? " zusammen" : ""} nur ${digits} enthalten. Also werden ${digits} aus den anderen Feldern von ${unit} entfernt.`,
-  "coach.t.hiddenSubset": ({ unit, digits, cells }) =>
-    `In ${unit} passen ${digits} nur in ${cells}. Also werden alle anderen Kandidaten aus diesen Feldern entfernt.`,
-  "coach.t.fish": ({ base, cover, d }) =>
-    `In den ${base} passt die ${d} nur in die ${cover}. Also steht die ${d} in den ${cover} in diesen ${base.split(" ")[0]} und wird aus dem Rest der ${cover} entfernt.`,
-  "coach.t.xyWing": ({ P, x, y, A, B, A2, B2, p1, p2, d }) =>
-    `${P} kann nur ${p1} oder ${p2} sein. Ist es ${x}, muss ${A} die ${d} sein; ist es ${y}, muss ${B} die ${d} sein. ` +
-    `In jedem Fall ist ${A2} oder ${B2} die ${d}, also wird die ${d} aus jedem Feld entfernt, das beide sieht.`
+  "coach.either": ({ items }) => orDe(items),
+  "coach.from": ({ digits, cell }) => `${digits} in ${cell}`,
+  "coach.remove": ({ items }) => `Streiche: ${items}.`,
+  "coach.removeOther": ({ items }) => `Streiche alle anderen Kandidaten: ${items}.`,
+  "coach.removeDigit": ({ d, cells }) => `Streiche die ${d} in ${cells}.`,
+  "coach.lc.look": ({ unit, d }) => `Schau auf ${unit}. Wo kann die ${d} darin stehen?`,
+  "coach.lc.so": ({ unit, d, cells, into }) => `Also steht die ${d} in ${unit} in ${cells}, alle in ${into}.`,
+  "coach.lc.result": ({ into, unit, d, cells }) => `Egal in welchem Feld: Die ${d} für ${into} liegt damit in ${unit}. Streiche die ${d} in ${cells}.`,
+  "coach.sub.look": ({ unit, cells }) => `Schau in ${unit} auf ${cells}. Welche Ziffern passen dort noch?`,
+  "coach.sub.holds": ({ cell, digits }) => `In ${cell}: nur ${digits}.`,
+  "coach.sub.so": ({ n, digits }) => `${n === 2 ? "Zwei Felder teilen sich nur diese zwei" : "Drei Felder teilen sich nur diese drei"} Ziffern, ${digits}. Sie sind dort vergeben, egal welche wohin kommt.`,
+  "coach.sub.result": ({ unit, digits }) => `Kein anderes Feld in ${unit} kann ${digits} sein.`,
+  "coach.hid.look": ({ unit, digits }) => `Wo können ${digits} in ${unit} stehen?`,
+  "coach.hid.so": ({ digits, cells }) => `Also müssen ${digits} in ${cells} stehen.`,
+  "coach.hid.result": ({ n, digits }) => `Diese ${n === 2 ? "zwei" : "drei"} Felder sind mit ${digits} belegt.`,
+  "coach.fish.look": ({ base, d }) => `Schau auf die ${d} in den ${base}. Wo kann sie jeweils stehen?`,
+  "coach.fish.line": ({ unit, d, cells }) => `In ${unit} steht die ${d} in ${cells}.`,
+  "coach.fish.result": ({ base, cover, d }) => `Die ${base} brauchen jeweils eine eigene ${d}, jede in einer anderen der ${cover}. Damit ist die ${d} in den ${cover} vergeben.`,
+  "coach.xy.cell": ({ letter, cell, digits }) => `${letter} = ${cell} (${digits})`,
+  "coach.xy.look": ({ A, B, C }) => `Schau auf drei Felder mit je zwei Kandidaten: ${A}, ${B}, ${C}. B und C teilen sich jeweils eine Reihe, Spalte oder einen Block mit A.`,
+  "coach.xy.cases": ({ x, y, z }) => `Ist A die ${x}, muss B die ${z} sein. Ist A die ${y}, muss C die ${z} sein. So oder so ist B oder C die ${z}.`,
+  "coach.xy.result": ({ z }) => `Ein Feld, das sich mit B und mit C eine Reihe, Spalte oder einen Block teilt, kann also nie die ${z} sein.`
 };
 
 const TABLES = { en: EN, de: DE };

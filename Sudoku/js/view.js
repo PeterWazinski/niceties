@@ -24,7 +24,7 @@ function template() {
     const notes = Array.from({ length: 9 }, () => "<span></span>").join("");
     return `<button type="button" class="cell" tabindex="-1" data-i="${i}" data-r="${Math.floor(i / 9)}" data-c="${i % 9}" data-box="${Math.floor(i / 27) * 3 + Math.floor((i % 9) / 3)}">` +
       `<span class="digit"></span><span class="notes" aria-hidden="true">${notes}</span>` +
-      `<span class="cands" aria-hidden="true">${notes}</span></button>`;
+      `<span class="cands" aria-hidden="true">${notes}</span><span class="tag" aria-hidden="true"></span></button>`;
   }).join("");
   const nums = Array.from({ length: 9 }, (_, k) =>
     `<button type="button" class="num" data-digit="${k + 1}">${k + 1}</button>`).join("");
@@ -99,6 +99,7 @@ function cellLabel(lang, state, i, coach) {
     return parts.join(", ");
   }
   parts.push(tr("cell.empty"));
+  if (coach && coach.labels[i]) parts.push(tr("cell.label", { letter: coach.labels[i] }));
   if (!coach) {
     const notes = digitsIn(state.notes[i]);
     if (notes.length) parts.push(tr("cell.notes", { digits: notes.join(" ") }));
@@ -118,7 +119,8 @@ export function createView(root, handlers = {}) {
   const $ = (sel) => root.querySelector(sel);
   const cells = [...root.querySelectorAll(".cell")];
   const parts = cells.map((c) => ({
-    digit: c.querySelector(".digit"), marks: [...c.querySelectorAll(".notes span")], cands: [...c.querySelectorAll(".cands span")]
+    digit: c.querySelector(".digit"), marks: [...c.querySelectorAll(".notes span")], cands: [...c.querySelectorAll(".cands span")],
+    tag: c.querySelector(".tag")
   }));
   const nums = [...root.querySelectorAll(".num")];
   // Writes to the DOM only when a value really changes (cheap renders).
@@ -192,6 +194,10 @@ export function createView(root, handlers = {}) {
       cell.classList.toggle("coach-block", has("blockers", i));
       cell.classList.toggle("coach-no", has("crossed", i));
       cell.classList.toggle("coach-cands", shown !== 0);
+      // a letter (XY-Wing) sits in a corner without a candidate: 1, 3, 7 or 9
+      const letter = (m && m.labels[i]) || "";
+      setText(parts[i].tag, letter);
+      if (letter) parts[i].tag.dataset.corner = String([1, 3, 7, 9].find((d) => !(shown & (1 << (d - 1)))));
       parts[i].cands.forEach((span, k) => {
         const d = k + 1, on = (shown & (1 << k)) !== 0;
         const removed = on && m.removed.some((e) => e.cell === i && e.digit === d);

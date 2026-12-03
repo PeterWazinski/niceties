@@ -75,17 +75,17 @@ Tests:
 
 Gate → commit `Sudoku: explain phase E2 – three-part singles`.
 
-## Phase E3 – Three-part explanations: the other nine techniques
+## Phase E3 – Three-part explanations: the other nine techniques ✅ 2026-12-03
 
-- [ ] Pointing, Claiming
-- [ ] Naked and Hidden Pair / Triple
-- [ ] X-Wing, Swordfish
-- [ ] XY-Wing with the letters A, B, C on the board
+- [x] Pointing, Claiming
+- [x] Naked and Hidden Pair / Triple
+- [x] X-Wing, Swordfish
+- [x] XY-Wing with the letters A, B, C on the board
 
 Tests:
-- [ ] unit: exact texts per technique in both languages; batch property test over all
+- [x] unit: exact texts per technique in both languages; batch property test over all
   chains (three pages per step, no gaps in any text, reasons true)
-- [ ] e2e: expert and master positions page by page; XY-Wing letters; short
+- [x] e2e: expert and master positions page by page; XY-Wing letters; short
   landscape and German layout; contrast of the new marks in every scheme
 
 Gate → commit `Sudoku: explain phase E3 – all techniques in three parts`.

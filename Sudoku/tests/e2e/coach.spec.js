@@ -119,6 +119,26 @@ test("master position: the chain runs through a master technique to Fill", async
   await expect(cell(page, chain.placement.cell)).toHaveAttribute("data-value", String(chain.placement.digit));
 });
 
+test("XY-Wing: the three cells carry the letters A, B, C, in a corner without a candidate", async ({ page }) => {
+  const { state, chain } = positionWhere((steps) => steps.some((s) => s.technique === "xyWing"), ["master"]);
+  const pages = pagesOf(chain);
+  const k = pages.findIndex((p) => Object.keys(p.marks.labels).length);
+  await openPosition(page, state);
+  await page.locator("#coach").click();
+  await toPage(page, k);
+  for (const [i, letter] of Object.entries(pages[k].marks.labels)) {
+    const tag = cell(page, Number(i)).locator(".tag");
+    await expect(tag).toHaveText(letter);
+    await expect(tag).toBeVisible();
+    const corner = Number(await tag.getAttribute("data-corner"));
+    expect(pages[k].marks.shown[i] & (1 << (corner - 1))).toBe(0);
+    await expect(cell(page, Number(i))).toHaveAttribute("aria-label", new RegExp(`marked ${letter}`));
+  }
+  await expect(page.locator(".tag:not(:empty)")).toHaveCount(3);
+  await page.locator("#coach-close").click();
+  await expect(page.locator(".tag:not(:empty)")).toHaveCount(0);
+});
+
 test("cell names: long on first mention, short afterwards (texts as computed by the engine)", async ({ page }) => {
   const text = (chain) => pagesOf(chain).map((p) => p.text).join(" ");
   const { state, chain } = positionWhere((steps) => /\br\dc\d\b/.test(text({ steps })), ["master", "expert"]);
