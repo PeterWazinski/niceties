@@ -58,20 +58,20 @@ Tests:
 
 Gate → commit `Sudoku: explain phase E1 – slower shockwave`.
 
-## Phase E2 – Three-part explanations: singles
+## Phase E2 – Three-part explanations: singles ✅ 2026-12-03
 
-- [ ] `proof.js`: reasons for excluded digits, greedy choice of blocking digits
-- [ ] `coach.js`: pages with text and marks; Look / Why / Result for naked and hidden
+- [x] `proof.js`: reasons for excluded digits, greedy choice of blocking digits
+- [x] `coach.js`: pages with text and marks; Look / Why / Result for naked and hidden
   single (techniques not yet converted keep one page)
-- [ ] `view.js` / CSS: part name in the text, blocking digits ringed, ruled-out cells
+- [x] `view.js` / CSS: part name in the text, blocking digits ringed, ruled-out cells
   crossed, cell labels name both
-- [ ] `controller.js`: page by page, Fill only on the last page; language switch
-- [ ] `i18n.js`: English and German texts
+- [x] `controller.js`: page by page, Fill only on the last page; language switch
+- [x] `i18n.js`: English and German texts
 
 Tests:
-- [ ] unit: exact texts in both languages for hand-made positions; on a seeded batch
+- [x] unit: exact texts in both languages for hand-made positions; on a seeded batch
   every ruled-out cell has a true reason and every blocking digit really blocks
-- [ ] e2e: beginner position page by page with the marks, Fill, German, offline
+- [x] e2e: beginner position page by page with the marks, Fill, German, offline
 
 Gate → commit `Sudoku: explain phase E2 – three-part singles`.
 

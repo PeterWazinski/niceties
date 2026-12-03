@@ -54,7 +54,7 @@ function template() {
       <div class="numpad" id="numpad" role="group" data-t-label="numbers">${nums}</div>
       <section class="coach-panel" id="coach-panel" data-t-label="coach" hidden>
         <p class="coach-title" id="coach-title"></p>
-        <p class="coach-text" id="coach-text" tabindex="0"><span class="coach-note" id="coach-note"></span><span id="coach-body"></span></p>
+        <p class="coach-text" id="coach-text" tabindex="0"><span class="coach-note" id="coach-note"></span><strong class="coach-part" id="coach-part"></strong><span id="coach-body"></span></p>
       </section>
       <p class="tip" id="tip" hidden data-t="tip"></p>
       <p class="notice" id="notice" hidden></p>
@@ -86,22 +86,31 @@ const DIALOGS = {
 
 const digitsIn = (mask) => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => mask & (1 << (d - 1)));
 
-// coach = the step on screen (or null): while coaching, involved cells name their
-// candidates instead of the (hidden) notes.
+// coach = the board marks of the Coach page on screen (or null): while coaching, involved
+// cells name their candidates instead of the (hidden) notes.
 function cellLabel(lang, state, i, coach) {
   const tr = (key, values) => t(lang, key, values);
   const pos = tr("cell.pos", { r: Math.floor(i / 9) + 1, c: (i % 9) + 1 });
   const v = cellValue(state, i);
-  if (v) return `${pos}, ${v}, ${tr(isGiven(state, i) ? "cell.given" : isWrong(state, i) ? "cell.wrong" : "cell.correct")}`;
-  const empty = `${pos}, ${tr("cell.empty")}`;
-  if (coach) {
-    if (!(i in coach.shown)) return empty;
-    const removed = coach.removed.filter((e) => e.cell === i).map((e) => e.digit);
-    return `${empty}, ${tr("cell.cands", { digits: digitsIn(coach.shown[i]).join(" ") })}` +
-      (removed.length ? `, ${tr("cell.removed", { digits: removed.join(" ") })}` : "");
+  const parts = [pos];
+  if (v) {
+    parts.push(v, tr(isGiven(state, i) ? "cell.given" : isWrong(state, i) ? "cell.wrong" : "cell.correct"));
+    if (coach && coach.blockers.includes(i)) parts.push(tr("cell.blocker"));
+    return parts.join(", ");
   }
-  const notes = digitsIn(state.notes[i]);
-  return empty + (notes.length ? `, ${tr("cell.notes", { digits: notes.join(" ") })}` : "");
+  parts.push(tr("cell.empty"));
+  if (!coach) {
+    const notes = digitsIn(state.notes[i]);
+    if (notes.length) parts.push(tr("cell.notes", { digits: notes.join(" ") }));
+    return parts.join(", ");
+  }
+  if (i in coach.shown) {
+    parts.push(tr("cell.cands", { digits: digitsIn(coach.shown[i]).join(" ") }));
+    const removed = coach.removed.filter((e) => e.cell === i).map((e) => e.digit);
+    if (removed.length) parts.push(tr("cell.removed", { digits: removed.join(" ") }));
+  }
+  if (coach.crossed.includes(i)) parts.push(tr("cell.ruledOut"));
+  return parts.join(", ");
 }
 
 export function createView(root, handlers = {}) {
@@ -119,12 +128,12 @@ export function createView(root, handlers = {}) {
     app: $(".app"), board: $("#board"), numpad: $("#numpad"), mistakes: $("#mistakes"),
     level: $("#level"), scheme: $("#scheme"), newGame: $("#new-game"), hint: $("#hint"), tip: $("#tip"), notice: $("#notice"),
     coach: $("#coach"), coachClose: $("#coach-close"), coachNext: $("#coach-next"), coachPanel: $("#coach-panel"),
-    coachTitle: $("#coach-title"), coachText: $("#coach-text"), coachNote: $("#coach-note"), coachBody: $("#coach-body"), helpDots: $("#help-dots"), helpText: $("#help-text"),
+    coachTitle: $("#coach-title"), coachText: $("#coach-text"), coachNote: $("#coach-note"), coachPart: $("#coach-part"), coachBody: $("#coach-body"), helpDots: $("#help-dots"), helpText: $("#help-text"),
     confetti: $("#confetti"), shockwave: $("#shockwave"), live: $("#live"), overlay: $("#overlay"), dialogTitle: $("#dialog-title"), dialogText: $("#dialog-text"), dialogBy: $("#dialog-by"),
     dialogNew: $("#dialog-new"), dialogCancel: $("#dialog-cancel"), preparing: $("#preparing")
   };
   let playingLoss = false, dialogKind = null, focusBeforeDialog = null, announceFlip = false, lastClicked = null, tipWanted = false;
-  let coachStep = null; // the decorated Coach step on screen, or null
+  let coachMarks = null; // the board marks of the Coach page on screen, or null
   let lastState = null;
   let lang = DEFAULT_LANG, dialogN = 0, dialogQuote = null;
   const tr = (key, values) => t(lang, key, values);
@@ -169,21 +178,27 @@ export function createView(root, handlers = {}) {
   $("#lang").addEventListener("click", () => handlers.onLang && handlers.onLang());
   applyTexts();
 
-  // Coach marks on the board: units, key cells, candidates of the involved cells.
+  // Coach marks on the board: units, key cells, blocking digits, ruled-out cells and the
+  // candidates of the involved cells.
   function paintCoach() {
-    const unitCells = new Set(coachStep ? coachStep.units.flatMap((u) => UNITS[u]) : []);
-    const keyCells = new Set(coachStep ? coachStep.keyCells : []);
+    const m = coachMarks;
+    const unitCells = new Set(m ? m.units.flatMap((u) => UNITS[u]) : []);
+    const has = (list, i) => !!m && m[list].includes(i);
     cells.forEach((cell, i) => {
-      cell.classList.toggle("coach-unit", unitCells.has(i) && !keyCells.has(i));
-      cell.classList.toggle("coach-key", keyCells.has(i));
-      const shown = coachStep && i in coachStep.shown ? coachStep.shown[i] : 0;
-      parts[i].cands.forEach((m, k) => {
+      const key = has("keyCells", i);
+      const shown = m && i in m.shown ? m.shown[i] : 0;
+      cell.classList.toggle("coach-unit", unitCells.has(i) && !key);
+      cell.classList.toggle("coach-key", key);
+      cell.classList.toggle("coach-block", has("blockers", i));
+      cell.classList.toggle("coach-no", has("crossed", i));
+      cell.classList.toggle("coach-cands", shown !== 0);
+      parts[i].cands.forEach((span, k) => {
         const d = k + 1, on = (shown & (1 << k)) !== 0;
-        const removed = on && coachStep.removed.some((e) => e.cell === i && e.digit === d);
-        const key = on && !removed && coachStep.key.some((e) => e.cell === i && e.digit === d);
-        setText(m, on ? String(d) : "");
-        m.classList.toggle("removed", removed);
-        m.classList.toggle("key", key);
+        const removed = on && m.removed.some((e) => e.cell === i && e.digit === d);
+        const deciding = on && !removed && m.key.some((e) => e.cell === i && e.digit === d);
+        setText(span, on ? String(d) : "");
+        span.classList.toggle("removed", removed);
+        span.classList.toggle("key", deciding);
       });
     });
   }
@@ -229,13 +244,11 @@ export function createView(root, handlers = {}) {
       el.live.textContent = text + (announceFlip ? "​" : "");
     },
 
-    // Coach (PRD 3.4.1): show = { title, level, text, last, step, counter, note } for the
-    // current step (counter "Step 1 of 3" and note only for chains of several steps),
-    // or null to close. The panel replaces the number pad; the tool row turns into
-    // Close · dots · Next/Fill.
-    showCoach(show) {
-      const open = !!show;
-      coachStep = open ? show.step : null;
+    // Coach (PRD 3.4.1): page = one page of coachPages() (coach.js), or null to close. The
+    // panel replaces the number pad; the tool row turns into Close · dots · Next/Fill.
+    showCoach(page) {
+      const open = !!page;
+      coachMarks = open ? page.marks : null;
       el.app.dataset.coach = open ? "open" : "";
       el.coachPanel.hidden = !open;
       el.numpad.hidden = open;
@@ -244,16 +257,17 @@ export function createView(root, handlers = {}) {
       el.coachClose.hidden = !open;
       el.coachNext.hidden = !open;
       if (open) {
-        const name = show.level ? `${show.title} · ${show.level}` : show.title;
-        setText(el.coachTitle, show.counter ? `${show.counter} · ${name}` : name);
-        setText(el.coachNote, show.note || "");
-        el.coachNote.hidden = !show.note;
-        setText(el.coachBody, show.text);
+        const name = page.level ? `${page.title} · ${page.level}` : page.title;
+        setText(el.coachTitle, page.counter ? `${page.counter} · ${name}` : name);
+        setText(el.coachNote, page.note);
+        el.coachNote.hidden = !page.note;
+        setText(el.coachPart, page.partName ? `${page.partName}: ` : "");
+        setText(el.coachBody, page.text);
         el.coachText.scrollTop = 0;
-        setText(el.coachNext, tr(show.last ? "fill" : "next"));
+        setText(el.coachNext, tr(page.last ? "fill" : "next"));
       }
       paintCoach();
-      cells.forEach((c, i) => setAttr(c, "aria-label", lastState ? cellLabel(lang, lastState, i, coachStep) : c.getAttribute("aria-label")));
+      cells.forEach((c, i) => setAttr(c, "aria-label", lastState ? cellLabel(lang, lastState, i, coachMarks) : c.getAttribute("aria-label")));
     },
     focusCoachNext() { el.coachNext.focus(); },
     focusCoachButton() { el.coach.focus(); },
@@ -345,7 +359,7 @@ export function createView(root, handlers = {}) {
         cell.classList.toggle("peer", h.peer.has(i));
         cell.classList.toggle("same", h.same.has(i));
         cell.classList.toggle("conflict", h.conflict.has(i));
-        setAttr(cell, "aria-label", cellLabel(lang, state, i, coachStep));
+        setAttr(cell, "aria-label", cellLabel(lang, state, i, coachMarks));
         setAttr(cell, "aria-pressed", h.sel.has(i) ? "true" : "false");
         // roving tab stop: one cell is reachable by Tab, the arrow keys move inside the board
         setAttr(cell, "tabindex", i === (state.selected >= 0 ? state.selected : 0) ? "0" : "-1");

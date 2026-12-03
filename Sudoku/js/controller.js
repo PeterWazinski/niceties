@@ -5,7 +5,7 @@ import {
   newGame, select, enterDigit, toggleNote, clearCell, hint, hasWrong, isWrong,
   coachSteps, coachAvailable, clearWrongForCoach, coachFallback, coachFill
 } from "./game.js";
-import { explain, cellNamer } from "./coach.js";
+import { coachPages } from "./coach.js";
 import { t, detectLang } from "./i18n.js";
 import { createQuoteDeck } from "./quotes.js";
 import { createRng } from "./rng.js";
@@ -58,7 +58,7 @@ export function startApp(root) {
   let lang = loadLang(detectLang(device));
   const tr = (key, values) => t(lang, key, values);
   const where = (cell) => tr("cell.pos", { r: Math.floor(cell / 9) + 1, c: (cell % 9) + 1 });
-  // Coach session (PRD 3.4.1): { steps, texts, placement, index } while the panel is open.
+  // Coach session (PRD 3.4.1): { chain, pages, placement, index } while the panel is open.
   // Not saved: a reload closes it.
   let coach = null;
   const blocked = () => !state || animating || loading || mistakeShown > 0 || losing || coach !== null;
@@ -184,20 +184,15 @@ export function startApp(root) {
     saveLang(lang);
     view.setLanguage(lang);
     if (coach) {
-      // the session's texts again in the new language; cell names start long again
-      if (coach.steps.length) {
-        const name = cellNamer(lang);
-        coach.texts = coach.steps.map((step, i) => explain(step, name, { afterEliminations: i > 0, lang }));
-      }
+      // the session's pages again in the new language; cell names start long again
+      coach.pages = coachPages(coach.chain, { lang });
       sync();
-      showCoachStep(false);
+      showCoachPage(false);
     } else sync();
     view.announce(tr("lang.name"));
   }
 
   // ---- Coach (PRD 3.4.1) ----------------------------------------------------------
-
-
 
   function openCoach() {
     if (blocked() || pending) return;
@@ -220,39 +215,35 @@ export function startApp(root) {
   }
 
   function startCoach() {
-    const { steps, placement } = coachSteps(state);
-    if (placement) {
-      const name = cellNamer(lang);
-      const texts = steps.map((step, i) => explain(step, name, { afterEliminations: i > 0, lang }));
-      coach = { steps, texts, placement, index: 0 };
-    } else {
-      // not expected: every generated puzzle is solvable with the catalogue
-      const fallback = coachFallback(state);
-      if (!fallback) { sync(); return; }
-      coach = { steps: [], texts: [], placement: fallback, index: 0 };
-    }
+    const chain = coachSteps(state);
+    // without a chain (not expected: every generated puzzle is solvable with the
+    // catalogue) the one page says so and Fill takes the first empty cell
+    const placement = chain.placement || coachFallback(state);
+    if (!placement) { sync(); return; }
+    coach = { chain, pages: coachPages(chain, { lang }), placement, index: 0 };
     sync();
-    showCoachStep();
+    showCoachPage();
   }
 
-  // focus: move the focus to Next/Fill and announce the step (not after a language switch)
-  function showCoachStep(focus = true) {
-    const step = coach.steps[coach.index] || null;
-    const t = coach.texts[coach.index] || { title: tr("coach"), level: "", text: tr("coach.none") };
-    const last = coach.index >= coach.steps.length - 1;
-    const count = coach.steps.length;
-    // several steps: "Step 1 of 3"; elimination steps say that no cell is filled yet
-    const counter = count > 1 ? tr("coach.step", { k: coach.index + 1, n: count }) : "";
-    const note = last ? "" : tr("coach.prep");
-    view.showCoach({ ...t, last, step, counter, note });
+  // focus: move the focus to Next/Fill and announce the page (not after a language switch)
+  function showCoachPage(focus = true) {
+    const page = coach.pages[coach.index];
+    view.showCoach(page);
     if (!focus) return;
     view.focusCoachNext();
-    view.announce(`${counter ? counter + ". " : ""}${t.level ? `${t.title}, ${t.level}. ` : ""}${note ? note + " " : ""}${t.text} ${tr(last ? "fill" : "next")}.`);
+    const said = [
+      page.counter && `${page.counter}.`,
+      page.level && `${page.title}, ${page.level}.`,
+      page.note,
+      page.partName ? `${page.partName}: ${page.text}` : page.text,
+      `${tr(page.last ? "fill" : "next")}.`
+    ];
+    view.announce(said.filter(Boolean).join(" "));
   }
 
   function coachNext() {
     if (!coach) return;
-    if (coach.index < coach.steps.length - 1) { coach.index++; showCoachStep(); return; }
+    if (coach.index < coach.pages.length - 1) { coach.index++; showCoachPage(); return; }
     const { placement } = coach;
     coach = null;
     view.showCoach(null);

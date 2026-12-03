@@ -75,6 +75,8 @@ const EN = {
   "cell.notes": ({ digits }) => `notes ${digits}`,
   "cell.cands": ({ digits }) => `candidates ${digits}`,
   "cell.removed": ({ digits }) => `${digits} removed`,
+  "cell.ruledOut": "ruled out",
+  "cell.blocker": "blocking",
 
   // announcements (screen readers)
   "say.correct": "Correct.",
@@ -114,9 +116,23 @@ const EN = {
   "coach.list": ({ items }) => listEn(items),
   // "rows 2 and 7", "columns 1, 4 and 8"
   "coach.lines": ({ units }) => (units[0] < 9 ? "rows " : "columns ") + listEn(units.map((u) => String(u < 9 ? u + 1 : u - 8))),
-  "coach.t.nakedSingle": ({ cell, d }) => `${cell} can only be ${d}: every other digit already stands in its row, column or box.`,
-  "coach.t.nakedSingleAfter": ({ cell, d }) => `${cell} can only be ${d}: all other candidates are gone.`,
-  "coach.t.hiddenSingle": ({ unit, d, cell }) => `In ${unit}, the ${d} fits only into ${cell}.`,
+  // parts of an explanation
+  "coach.part.look": "Look",
+  "coach.part.why": "Why",
+  "coach.part.result": "Result",
+  // one reason of a proof
+  "coach.r.digit": ({ d, from, cells }) => `The ${d} in ${from} rules out ${cells}.`,
+  "coach.r.step": ({ k, d, cells }) => `Step ${k} removed the ${d} from ${cells}.`,
+  "coach.r.notes": ({ d, cells, tech }) => `You removed the ${d} from ${cells} in your notes (correct: ${tech} proves it).`,
+  // naked single
+  "coach.ns.look": ({ cell }) => `Look at ${cell}. Which digits can still go there?`,
+  "coach.ns.row": ({ digits }) => `Already in its row: ${digits}.`,
+  "coach.ns.column": ({ digits }) => `Already in its column: ${digits}.`,
+  "coach.ns.box": ({ digits }) => `Already in its box: ${digits}.`,
+  "coach.ns.result": ({ d, cell }) => `Only ${d} is left, so ${cell} is ${d}.`,
+  // hidden single
+  "coach.hs.look": ({ unit, d, n }) => `${unit} still needs a ${d}. It has ${n === 1 ? "one empty cell" : `${n} empty cells`}. Where can the ${d} go?`,
+  "coach.hs.result": ({ unit, d, cell }) => `Only ${cell} is left in ${unit}, so it is ${d}.`,
   "coach.t.pointing": ({ box, line, d }) => `In ${box}, the ${d} can only be in ${line}. So the ${d} is removed from the rest of ${line}.`,
   "coach.t.claiming": ({ line, box, d }) => `In ${line}, the ${d} can only be in ${box}. So the ${d} is removed from the rest of ${box}.`,
   "coach.t.nakedSubset": ({ cells, digits, unit, triple }) =>
@@ -185,6 +201,8 @@ const DE = {
   "cell.notes": ({ digits }) => `Notizen ${digits}`,
   "cell.cands": ({ digits }) => `Kandidaten ${digits}`,
   "cell.removed": ({ digits }) => `${digits} entfernt`,
+  "cell.ruledOut": "ausgeschlossen",
+  "cell.blocker": "blockiert",
 
   "say.correct": "Richtig.",
   "say.wrong": ({ n, max }) => `Falsche Ziffer. ${n} von ${max} Fehlern.`,
@@ -208,9 +226,19 @@ const DE = {
   "coach.list": ({ items }) => listDe(items),
   // "Reihen 2 und 7", "Spalten 1, 4 und 8"
   "coach.lines": ({ units }) => (units[0] < 9 ? "Reihen " : "Spalten ") + listDe(units.map((u) => String(u < 9 ? u + 1 : u - 8))),
-  "coach.t.nakedSingle": ({ cell, d }) => `${cell} kann nur ${d} sein: Jede andere Ziffer steht schon in ihrer Reihe, Spalte oder ihrem Block.`,
-  "coach.t.nakedSingleAfter": ({ cell, d }) => `${cell} kann nur ${d} sein: Alle anderen Kandidaten sind entfernt.`,
-  "coach.t.hiddenSingle": ({ unit, d, cell }) => `In ${unit} passt die ${d} nur in ${cell}.`,
+  "coach.part.look": "Schau hin",
+  "coach.part.why": "Warum",
+  "coach.part.result": "Ergebnis",
+  "coach.r.digit": ({ d, from, cells }) => `Die ${d} in ${from} schließt ${cells} aus.`,
+  "coach.r.step": ({ k, d, cells }) => `Schritt ${k} hat die ${d} aus ${cells} entfernt.`,
+  "coach.r.notes": ({ d, cells, tech }) => `Du hast die ${d} in deinen Notizen bei ${cells} gestrichen (richtig: ${tech} beweist das).`,
+  "coach.ns.look": ({ cell }) => `Schau auf ${cell}. Welche Ziffern passen dort noch hinein?`,
+  "coach.ns.row": ({ digits }) => `Schon in der Reihe: ${digits}.`,
+  "coach.ns.column": ({ digits }) => `Schon in der Spalte: ${digits}.`,
+  "coach.ns.box": ({ digits }) => `Schon im Block: ${digits}.`,
+  "coach.ns.result": ({ d, cell }) => `Nur die ${d} bleibt übrig, also gehört in ${cell} die ${d}.`,
+  "coach.hs.look": ({ unit, d, n }) => `In ${unit} fehlt noch die ${d}. Dort ${n === 1 ? "ist ein Feld" : `sind ${n} Felder`} leer. Wo kann die ${d} hin?`,
+  "coach.hs.result": ({ unit, d, cell }) => `In ${unit} bleibt nur ${cell}, also gehört dort die ${d} hin.`,
   "coach.t.pointing": ({ box, line, d }) => `In ${box} kann die ${d} nur in ${line} stehen. Also wird die ${d} aus dem Rest von ${line} entfernt.`,
   "coach.t.claiming": ({ line, box, d }) => `In ${line} kann die ${d} nur in ${box} stehen. Also wird die ${d} aus dem Rest von ${box} entfernt.`,
   "coach.t.nakedSubset": ({ cells, digits, unit, triple }) =>

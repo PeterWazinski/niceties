@@ -2,8 +2,7 @@
 import { test, expect } from "@playwright/test";
 import { openGame, cell, values, contrast } from "./helpers.js";
 import { num, waitIdle, useHint, keepWrong, mistakes, wrongFor, puzzleFor, emptyIndices, hold } from "./play-helpers.js";
-import { positionWhere, beginnerPosition, expertPosition, masterPosition, openPosition, panel, helpsUsed } from "./coach-helpers.js";
-import { explain, cellNamer } from "../../js/coach.js";
+import { positionWhere, beginnerPosition, expertPosition, masterPosition, openPosition, panel, helpsUsed, pagesOf, toPage, runThrough } from "./coach-helpers.js";
 import { techniqueLevel } from "../../js/techniques.js";
 
 test.use({ reducedMotion: "reduce" });
@@ -12,34 +11,12 @@ const BEGINNER = beginnerPosition();
 const EXPERT = expertPosition();
 const MASTER = masterPosition();
 
-// The texts the page must show for a chain (same functions, same order).
-const textsOf = (chain) => { const n = cellNamer(); return chain.steps.map((s, i) => explain(s, n, { afterEliminations: i > 0 })); };
-
-// Steps through the whole chain with Next and finishes with Fill; returns the titles seen.
-async function runThrough(page, chain) {
-  const texts = textsOf(chain);
-  const titles = [];
-  for (let k = 0; k < chain.steps.length; k++) {
-    const last = k === chain.steps.length - 1;
-    // several steps: "Step k of n" in front; elimination steps carry the note (PRD 3.4.1)
-    const counter = chain.steps.length > 1 ? `Step ${k + 1} of ${chain.steps.length} · ` : "";
-    await expect(page.locator("#coach-title")).toHaveText(`${counter}${texts[k].title} · ${texts[k].level}`);
-    await expect(page.locator("#coach-body")).toHaveText(texts[k].text);
-    if (last) await expect(page.locator("#coach-note")).toBeHidden();
-    else await expect(page.locator("#coach-note")).toHaveText("This step removes candidates; no cell can be filled yet.");
-    await expect(page.locator("#coach-next")).toHaveText(last ? "Fill" : "Next");
-    titles.push(texts[k].title);
-    await page.locator("#coach-next").click();
-  }
-  await expect(panel(page)).toBeHidden();
-  await waitIdle(page);
-  return titles;
-}
-
 const hex = (rgb) => "#" + rgb.match(/\d+/g).slice(0, 3).map((v) => Number(v).toString(16).padStart(2, "0")).join("");
 
-test("beginner position: one step, the key cell is marked, Fill places the digit and uses one help", async ({ page }) => {
+test("beginner position: Look, Why, Result; the proof is marked; Fill places the digit and uses one help", async ({ page }) => {
   const { state, chain } = BEGINNER;
+  const pages = pagesOf(chain);
+  expect(pages.map((p) => p.partName)).toEqual(["Look", "Why", "Result"]);
   await openPosition(page, state);
   await expect(page.locator("#coach")).toBeVisible();
   await page.locator("#coach").click();
@@ -47,17 +24,36 @@ test("beginner position: one step, the key cell is marked, Fill places the digit
   await expect(page.locator("#numpad")).toBeHidden();
   await expect(page.locator("#hint")).toBeHidden();
   const { cell: target, digit } = chain.placement;
+  // Look: the question, no candidates yet
+  await expect(page.locator("#coach-part")).toHaveText("Look: ");
+  await expect(page.locator(".cell.coach-cands, .cell.coach-block, .cell.coach-no")).toHaveCount(0);
+  // Why: the blocking digits are ringed, the other empty cells crossed
+  await page.locator("#coach-next").click();
+  const why = pages[1].marks;
+  await expect(page.locator(".cell.coach-block")).toHaveCount(why.blockers.length);
+  await expect(page.locator(".cell.coach-no")).toHaveCount(why.crossed.length);
+  const ring = await cell(page, why.blockers[0]).evaluate((e) => getComputedStyle(e).boxShadow);
+  expect(ring).toContain("inset");
+  const cross = await cell(page, why.crossed[0]).evaluate((e) => getComputedStyle(e).backgroundImage);
+  expect(cross).toContain("linear-gradient");
+  await expect(cell(page, why.blockers[0])).toHaveAttribute("aria-label", /, blocking$/);
+  await expect(cell(page, why.crossed[0])).toHaveAttribute("aria-label", /, ruled out$/);
+  expect(await helpsUsed(page)).toBe("0");
+  // Result: the digit
+  await page.locator("#coach-next").click();
+  await expect(page.locator("#coach-next")).toHaveText("Fill");
   await expect(cell(page, target)).toHaveClass(/coach-key/);
   await expect(cell(page, target).locator(".cands .key")).toHaveText(String(digit));
-  expect(await helpsUsed(page)).toBe("0");
-  await runThrough(page, chain);
+  await page.locator("#coach-next").click();
+  await expect(panel(page)).toBeHidden();
+  await waitIdle(page);
   await expect(cell(page, target)).toHaveAttribute("data-value", String(digit));
   await expect(cell(page, target)).toHaveAttribute("data-state", "locked");
   await expect(cell(page, target)).toHaveClass(/sel/);
   expect(await helpsUsed(page)).toBe("1");
   await expect(page.locator("#numpad")).toBeVisible();
   await expect(page.locator("#coach")).toBeVisible();
-  await expect(page.locator(".coach-key, .coach-unit")).toHaveCount(0);
+  await expect(page.locator(".coach-key, .coach-unit, .coach-block, .coach-no, .coach-cands")).toHaveCount(0);
 });
 
 test("expert position: eliminations with Next (red, struck through), then Fill", async ({ page }) => {
@@ -66,6 +62,9 @@ test("expert position: eliminations with Next (red, struck through), then Fill",
   await page.locator("#coach").click();
   const first = chain.steps[0];
   expect(first.eliminations && first.removed.length).toBeTruthy();
+  const pages = pagesOf(chain);
+  const k = pages.findIndex((p) => p.marks.removed.length);
+  await toPage(page, k);
   await expect(page.locator("#coach-next")).toHaveText("Next");
   const removed = page.locator(".cands .removed");
   await expect(removed).toHaveCount(first.removed.length);
@@ -79,7 +78,7 @@ test("expert position: eliminations with Next (red, struck through), then Fill",
   expect(keyWeight).toBeGreaterThanOrEqual(700);
   // the cells of the step's key and removed candidates are the only ones showing candidates
   const shownCells = await page.$$eval(".cell", (els) => els.filter((e) => [...e.querySelectorAll(".cands span")].some((s) => s.textContent)).map((e) => Number(e.dataset.i)));
-  expect(shownCells.sort((a, b) => a - b)).toEqual(Object.keys(first.shown).map(Number).sort((a, b) => a - b));
+  expect(shownCells.sort((a, b) => a - b)).toEqual(Object.keys(pages[k].marks.shown).map(Number).sort((a, b) => a - b));
   await page.locator("#coach-close").click();
   await page.locator("#coach").click();
   await runThrough(page, chain);
@@ -89,6 +88,7 @@ test("expert position: eliminations with Next (red, struck through), then Fill",
 
 test("several steps: the step counter and the note make clear that no cell is filled yet", async ({ page }) => {
   const { state, chain } = positionWhere((steps) => steps.length >= 3, ["master"]);
+  const pages = pagesOf(chain);
   await openPosition(page, state);
   await page.locator("#coach").click();
   const n = chain.steps.length;
@@ -96,10 +96,10 @@ test("several steps: the step counter and the note make clear that no cell is fi
   await expect(page.locator("#coach-note")).toBeVisible();
   await expect(page.locator("#live")).toContainText(`Step 1 of ${n}. `);
   await expect(page.locator("#live")).toContainText("no cell can be filled yet");
-  for (let k = 1; k < n; k++) await page.locator("#coach-next").click();
+  await toPage(page, pages.findIndex((p) => p.step === n - 1));
   await expect(page.locator("#coach-title")).toHaveText(new RegExp(`^Step ${n} of ${n} · (Hidden|Naked) Single · Youngling$`));
   await expect(page.locator("#coach-note")).toBeHidden();
-  await expect(page.locator("#coach-next")).toHaveText("Fill");
+  await expect(page.locator("#coach-next")).toHaveText("Next");
 });
 
 test("one step: no counter, no note", async ({ page }) => {
@@ -115,21 +115,19 @@ test("master position: the chain runs through a master technique to Fill", async
   await page.locator("#coach").click();
   const titles = await runThrough(page, chain);
   expect(chain.steps.some((s) => techniqueLevel(s.technique) === "master")).toBe(true);
-  expect(titles.length).toBe(chain.steps.length);
+  expect(titles.length).toBe(pagesOf(chain).length);
   await expect(cell(page, chain.placement.cell)).toHaveAttribute("data-value", String(chain.placement.digit));
 });
 
 test("cell names: long on first mention, short afterwards (texts as computed by the engine)", async ({ page }) => {
-  const { state, chain } = positionWhere((steps) => {
-    const n = cellNamer();
-    return steps.map((s, i) => explain(s, n, { afterEliminations: i > 0 }).text).join(" ").match(/\br\dc\d\b/) !== null;
-  }, ["master", "expert"]);
+  const text = (chain) => pagesOf(chain).map((p) => p.text).join(" ");
+  const { state, chain } = positionWhere((steps) => /\br\dc\d\b/.test(text({ steps })), ["master", "expert"]);
   await openPosition(page, state);
   await page.locator("#coach").click();
   // every short name "r4c6" comes after the long "row 4, column 6" of the same cell
-  const texts = textsOf(chain).map((t) => t.text).join(" ");
-  for (const m of texts.matchAll(/\br(\d)c(\d)\b/g)) {
-    const long = texts.indexOf(`row ${m[1]}, column ${m[2]}`);
+  const all = text(chain);
+  for (const m of all.matchAll(/\br(\d)c(\d)\b/g)) {
+    const long = all.toLowerCase().indexOf(`row ${m[1]}, column ${m[2]}`);
     expect(long).toBeGreaterThanOrEqual(0);
     expect(long).toBeLessThan(m.index);
   }
@@ -217,7 +215,7 @@ test("keyboard: C opens, Escape closes, Enter steps and fills", async ({ page })
   await page.keyboard.press("Escape");
   await expect(panel(page)).toBeHidden();
   await page.keyboard.press("c");
-  for (let k = 0; k < chain.steps.length; k++) await page.keyboard.press("Enter");
+  for (let k = 0; k < pagesOf(chain).length; k++) await page.keyboard.press("Enter");
   await expect(panel(page)).toBeHidden();
   await waitIdle(page);
   await expect(cell(page, chain.placement.cell)).toHaveAttribute("data-value", String(chain.placement.digit));
@@ -227,8 +225,9 @@ test("screen readers: the step text is announced, coaching candidates are in the
   const { state, chain } = EXPERT;
   await openPosition(page, state);
   await page.locator("#coach").click();
-  const t = textsOf(chain)[0];
-  await expect(page.locator("#live")).toContainText(t.text);
+  const pages = pagesOf(chain);
+  await expect(page.locator("#live")).toContainText(pages[0].text);
+  await toPage(page, pages.findIndex((p) => p.marks.removed.length));
   const e = chain.steps[0].removed[0];
   await expect(cell(page, e.cell)).toHaveAttribute("aria-label", new RegExp(`candidates [\\d ]+, (\\d )*${e.digit}( \\d)* removed`));
 });
@@ -258,9 +257,10 @@ test("the page never scrolls while coaching", async ({ page }) => {
 });
 
 test("coaching colours: key and removed candidates reach 4.5:1 in every scheme", async ({ page }) => {
-  const { state } = EXPERT;
+  const { state, chain } = EXPERT;
   await openPosition(page, state);
   await page.locator("#coach").click();
+  await toPage(page, pagesOf(chain).findIndex((p) => p.marks.removed.length));
   for (const s of ["starwars", "bw", "blue", "sepia", "dark", "forest", "rainbow"]) {
     await page.evaluate((id) => { document.documentElement.dataset.scheme = id; }, s);
     const pairs = await page.evaluate(() => {

@@ -7,7 +7,8 @@ import { LEVELS } from "../../js/config.js";
 import { SCHEMES } from "../../js/schemes.js";
 import { generate } from "../../js/generator.js";
 import { createRng } from "../../js/rng.js";
-import { coachChain, explain, cellNamer } from "../../js/coach.js";
+import { coachChain, coachPages, decorate, explain, cellNamer } from "../../js/coach.js";
+import { candidates } from "../../js/techniques.js";
 
 const JS = new URL("../../js/", import.meta.url);
 
@@ -71,7 +72,7 @@ test("no English text is empty", () => {
 
 const VALUES = { n: 2, max: 4, r: 4, c: 6, u: 22, units: [1, 4], items: ["a", "b", "c"], digits: "1 2", d: 5, k: 1, where: "x",
   cell: "A", unit: "U", box: "B", line: "L", cells: "C", triple: true, base: "Reihen 2 und 5", cover: "Spalten 2 und 9",
-  P: "P", x: 1, y: 2, A: "A", B: "B", A2: "A2", B2: "B2", p1: 1, p2: 2 };
+  P: "P", x: 1, y: 2, A: "A", B: "B", A2: "A2", B2: "B2", p1: 1, p2: 2, from: "F", tech: "T" };
 
 test("German has every English key except the technique names (they stay English, PRD 3.8)", () => {
   const en = keysOf("en"), de = new Set(keysOf("de"));
@@ -114,44 +115,60 @@ test("German Coach: cell names long then short (r4s6), per session", () => {
   assert.equal(cellNamer("de")(at(3, 5)), "Reihe 4, Spalte 6");
 });
 
-test("German Coach: singles, pointing, claiming", () => {
-  const ns = { technique: "nakedSingle", cell: at(3, 5), digit: 7 };
+test("German Coach: singles in three parts", () => {
+  const board = (filled, step) => {
+    const grid = new Array(81).fill(0);
+    for (const [i, d] of filled) grid[i] = d;
+    return decorate(step, grid, candidates(grid));
+  };
+  const ns = board([[1, 1], [2, 2], [3, 3], [27, 4], [36, 5], [45, 6], [10, 7], [20, 8]], { technique: "nakedSingle", cell: 0, digit: 9 });
   assert.deepEqual(de(ns), {
     title: "Naked Single", level: "Jüngling",
-    text: "Reihe 4, Spalte 6 kann nur 7 sein: Jede andere Ziffer steht schon in ihrer Reihe, Spalte oder ihrem Block."
+    parts: {
+      look: "Schau auf Reihe 1, Spalte 1. Welche Ziffern passen dort noch hinein?",
+      why: "Schon in der Reihe: 1, 2 und 3. Schon in der Spalte: 4, 5 und 6. Schon im Block: 7 und 8.",
+      result: "Nur die 9 bleibt übrig, also gehört in r1s1 die 9."
+    }
   });
-  assert.equal(de(ns, { afterEliminations: true }).text, "Reihe 4, Spalte 6 kann nur 7 sein: Alle anderen Kandidaten sind entfernt.");
-  assert.equal(de({ technique: "hiddenSingle", cell: at(3, 5), digit: 7, unit: 22 }).text, "In Block 5 passt die 7 nur in Reihe 4, Spalte 6.");
+  const hs = board([[0, 6], [2, 5], [4, 9], [5, 1], [6, 4], [7, 7], [75, 3], [26, 3]], { technique: "hiddenSingle", cell: 1, digit: 3, unit: 0 });
+  assert.deepEqual(de(hs).parts, {
+    look: "In Reihe 1 fehlt noch die 3. Dort sind 3 Felder leer. Wo kann die 3 hin?",
+    why: "Die 3 in Reihe 3, Spalte 9 schließt Reihe 1, Spalte 9 aus. Die 3 in Reihe 9, Spalte 4 schließt Reihe 1, Spalte 4 aus.",
+    result: "In Reihe 1 bleibt nur Reihe 1, Spalte 2, also gehört dort die 3 hin."
+  });
+});
+
+test("German Coach: pointing and claiming", () => {
   const p = { technique: "pointing", digit: 5, box: 18, line: 9, cells: [], eliminations: [] };
   assert.deepEqual(de(p), { title: "Pointing", level: "Padawan",
-    text: "In Block 1 kann die 5 nur in Spalte 1 stehen. Also wird die 5 aus dem Rest von Spalte 1 entfernt." });
+    parts: { result: "In Block 1 kann die 5 nur in Spalte 1 stehen. Also wird die 5 aus dem Rest von Spalte 1 entfernt." } });
   const c = { technique: "claiming", digit: 2, line: 4, box: 21, cells: [], eliminations: [] };
-  assert.equal(de(c).text, "In Reihe 5 kann die 2 nur in Block 4 stehen. Also wird die 2 aus dem Rest von Block 4 entfernt.");
+  assert.equal(de(c).parts.result, "In Reihe 5 kann die 2 nur in Block 4 stehen. Also wird die 2 aus dem Rest von Block 4 entfernt.");
 });
 
 test("German Coach: subsets", () => {
   const np = { technique: "nakedPair", cells: [at(1, 2), at(1, 6)], digits: [4, 8], unit: 1, eliminations: [] };
-  assert.equal(de(np).text,
+  assert.equal(de(np).parts.result,
     "Reihe 2, Spalte 3 und Reihe 2, Spalte 7 können nur 4 und 8 enthalten. Also werden 4 und 8 aus den anderen Feldern von Reihe 2 entfernt.");
   const nt = { technique: "nakedTriple", cells: [0, 1, 2], digits: [1, 2, 3], unit: 18, eliminations: [] };
-  assert.match(de(nt).text, /können zusammen nur 1, 2 und 3 enthalten\. Also werden 1, 2 und 3 aus den anderen Feldern von Block 1 entfernt\.$/);
+  assert.match(de(nt).parts.result, /können zusammen nur 1, 2 und 3 enthalten\. Also werden 1, 2 und 3 aus den anderen Feldern von Block 1 entfernt\.$/);
   const hp = { technique: "hiddenPair", cells: [at(0, 4), at(8, 4)], digits: [3, 9], unit: 13, eliminations: [] };
-  assert.equal(de(hp).text,
+  assert.equal(de(hp).parts.result,
     "In Spalte 5 passen 3 und 9 nur in Reihe 1, Spalte 5 und Reihe 9, Spalte 5. Also werden alle anderen Kandidaten aus diesen Feldern entfernt.");
 });
 
 test("German Coach: fish and XY-Wing", () => {
   const xw = { technique: "xWing", digit: 7, base: [1, 4], cover: [10, 17], cells: [], eliminations: [] };
   assert.deepEqual(de(xw), { title: "X-Wing", level: "Jedi",
-    text: "In den Reihen 2 und 5 passt die 7 nur in die Spalten 2 und 9. Also steht die 7 in den Spalten 2 und 9 in diesen Reihen und wird aus dem Rest der Spalten 2 und 9 entfernt." });
+    parts: { result: "In den Reihen 2 und 5 passt die 7 nur in die Spalten 2 und 9. Also steht die 7 in den Spalten 2 und 9 in diesen Reihen und wird aus dem Rest der Spalten 2 und 9 entfernt." } });
   const sf = { technique: "swordfish", digit: 3, base: [9, 12, 16], cover: [0, 4, 8], cells: [], eliminations: [] };
-  assert.equal(de(sf).text,
+  assert.equal(de(sf).parts.result,
     "In den Spalten 1, 4 und 8 passt die 3 nur in die Reihen 1, 5 und 9. Also steht die 3 in den Reihen 1, 5 und 9 in diesen Spalten und wird aus dem Rest der Reihen 1, 5 und 9 entfernt.");
   const bits = (...ds) => ds.reduce((m, d) => m | (1 << (d - 1)), 0);
   const p = at(2, 2), a = at(2, 5), b = at(5, 2);
   const step = { technique: "xyWing", pivot: p, pincers: [a, b], digit: 6, cells: [p, a, b], eliminations: [],
     shown: { [p]: bits(2, 9), [a]: bits(9, 6), [b]: bits(2, 6) } };
-  assert.equal(de(step).text,
+  assert.equal(de(step).parts.result,
     "Reihe 3, Spalte 3 kann nur 2 oder 9 sein. Ist es 9, muss Reihe 3, Spalte 6 die 6 sein; ist es 2, muss Reihe 6, Spalte 3 die 6 sein. " +
     "In jedem Fall ist r3s6 oder r6s3 die 6, also wird die 6 aus jedem Feld entfernt, das beide sieht.");
 });
@@ -162,12 +179,10 @@ test("German Coach texts for real chains: no gaps, no English unit words", () =>
       const g = generate(level, createRng(seed)).givens.slice();
       for (let k = 0; k < 25 && g.includes(0); k++) {
         const { steps, placement } = coachChain(g);
-        const name = cellNamer("de");
-        steps.forEach((s, i) => {
-          const { text, level: lv } = explain(s, name, { afterEliminations: i > 0, lang: "de" });
+        for (const { text, level: lv } of coachPages({ steps }, { lang: "de" })) {
           assert.doesNotMatch(text, /undefined|NaN|\brow\b|\bcolumn\b|\bbox\b| and /, text);
           assert.ok(["Jüngling", "Padawan", "Jedi"].includes(lv));
-        });
+        }
         g[placement.cell] = placement.digit;
       }
     }

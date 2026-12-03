@@ -3,14 +3,12 @@
 import { test, expect } from "@playwright/test";
 import { openGame, cell, values } from "./helpers.js";
 import { enter, num, keepWrong, threeMistakes, puzzleFor, emptyIndices, wrongFor, dialog, waitIdle } from "./play-helpers.js";
-import { expertPosition, openPosition, panel } from "./coach-helpers.js";
-import { explain, cellNamer } from "../../js/coach.js";
+import { expertPosition, openPosition, panel, pagesOf } from "./coach-helpers.js";
 import { QUOTES } from "../../js/quotes.js";
 
 test.use({ reducedMotion: "reduce" });
 
 const optionTexts = (page, sel) => page.$$eval(`${sel} option`, (os) => os.map((o) => o.textContent));
-const germanTexts = (chain) => { const n = cellNamer("de"); return chain.steps.map((s, i) => explain(s, n, { afterEliminations: i > 0, lang: "de" })); };
 
 test.describe("German device", () => {
   test.use({ locale: "de-DE" });
@@ -116,7 +114,7 @@ test.describe("German device", () => {
     const { state, chain } = expertPosition();
     await openPosition(page, state);
     await page.locator("#coach").click();
-    const de = germanTexts(chain);
+    const de = pagesOf(chain, "de");
     const n = chain.steps.length;
     await expect(page.locator("#coach-title")).toHaveText(`Schritt 1 von ${n} · ${de[0].title} · ${de[0].level}`);
     await expect(page.locator("#coach-note")).toHaveText("Dieser Schritt entfernt Kandidaten; noch kann kein Feld gefüllt werden.");
@@ -125,16 +123,17 @@ test.describe("German device", () => {
     await expect(page.locator("#coach-close")).toHaveText("Schließen");
     // switch to English while coaching
     await page.locator("#lang").click();
-    const en = (() => { const nm = cellNamer("en"); return chain.steps.map((s, i) => explain(s, nm, { afterEliminations: i > 0 })); })();
+    const en = pagesOf(chain);
     await expect(panel(page)).toBeVisible();
     await expect(page.locator("#coach-title")).toHaveText(`Step 1 of ${n} · ${en[0].title} · ${en[0].level}`);
     await expect(page.locator("#coach-body")).toHaveText(en[0].text);
     await expect(page.locator("#coach-next")).toHaveText("Next");
     // back to German, through to Fill
     await page.locator("#lang").click();
-    for (let k = 0; k < n; k++) {
-      await expect(page.locator("#coach-body")).toHaveText(de[k].text);
-      await expect(page.locator("#coach-next")).toHaveText(k === n - 1 ? "Eintragen" : "Weiter");
+    for (const p of de) {
+      await expect(page.locator("#coach-part")).toHaveText(p.partName ? `${p.partName}: ` : "");
+      await expect(page.locator("#coach-body")).toHaveText(p.text);
+      await expect(page.locator("#coach-next")).toHaveText(p.last ? "Eintragen" : "Weiter");
       await page.locator("#coach-next").click();
     }
     await expect(panel(page)).toBeHidden();

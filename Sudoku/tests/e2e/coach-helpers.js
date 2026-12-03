@@ -1,10 +1,11 @@
 // Helpers for the Coach tests (PRD 3.4.1): game positions where the Coach's next
 // move uses a given technique, loaded through the saved game.
 import { expect } from "@playwright/test";
+import { waitIdle } from "./play-helpers.js";
 import { generate } from "../../js/generator.js";
 import { createRng } from "../../js/rng.js";
 import { newGame, serialize } from "../../js/game.js";
-import { coachChain } from "../../js/coach.js";
+import { coachChain, coachPages } from "../../js/coach.js";
 import { techniqueLevel } from "../../js/techniques.js";
 
 // Plays generated games forward with the Coach until a chain matches `want(steps)`.
@@ -49,3 +50,33 @@ export async function openPosition(page, state) {
 
 export const panel = (page) => page.locator("#coach-panel");
 export const helpsUsed = (page) => page.locator("#help-dots").getAttribute("data-used");
+
+// The pages the Coach must show for a chain (the same function the app uses).
+export const pagesOf = (chain, lang = "en") => coachPages(chain, { lang });
+
+// From the first page, taps Next up to page k.
+export async function toPage(page, k) {
+  for (let n = 0; n < k; n++) await page.locator("#coach-next").click();
+}
+
+// Checks every page of the chain, taps through it and finishes with Fill; returns the titles seen.
+export async function runThrough(page, chain) {
+  const titles = [];
+  for (const p of pagesOf(chain)) {
+    const name = `${p.title} · ${p.level}`;
+    await expect(page.locator("#coach-title")).toHaveText(p.counter ? `${p.counter} · ${name}` : name);
+    await expect(page.locator("#coach-part")).toHaveText(p.partName ? `${p.partName}: ` : "");
+    await expect(page.locator("#coach-body")).toHaveText(p.text);
+    if (p.note) await expect(page.locator("#coach-note")).toHaveText(p.note);
+    else await expect(page.locator("#coach-note")).toBeHidden();
+    await expect(page.locator(".cell.coach-block")).toHaveCount(p.marks.blockers.length);
+    await expect(page.locator(".cell.coach-no")).toHaveCount(p.marks.crossed.length);
+    await expect(page.locator(".cell.coach-cands")).toHaveCount(Object.keys(p.marks.shown).length);
+    await expect(page.locator("#coach-next")).toHaveText(p.last ? "Fill" : "Next");
+    titles.push(p.title);
+    await page.locator("#coach-next").click();
+  }
+  await expect(panel(page)).toBeHidden();
+  await waitIdle(page);
+  return titles;
+}
