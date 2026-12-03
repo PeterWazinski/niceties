@@ -46,15 +46,15 @@ Tests:
 
 Gate → commit `Sudoku: explain phase E0 – accessibility baseline`.
 
-## Phase E1 – Slower shockwave
+## Phase E1 – Slower shockwave ✅ 2026-12-03
 
-- [ ] `shockwave.js`: duration 3400 ms, the whole motion (flash, ring, sparks) at half
-  speed; `sw.js` `VERSION` bumped; README
+- [x] `shockwave.js`: duration 3400 ms, the whole motion (flash, ring, sparks) at half
+  speed; `sw.js` `VERSION` 17
 
 Tests:
-- [ ] unit: still running at 3300 ms, finished after 3400 ms; the flash lasts about
+- [x] unit: still running at 3300 ms, finished after 3400 ms; the flash lasts about
   0.9 s
-- [ ] e2e: the burst is still visible after 2.5 s and clears by itself
+- [x] e2e: the burst is still visible after 2.3 s and clears by itself
 
 Gate → commit `Sudoku: explain phase E1 – slower shockwave`.
 

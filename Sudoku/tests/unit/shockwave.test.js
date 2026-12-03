@@ -47,7 +47,7 @@ test("without a point it starts in the middle of the screen", () => {
 });
 
 test("frames draw the flash, the ring (three strokes) and the sparks, then clean up after the duration", () => {
-  const canvas = fakeCanvas(), env = fakeEnv({ count: 30, duration: 1700 });
+  const canvas = fakeCanvas(), env = fakeEnv({ count: 30 });
   const s = createShockwave(canvas, env);
   s.fire({ x: 100, y: 100 });
   env.step(100);
@@ -56,9 +56,14 @@ test("frames draw the flash, the ring (three strokes) and the sparks, then clean
   assert.equal(calls.filter((c) => c === "ring").length, 3);
   assert.ok(calls.filter((c) => c === "stroke").length >= 3 + 30 - 1, "ring strokes plus the live sparks");
   calls.length = 0;
-  env.step(600);
-  assert.ok(!calls.includes("flash"), "the flash is over after 0.45 s");
-  env.step(1100); // past 1700 ms
+  env.step(700); // 800 ms: half speed, the flash is still there
+  assert.ok(calls.includes("flash"), "the flash lasts about 0.9 s");
+  calls.length = 0;
+  env.step(200); // 1000 ms
+  assert.ok(!calls.includes("flash"), "the flash is over after 0.9 s");
+  env.step(2300); // 3300 ms
+  assert.equal(s.isActive(), true, "still running: twice as long as the first version");
+  env.step(150); // past 3400 ms
   assert.equal(s.isActive(), false);
   assert.equal(s.sparkCount(), 0);
   assert.equal(canvas.hidden, true);

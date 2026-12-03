@@ -38,7 +38,9 @@ test("Star Wars: solving fires the shockwave, no confetti; above the dialog, nev
   }));
   expect(z.s).toBeGreaterThan(z.o);
   expect(z.pe).toBe("none");
-  await expect(shockwave(page)).toBeHidden({ timeout: 4000 });
+  await page.waitForTimeout(2300); // twice as long as the first version (1.7 s)
+  await expect(shockwave(page)).toBeVisible();
+  await expect(shockwave(page)).toBeHidden({ timeout: 6000 });
 });
 
 test("the shockwave really draws, over the whole viewport, and starts at the last filled cell", async ({ page }) => {

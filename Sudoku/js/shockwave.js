@@ -4,6 +4,9 @@
 // Same shape as confetti.js: the environment (animation frame, clock, reduced-motion
 // check, random) is injectable for unit tests.
 
+// The motion below is written for a 1.7 s burst and played this much slower.
+const SLOWDOWN = 2;
+
 const SPARK_COLORS = ["255,255,255", "170,215,255", "170,215,255", "255,200,120"];
 
 // canvas: a <canvas> (or a stand-in with getContext/width/height/hidden).
@@ -15,7 +18,7 @@ export function createShockwave(canvas, env = {}) {
         reducedMotion = env.reducedMotion || (() => false),
         random = env.random || Math.random,
         count = env.count || 220,
-        duration = env.duration || 1700;
+        duration = env.duration || 1700 * SLOWDOWN;
 
   let sparks = [], active = false, startedAt = 0, frameId = null, fired = 0, origin = { x: 0, y: 0 };
 
@@ -49,12 +52,12 @@ export function createShockwave(canvas, env = {}) {
     canvas.hidden = true;
   }
 
-  // One frame at `t` seconds after the start.
+  // One frame at `t` seconds of the motion (real time / SLOWDOWN).
   function draw(ctx, t) {
     const { x: ox, y: oy } = origin;
     const D = Math.hypot(width(), height());
     clear(ctx);
-    // soft flash, once (no strobing): fades within 0.45 s
+    // soft flash, once (no strobing): fades within 0.45 s of the motion
     const f = clamp(1 - t / 0.45);
     if (f > 0 && ctx.createRadialGradient) {
       const g = ctx.createRadialGradient(ox, oy, 0, ox, oy, 40 + 140 * (1 - f));
@@ -98,7 +101,7 @@ export function createShockwave(canvas, env = {}) {
     frameId = null;
     const t = now() - startedAt;
     if (t >= duration) { finish(); return; }
-    draw(canvas.getContext("2d"), t / 1000);
+    draw(canvas.getContext("2d"), t / 1000 / SLOWDOWN);
     frameId = raf(frame);
   }
 
