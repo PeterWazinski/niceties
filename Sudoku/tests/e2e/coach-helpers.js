@@ -52,7 +52,7 @@ export const panel = (page) => page.locator("#coach-panel");
 export const helpsUsed = (page) => page.locator("#help-dots").getAttribute("data-used");
 
 // The pages the Coach must show for a chain (the same function the app uses).
-export const pagesOf = (chain, lang = "en") => coachPages(chain, { lang });
+export const pagesOf = (chain, lang = "en", notes = []) => coachPages(chain, { lang, notes });
 
 // From the first page, taps Next up to page k.
 export async function toPage(page, k) {
@@ -60,9 +60,9 @@ export async function toPage(page, k) {
 }
 
 // Checks every page of the chain, taps through it and finishes with Fill; returns the titles seen.
-export async function runThrough(page, chain) {
+export async function runThrough(page, chain, notes = []) {
   const titles = [];
-  for (const p of pagesOf(chain)) {
+  for (const p of pagesOf(chain, "en", notes)) {
     const name = `${p.title} · ${p.level}`;
     await expect(page.locator("#coach-title")).toHaveText(p.counter ? `${p.counter} · ${name}` : name);
     await expect(page.locator("#coach-part")).toHaveText(p.partName ? `${p.partName}: ` : "");

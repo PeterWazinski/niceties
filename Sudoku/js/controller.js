@@ -185,7 +185,7 @@ export function startApp(root) {
     view.setLanguage(lang);
     if (coach) {
       // the session's pages again in the new language; cell names start long again
-      coach.pages = coachPages(coach.chain, { lang });
+      coach.pages = coachPages(coach.chain, { lang, notes: state.notes });
       sync();
       showCoachPage(false);
     } else sync();
@@ -220,7 +220,7 @@ export function startApp(root) {
     // catalogue) the one page says so and Fill takes the first empty cell
     const placement = chain.placement || coachFallback(state);
     if (!placement) { sync(); return; }
-    coach = { chain, pages: coachPages(chain, { lang }), placement, index: 0 };
+    coach = { chain, pages: coachPages(chain, { lang, notes: state.notes }), placement, index: 0 };
     sync();
     showCoachPage();
   }

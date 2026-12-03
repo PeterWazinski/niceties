@@ -3,6 +3,10 @@ export const MAX_MISTAKES = 3;
 export const MAX_HINTS = 4;          // helps per game, shared by Hint and Coach (PRD 3.4)
 // Coach (PRD 3.4.1): give up a chain after this many steps (never reached in practice).
 export const COACH_MAX_STEPS = 50;
+// Notes "look complete" (PRD 3.4.2) with at least this many noted cells, of which at
+// least this share holds every candidate that cannot be proven away.
+export const NOTES_MIN_CELLS = 8;
+export const NOTES_COMPLETE_RATIO = 0.8;
 
 // Press length that turns a tap on a number into a note (PRD 3.2.1), in ms.
 export const LONG_PRESS_MS = 350;

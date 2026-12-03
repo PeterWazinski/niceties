@@ -3,7 +3,9 @@ import { test, expect } from "@playwright/test";
 import { openGame, cell, values, contrast } from "./helpers.js";
 import { num, waitIdle, useHint, keepWrong, mistakes, wrongFor, puzzleFor, emptyIndices, hold } from "./play-helpers.js";
 import { positionWhere, beginnerPosition, expertPosition, masterPosition, openPosition, panel, helpsUsed, pagesOf, toPage, runThrough } from "./coach-helpers.js";
-import { techniqueLevel } from "../../js/techniques.js";
+import { techniqueLevel, candidates } from "../../js/techniques.js";
+import { coachSteps, newGame } from "../../js/game.js";
+import { notedPosition } from "../unit/note-positions.js";
 
 test.use({ reducedMotion: "reduce" });
 
@@ -139,6 +141,50 @@ test("XY-Wing: the three cells carry the letters A, B, C, in a corner without a 
   await expect(page.locator(".tag:not(:empty)")).toHaveCount(0);
 });
 
+// the game with the noted position loaded
+function notedGame() {
+  const pos = notedPosition();
+  const state = newGame(pos.puzzle);
+  for (let i = 0; i < 81; i++) {
+    if (!pos.puzzle.givens[i] && pos.grid[i]) state.entries[i] = pos.grid[i];
+    if (!pos.grid[i]) state.notes[i] = pos.notes[i];
+  }
+  return { state, plain: pos.chain, chain: coachSteps(state) };
+}
+
+test("verified notes: the made elimination is skipped, the other notes stay visible", async ({ page }) => {
+  const { state, plain, chain } = notedGame();
+  expect(chain.steps.length).toBeLessThan(plain.steps.length);
+  const pages = pagesOf(chain, "en", state.notes);
+  await openPosition(page, state);
+  await page.locator("#coach").click();
+  await expect(page.locator("#coach-body")).toHaveText(pages[0].text);
+  const other = state.notes.findIndex((m, i) => m && !(i in pages[0].marks.shown));
+  await expect(cell(page, other).locator(".notes")).toBeVisible();
+  await expect(cell(page, other)).toHaveAttribute("aria-label", /notes \d/);
+  await runThrough(page, chain, state.notes);
+});
+
+test("a candidate missing from the notes is framed and named", async ({ page }) => {
+  const { state, chain } = notedGame();
+  const last = chain.steps.at(-1);
+  const target = last.cell;
+  // the notes of the cell that will be filled hold one digit it cannot take: then every candidate is missing
+  state.notes[target] = 1 << ([1, 2, 3, 4, 5, 6, 7, 8, 9].find((d) => !(last.shown[target] & (1 << (d - 1)))) - 1);
+  const now = coachSteps(state);
+  const pages = pagesOf(now, "en", state.notes);
+  const k = pages.findIndex((p) => p.marks.missing[target]);
+  await openPosition(page, state);
+  await page.locator("#coach").click();
+  // a note digit that cannot stand there is a mistake: leave the notes as they are
+  if (await page.locator("#coach-skip").isVisible()) await page.locator("#coach-skip").click();
+  await toPage(page, k);
+  await expect(page.locator("#coach-body")).toContainText("Not in your notes (dashed)");
+  const frame = await cell(page, target).locator(".cands .missing").first().evaluate((e) => getComputedStyle(e).outlineStyle);
+  expect(frame).toBe("dashed");
+  await expect(cell(page, target)).toHaveAttribute("aria-label", /not in your notes: \d/);
+});
+
 test("cell names: long on first mention, short afterwards (texts as computed by the engine)", async ({ page }) => {
   const text = (chain) => pagesOf(chain).map((p) => p.text).join(" ");
   const { state, chain } = positionWhere((steps) => /\br\dc\d\b/.test(text({ steps })), ["master", "expert"]);
@@ -154,17 +200,22 @@ test("cell names: long on first mention, short afterwards (texts as computed by 
   await runThrough(page, chain); // the page shows exactly these texts
 });
 
-test("Close at any step: nothing used, board unchanged, notes back exactly as before", async ({ page }) => {
+test("Close at any step: nothing used, board and notes unchanged", async ({ page }) => {
   const { state, chain } = EXPERT;
   await openPosition(page, state);
   const empties = emptyIndices(await values(page));
+  // two notes the cell can really take
+  const board = (await values(page)).map(Number);
+  const allowed = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => candidates(board)[empties[0]] & (1 << (d - 1)));
   await cell(page, empties[0]).click();
-  await hold(page, 3);
-  await hold(page, 7);
+  await hold(page, allowed[0]);
+  await hold(page, allowed[1]);
   const label = await cell(page, empties[0]).getAttribute("aria-label");
   const before = await values(page);
   await page.locator("#coach").click();
-  await expect(cell(page, empties[0]).locator(".notes")).toBeHidden();
+  // the user's notes stay visible, except where the page shows candidates
+  const covered = empties[0] in pagesOf(chain)[0].marks.shown;
+  await expect(cell(page, empties[0]).locator(".notes")).toBeVisible({ visible: !covered });
   if (chain.steps.length > 1) await page.locator("#coach-next").click(); // close in the middle
   await page.locator("#coach-close").click();
   await expect(panel(page)).toBeHidden();

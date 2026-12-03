@@ -17,6 +17,7 @@ import { CELLS, PEERS, UNITS } from "./grid.js";
 import { MAX_MISTAKES, MAX_HINTS, LEVELS } from "./config.js";
 import { candidates, nextStep, applyStep } from "./techniques.js";
 import { coachChain } from "./coach.js";
+import { analyzeNotes } from "./notes.js";
 
 const bit = (d) => 1 << (d - 1);
 
@@ -149,8 +150,11 @@ export const coachGrid = (s) => s.givens.map((g, i) => (isLocked(s, i) ? cellVal
 // The Coach shares the help counter with Hint. Opening it and stepping through the
 // explanation is free; only coachFill uses a help.
 
-// Coach chain for the current game; see coach.js.
-export const coachSteps = (s) => coachChain(coachGrid(s));
+// What the Coach can say about the current notes; see notes.js.
+export const notesReport = (s) => analyzeNotes(coachGrid(s), s.notes, s.solution);
+
+// Coach chain for the current game, starting from the removals verified in the notes.
+export const coachSteps = (s) => coachChain(coachGrid(s), { verified: notesReport(s).verified });
 
 // The Coach can be opened: game running and a help left.
 export const coachAvailable = (s) => !s.lost && !s.solved && s.hints < MAX_HINTS;

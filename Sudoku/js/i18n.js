@@ -78,6 +78,7 @@ const EN = {
   "cell.removed": ({ digits }) => `${digits} removed`,
   "cell.ruledOut": "ruled out",
   "cell.blocker": "blocking",
+  "cell.missing": ({ digits }) => `not in your notes: ${digits}`,
   "cell.label": ({ letter }) => `marked ${letter}`,
 
   // announcements (screen readers)
@@ -136,6 +137,8 @@ const EN = {
   "coach.hs.look": ({ unit, d, n }) => `${unit} still needs a ${d}. It has ${n === 1 ? "one empty cell" : `${n} empty cells`}. Where can the ${d} go?`,
   "coach.hs.result": ({ unit, d, cell }) => `Only ${cell} is left in ${unit}, so it is ${d}.`,
   "coach.either": ({ items }) => orEn(items),
+  "coach.in": ({ digits, cell }) => `${digits} in ${cell}`,
+  "coach.notNoted": ({ items }) => `Not in your notes (dashed): ${items}.`,
   "coach.from": ({ digits, cell }) => `${digits} from ${cell}`,
   "coach.remove": ({ items }) => `Remove: ${items}.`,
   "coach.removeOther": ({ items }) => `Remove all other candidates: ${items}.`,
@@ -222,6 +225,7 @@ const DE = {
   "cell.removed": ({ digits }) => `${digits} entfernt`,
   "cell.ruledOut": "ausgeschlossen",
   "cell.blocker": "blockiert",
+  "cell.missing": ({ digits }) => `nicht in deinen Notizen: ${digits}`,
   "cell.label": ({ letter }) => `Markierung ${letter}`,
 
   "say.correct": "Richtig.",
@@ -260,6 +264,8 @@ const DE = {
   "coach.hs.look": ({ unit, d, n }) => `In ${unit} fehlt noch die ${d}. Dort ${n === 1 ? "ist ein Feld" : `sind ${n} Felder`} leer. Wo kann die ${d} hin?`,
   "coach.hs.result": ({ unit, d, cell }) => `In ${unit} bleibt nur ${cell}, also gehört dort die ${d} hin.`,
   "coach.either": ({ items }) => orDe(items),
+  "coach.in": ({ digits, cell }) => `${digits} in ${cell}`,
+  "coach.notNoted": ({ items }) => `Nicht in deinen Notizen (gestrichelt): ${items}.`,
   "coach.from": ({ digits, cell }) => `${digits} in ${cell}`,
   "coach.remove": ({ items }) => `Streiche: ${items}.`,
   "coach.removeOther": ({ items }) => `Streiche alle anderen Kandidaten: ${items}.`,

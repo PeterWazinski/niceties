@@ -28,10 +28,18 @@ function singleFor(grid, cand, cell, digit) {
   return null;
 }
 
+// The candidates a chain starts from: what the board allows, without the removals the
+// user has made in their notes and the techniques can prove (notes.js).
+function startingCandidates(grid, verified) {
+  const cand = candidates(grid);
+  for (const { cell, digit } of verified) cand[cell] &= ~bit(digit);
+  return cand;
+}
+
 // Replays elimination steps from the board; returns the final single for the
 // placement, or null if a step no longer holds or the placement is not forced.
-function replay(grid, eliminations, placement) {
-  const cand = candidates(grid);
+function replay(grid, eliminations, placement, verified) {
+  const cand = startingCandidates(grid, verified);
   for (const step of eliminations) {
     if (!validStep(grid, cand, step)) return null;
     applyStep(grid, cand, step);
@@ -40,11 +48,11 @@ function replay(grid, eliminations, placement) {
 }
 
 // Drops elimination steps the placement does not need (last first, greedy).
-function prune(grid, eliminations, placement) {
+function prune(grid, eliminations, placement, verified) {
   let kept = eliminations.slice();
   for (let k = kept.length - 1; k >= 0; k--) {
     const without = kept.slice(0, k).concat(kept.slice(k + 1));
-    if (replay(grid, without, placement)) kept = without;
+    if (replay(grid, without, placement, verified)) kept = without;
   }
   return kept;
 }
@@ -194,11 +202,12 @@ export function decorate(step, grid, cand, removals = new Map()) {
 }
 
 // grid = givens + correct digits (0 = empty; wrong digits must be left out).
+// verified = [{ cell, digit, technique }]: removals taken over from the user's notes.
 // Returns { steps, placement }: steps ends with the placing single; placement is
 // { cell, digit } or null when no technique of the catalogue makes progress.
-export function coachChain(grid, { prune: doPrune = true } = {}) {
+export function coachChain(grid, { prune: doPrune = true, verified = [] } = {}) {
   const g = grid.slice();
-  const cand = candidates(g);
+  const cand = startingCandidates(g, verified);
   const raw = [];
   let placement = null;
   for (let n = 0; n < COACH_MAX_STEPS; n++) {
@@ -208,17 +217,18 @@ export function coachChain(grid, { prune: doPrune = true } = {}) {
     raw.push(step);
     applyStep(g, cand, step);
   }
-  if (!placement) return { steps: [], placement: null };
+  // should the notes ever lead into a dead end, coach without them
+  if (!placement) return verified.length ? coachChain(grid, { prune: doPrune }) : { steps: [], placement: null };
   let eliminations = raw.slice(0, -1);
   let final = raw[raw.length - 1];
   if (doPrune && eliminations.length) {
-    eliminations = prune(grid, eliminations, placement);
-    final = replay(grid.slice(), eliminations, placement);
+    eliminations = prune(grid, eliminations, placement, verified);
+    final = replay(grid.slice(), eliminations, placement, verified);
   }
   // decorate in the replayed states
   const rg = grid.slice();
-  const rc = candidates(rg);
-  const removals = new Map();
+  const rc = startingCandidates(rg, verified);
+  const removals = new Map(verified.map((v) => [removalKey(v.cell, v.digit), { type: "notes", technique: v.technique }]));
   const steps = [];
   for (const step of eliminations) {
     const done = decorate(step, rg, rc, removals);
@@ -351,10 +361,19 @@ export function explain(step, name = cellNamer(), { lang = DEFAULT_LANG } = {}) 
   return { title, level, parts };
 }
 
+// Candidates shown on a page that the user's notes of that cell do not hold:
+// { cell: mask } (only noted cells).
+function missingFrom(shown, notes) {
+  const missing = {};
+  for (const [i, mask] of Object.entries(shown)) if (notes[i] && (mask & ~notes[i])) missing[i] = mask & ~notes[i];
+  return missing;
+}
+
 // The pages of a chain, in the order shown. Each page: { step, steps, part, title,
-// level, partName, text, note, counter, marks, last }. A chain without steps gives
+// level, partName, text, note, counter, marks, last }; marks.missing (and a sentence)
+// name shown candidates that the user's `notes` lack. A chain without steps gives
 // one page "no technique applies".
-export function coachPages(chain, { lang = DEFAULT_LANG } = {}) {
+export function coachPages(chain, { lang = DEFAULT_LANG, notes = [] } = {}) {
   const tr = (key, values) => t(lang, key, values);
   const count = chain.steps.length;
   if (!count) {
@@ -365,13 +384,15 @@ export function coachPages(chain, { lang = DEFAULT_LANG } = {}) {
   chain.steps.forEach((step, k) => {
     const { title, level, parts } = explain(step, name, { lang });
     for (const part of Object.keys(parts)) {
+      const missing = missingFrom(step.stages[part].shown, notes);
+      const items = Object.entries(missing).map(([i, mask]) => tr("coach.in", { digits: tr("coach.list", { items: digitsOf(mask).map(String) }), cell: name(Number(i)) }));
       pages.push({
         step: k, steps: count, part, title, level,
         partName: tr("coach.part." + part),
-        text: parts[part],
+        text: items.length ? `${parts[part]} ${tr("coach.notNoted", { items: items.join("; ") })}` : parts[part],
         note: step.eliminations ? tr("coach.prep") : "",
         counter: count > 1 ? tr("coach.step", { k: k + 1, n: count }) : "",
-        marks: step.stages[part],
+        marks: { ...step.stages[part], missing },
         last: false
       });
     }

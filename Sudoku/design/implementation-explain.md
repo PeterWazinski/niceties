@@ -90,20 +90,20 @@ Tests:
 
 Gate → commit `Sudoku: explain phase E3 – all techniques in three parts`.
 
-## Phase E4 – Verified notes
+## Phase E4 – Verified notes ✅ 2026-12-03
 
-- [ ] `notes.js`: analysis (proven and verified removals, completeness)
-- [ ] `coach.js` / `game.js`: the chain starts from the verified removals; proofs name
+- [x] `notes.js`: analysis (proven and verified removals, completeness)
+- [x] `coach.js` / `game.js`: the chain starts from the verified removals; proofs name
   them; fallback without notes
-- [ ] `view.js` / CSS: notes stay visible while coaching; missing candidates dashed,
+- [x] `view.js` / CSS: notes stay visible while coaching; missing candidates dashed,
   "Not in your notes: …" in the text and the cell labels
 
 Tests:
-- [ ] unit: proven / verified removals, completeness rule at its limits, a removal the
+- [x] unit: proven / verified removals, completeness rule at its limits, a removal the
   techniques cannot prove is ignored, notes lacking the solution are not used;
   batch with random notes: placement always equals the solution, no removed
   candidate is a solution digit
-- [ ] e2e: a verified removal shortens the chain; notes visible and unchanged after
+- [x] e2e: a verified removal shortens the chain; notes visible and unchanged after
   Close; missing candidates marked
 
 Gate → commit `Sudoku: explain phase E4 – verified notes`.

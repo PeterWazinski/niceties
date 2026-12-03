@@ -248,7 +248,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--focus); ou
 .tag[data-corner="7"] { bottom: 3%; left: 3%; }
 .tag[data-corner="9"] { bottom: 3%; right: 3%; }
 .app[data-coach="open"] .cell.coach-cands .cands { display: grid; }
-.app[data-coach="open"] .notes { visibility: hidden; }
+.app[data-coach="open"] .cell.coach-cands .notes { visibility: hidden; }
 .app[data-coach="open"] .cell { background: var(--cell-bg); background-image: none; cursor: default; }
 .app[data-coach="open"] .cell.coach-unit { background: var(--peer-bg); }
 .app[data-coach="open"] .cell.coach-key { background: var(--sel-bg); }
@@ -265,6 +265,8 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--focus); ou
 /* deciding candidates: accent and bold; removed ones: red and struck through */
 .cands .key { color: var(--coach-accent); font-weight: 800; }
 .cands .removed { color: var(--wrong); font-weight: 700; text-decoration: line-through; text-decoration-thickness: 2px; }
+/* a candidate the user's notes lack: dashed frame */
+.cands .missing { outline: 1px dashed currentColor; outline-offset: -1px; }
 
 /* ---- landscape (iPad, desktop): board left, panel right ---- */
 

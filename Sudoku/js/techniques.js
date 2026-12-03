@@ -224,8 +224,8 @@ function findXYWing(grid, cand) {
 
 // Technique catalogue in ascending difficulty. level = the level that first requires it.
 export const TECHNIQUES = [
-  { name: "nakedSingle", level: "beginner", find: findNakedSingle },
-  { name: "hiddenSingle", level: "beginner", find: findHiddenSingle },
+  { name: "nakedSingle", level: "beginner", find: findNakedSingle, places: true },
+  { name: "hiddenSingle", level: "beginner", find: findHiddenSingle, places: true },
   { name: "pointing", level: "expert", find: findPointing },
   { name: "claiming", level: "expert", find: findClaiming },
   { name: "nakedPair", level: "expert", find: findNakedSubset(2, "nakedPair") },

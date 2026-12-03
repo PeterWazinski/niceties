@@ -87,7 +87,7 @@ const DIALOGS = {
 const digitsIn = (mask) => [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => mask & (1 << (d - 1)));
 
 // coach = the board marks of the Coach page on screen (or null): while coaching, involved
-// cells name their candidates instead of the (hidden) notes.
+// cells name their candidates, every other cell keeps naming the user's notes.
 function cellLabel(lang, state, i, coach) {
   const tr = (key, values) => t(lang, key, values);
   const pos = tr("cell.pos", { r: Math.floor(i / 9) + 1, c: (i % 9) + 1 });
@@ -100,17 +100,16 @@ function cellLabel(lang, state, i, coach) {
   }
   parts.push(tr("cell.empty"));
   if (coach && coach.labels[i]) parts.push(tr("cell.label", { letter: coach.labels[i] }));
-  if (!coach) {
-    const notes = digitsIn(state.notes[i]);
-    if (notes.length) parts.push(tr("cell.notes", { digits: notes.join(" ") }));
-    return parts.join(", ");
-  }
-  if (i in coach.shown) {
+  if (coach && i in coach.shown) {
     parts.push(tr("cell.cands", { digits: digitsIn(coach.shown[i]).join(" ") }));
     const removed = coach.removed.filter((e) => e.cell === i).map((e) => e.digit);
     if (removed.length) parts.push(tr("cell.removed", { digits: removed.join(" ") }));
+    if (coach.missing && coach.missing[i]) parts.push(tr("cell.missing", { digits: digitsIn(coach.missing[i]).join(" ") }));
+  } else {
+    const notes = digitsIn(state.notes[i]);
+    if (notes.length) parts.push(tr("cell.notes", { digits: notes.join(" ") }));
   }
-  if (coach.crossed.includes(i)) parts.push(tr("cell.ruledOut"));
+  if (coach && coach.crossed.includes(i)) parts.push(tr("cell.ruledOut"));
   return parts.join(", ");
 }
 
@@ -205,6 +204,7 @@ export function createView(root, handlers = {}) {
         setText(span, on ? String(d) : "");
         span.classList.toggle("removed", removed);
         span.classList.toggle("key", deciding);
+        span.classList.toggle("missing", on && !!m.missing && (m.missing[i] & (1 << k)) !== 0);
       });
     });
   }
