@@ -38,7 +38,7 @@ const EN = {
   "ok": "OK",
   // globe button: code of the current language, its accessible name, announcement
   "lang.code": "EN",
-  "lang.label": "Language: English. Switch to German",
+  "lang.label": "EN – Language: English. Switch to German",
   "lang.name": "English",
 
   // display names of the levels (ids stay beginner / expert / master)
@@ -152,7 +152,7 @@ const DE = {
   "cancel": "Abbrechen",
   "ok": "OK",
   "lang.code": "DE",
-  "lang.label": "Sprache: Deutsch. Auf Englisch umschalten",
+  "lang.label": "DE – Sprache: Deutsch. Auf Englisch umschalten",
   "lang.name": "Deutsch",
 
   "level.beginner": "Jüngling",

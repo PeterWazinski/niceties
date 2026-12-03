@@ -20,7 +20,7 @@ test.describe("German device", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "de");
     await expect(page.locator("#new-game")).toHaveText("Neues Spiel");
     await expect(page.locator("#lang-code")).toHaveText("DE");
-    await expect(page.locator("#lang")).toHaveAttribute("aria-label", "Sprache: Deutsch. Auf Englisch umschalten");
+    await expect(page.locator("#lang")).toHaveAttribute("aria-label", "DE – Sprache: Deutsch. Auf Englisch umschalten");
     await expect(page.locator(".field-label")).toHaveText(["Stufe", "Fehler", "Farben"]);
     expect(await optionTexts(page, "#level")).toEqual(["Jüngling", "Padawan", "Jedi"]);
     expect(await optionTexts(page, "#scheme")).toEqual(["Star Wars", "B/W", "Blau", "Sepia", "Nacht", "Wald", "Regenbogen"]);
@@ -182,7 +182,7 @@ test.describe("English device", () => {
     await openGame(page);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("#lang-code")).toHaveText("EN");
-    await expect(page.locator("#lang")).toHaveAttribute("aria-label", "Language: English. Switch to German");
+    await expect(page.locator("#lang")).toHaveAttribute("aria-label", "EN – Language: English. Switch to German");
     await expect(page.locator("#new-game")).toHaveText("New Game");
   });
 

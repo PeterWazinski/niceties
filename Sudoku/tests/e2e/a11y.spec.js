@@ -13,7 +13,14 @@ test.beforeEach(async ({ page }) => { await openGame(page); });
 
 async function scan(page, label) {
   const results = await new AxeBuilder({ page }).analyze();
-  const summary = results.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
+  // label-content-name-mismatch (WCAG 2.5.3) does not fit board cells: their visible "text"
+  // is the little grid of notes or candidates ("28"), which the label spells out for speech
+  // ("candidates 2 8"). Only this rule on only the cells is ignored.
+  const isCell = (n) => /class="cell[ "]/.test(n.html);
+  const violations = results.violations
+    .map((v) => (v.id === "label-content-name-mismatch" ? { ...v, nodes: v.nodes.filter((n) => !isCell(n)) } : v))
+    .filter((v) => v.nodes.length);
+  const summary = violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
   expect(summary, label).toEqual([]);
 }
 

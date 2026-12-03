@@ -3,7 +3,9 @@
 Status: **Final – ready for the implementation plan** · 2026-10-18 ·
 change request **Coach** (3.4.1, decisions round 3) added 2026-11-15 ·
 change request **German** (3.8, decisions round 4) added 2026-11-16 ·
-change request **Star Wars quotes** (3.9, decisions round 6) added 2026-11-16
+change request **Star Wars quotes** (3.9, decisions round 6) added 2026-11-16 ·
+change request **Coach explanations and verified notes** (3.4.1, 3.4.2, decisions
+round 9) added 2026-12-03
 
 A small, ad-free Sudoku for the browser. It follows the clean look of sudoku.com
 (see the screenshots in this folder) but has no ads, no scoring and no timer. It
@@ -126,8 +128,9 @@ The rules are strict, which is what makes Undo and Erase unnecessary:
 7. Filling the last cell ends the game: a short "Solved!" message (with a quote, 3.9)
    and **New Game**. A celebration runs over it: **confetti** in every scheme except
    **Star Wars**, which has a **shockwave** instead (a soft flash on the last cell, a
-   flat ring of light racing outward, sparks; about 1.7 s; change request
-   2026-11-16). With reduced motion there is neither.
+   flat ring of light racing outward, sparks; about 3.4 s – the whole motion runs at
+   half the speed of the first version, change request 2026-12-03). With reduced
+   motion there is neither.
    No score, no time.
 
 **Why no Undo and no Erase button:** Undo would only matter for wrong digits. A
@@ -254,32 +257,42 @@ placement are dropped from the chain, so the user only sees what matters.
 
 1. Tap **Coach** (or `C`). Board taps and the number row/pad are blocked until
    the Coach is closed. The selection highlight is replaced by the coaching marks.
-   The user's own pencil notes are **hidden** while the Coach is open and come
-   back unchanged afterwards (the Coach never writes into them).
-2. The Coach panel replaces the number row/pad and shows the first step:
-   technique name and level (e.g. "Naked Pair · Padawan") and one to three
-   sentences of explanation with the concrete cells and digits; a long text
-   scrolls inside the panel. When the chain has several steps, the title starts
-   with a **step counter** ("Step 1 of 3 · Pointing · Padawan"), and every
-   elimination step starts with the note **"This step removes candidates; no cell
-   can be filled yet."** (change request 2026-11-15, after testing on the iPad:
-   without it a preparing step looked like the solution). The tool row turns into **Close · dots · Next/Fill**.
-3. On the board, for the current step:
-   - the **unit(s)** the step is about (row, column, box) get the light highlight;
-   - the **key cells** of the pattern (the pair, the X-Wing corners, the wing
-     pivot and pincers …) get the medium highlight;
-   - **computed candidates are shown only in the cells involved** in the step
-     (key cells and the cells losing candidates), not on the whole board.
+   If the user's notes contain mistakes, the check of 3.4.2 comes first.
+2. The Coach panel replaces the number row/pad and explains the first step of the
+   chain in **three parts**, one screen each, advanced with **Next**:
+
+   | Part | German | What it says |
+   |---|---|---|
+   | **Look** | Schau hin | where to look and what the question is |
+   | **Why** | Warum | the proof: which digits on the board (or which earlier step, or which of your notes) rule the other possibilities out |
+   | **Result** | Ergebnis | what follows: the digit of a cell, or the candidates to remove |
+
+   The title shows technique and level (e.g. "Naked Pair · Padawan"). The text
+   starts with the name of the part; it may be several sentences and **scrolls**
+   inside the panel. When the chain has several steps, the title starts with a
+   **step counter** ("Step 1 of 3 · Pointing · Padawan"), and every screen of an
+   elimination step carries the note **"This step removes candidates; no cell can
+   be filled yet."** The tool row turns into **Close · dots · Next/Fill**.
+3. On the board, for the current screen:
+   - the **unit(s)** it is about (row, column, box) get the light highlight;
+   - the **key cells** of the pattern get the medium highlight;
+   - **blocking digits** – filled cells whose digit rules something out – get a
+     thick ring;
+   - cells that are **ruled out** get a large cross behind their content;
+   - **computed candidates are shown only in the cells the screen is about**.
      Candidates that are **removed** by the step are **red and struck through**;
-     the **deciding candidates** (the pattern's digits, the single that is placed)
-     are in a neutral accent colour of the scheme. Colour is never the only signal:
-     removed ones are struck through, deciding ones are bold.
-4. An elimination step has the button **Next**: each elimination must be confirmed.
-   After Next the removed candidates are gone and the next step is shown.
-5. The last step (the single) has the button **Fill**: the digit is **slowly faded
-   in** and locked, with the pulsing outline, exactly like a Hint (3.4); the cell is
-   selected afterwards and the panel closes. **Only Fill uses a help.**
-6. **Close** (or `Esc`) is available at every step and ends coaching without
+     the **deciding candidates** are in a neutral accent colour, bold;
+   - the XY-Wing labels its cells **A** (pivot), **B** and **C**;
+   - everywhere else the **user's own notes stay visible** (3.4.2).
+
+   Colour is never the only signal (ring, cross, strike-through, bold, letters).
+4. The **Result** screen of an elimination step has **Next**; after it the removed
+   candidates are gone and the next step starts with **Look**.
+5. The **Result** screen of the last step (the single) has **Fill**: the digit is
+   **slowly faded in** and locked, with the pulsing outline, exactly like a Hint
+   (3.4); the cell is selected afterwards and the panel closes. **Only Fill uses a
+   help.**
+6. **Close** (or `Esc`) is available on every screen and ends coaching without
    filling: no help is used, nothing on the board changes. **Peeking is allowed.**
 
 **Cell names in the text.** The first time a cell appears in one coaching session
@@ -287,18 +300,21 @@ it is written in full ("row 4, column 6"), every later mention as "r4c6". Units 
 written "row 4", "column 6", "box 5" (boxes numbered 1–9, left to right, top to
 bottom).
 
-**Explanation templates** (English; `d` digit, `A`, `B` cells, `U` unit):
+**Explanations** (English; `d` digit, `A`, `B`, `C` cells, `U` unit). "Reasons" are
+sentences like "The 3 in A rules out B and C.", "You removed the 3 from A in your
+notes (correct: Pointing proves it)." or "Step 1 removed the 3 from A.". Blocking
+digits are chosen so that few digits explain many cells.
 
-| Technique | Level | Text (shape) |
-|---|---|---|
-| Naked single | Beginner | "A can only be d: every other digit already stands in its row, column or box." (after eliminations in the chain: "A can only be d: all other candidates are gone.") |
-| Hidden single | Beginner | "In U, the d fits only into A." |
-| Pointing | Expert | "In box b, the d can only be in U. So d is removed from the rest of U." |
-| Claiming | Expert | "In U, the d can only be in box b. So d is removed from the rest of box b." |
-| Naked pair / triple | Expert | "A and B can only hold d1 and d2 (between them). So d1 and d2 are removed from the other cells of U." |
-| Hidden pair / triple | Expert | "In U, d1 and d2 fit only into A and B. So all other candidates are removed from A and B." |
-| X-Wing / Swordfish | Master | "In rows r1 and r2, the d fits only into columns c1 and c2. So in columns c1 and c2 the d must be in rows r1 and r2, and it is removed from the rest of columns c1 and c2." (and transposed) |
-| XY-Wing | Master | "A can only be x or y. If it is x, B must be z; if it is y, C must be z. Either way one of B and C is z, so the z is removed from every cell that sees both." |
+| Technique | Look | Why | Result |
+|---|---|---|---|
+| Naked single | "Look at A. Which digits can still go there?" | the other eight digits, grouped: "Already in its row: 1, 4. In its column: …. In its box: …." plus removals | "Only d is left, so A is d." |
+| Hidden single | "U still needs a d. Its empty cells are …. Where can the d go?" | one reason per ruled-out cell or group | "Only A is left in U, so A is d." |
+| Pointing | "Where can the d go in box b?" | reasons for the other empty cells of the box; "So in box b the d is in A or B, both in U." | "Whichever it is, U gets its d inside box b. So remove d from C." |
+| Claiming | "Where can the d go in U?" | reasons; "So in U the d is in A or B, both in box b." | "Whichever it is, box b gets its d inside U. So remove d from C." |
+| Naked pair / triple | "In U, look at A and B. Which digits can they still hold?" | "A: 2 or 8. B: 2 or 8. Two cells share just two digits, so these digits are used up there." | "No other cell of U can be 2 or 8. Remove: …." |
+| Hidden pair / triple | "In U, where can d1 and d2 go?" | reasons for the other empty cells; "So d1 and d2 must go into A and B." | "A and B are taken by d1 and d2. Remove all other candidates: …." |
+| X-Wing / Swordfish | "Look at the d in rows r1 and r2." | reasons; per line "In row r1 the d is in A or B." | "Each of these rows needs its own d, in different columns, so together they use up the d of columns c1 and c2. Remove d from …." |
+| XY-Wing | "Look at A (2 or 9), B (2 or 3) and C (9 or 3). B and C each share a row, column or box with A." | "If A is 2, B must be 3. If A is 9, C must be 3. Either way B or C is 3." | "A cell that shares a row, column or box with both B and C can never be 3. Remove 3 from …." |
 
 **Situations.**
 
@@ -310,6 +326,53 @@ bottom).
 
 A reload while the Coach is open closes it (coaching is not saved); the game
 itself is saved as before.
+
+#### 3.4.2 Coaching with the user's notes
+
+No note style is demanded (all candidates, or only some). Each note is judged by
+what the game can know for certain.
+
+**Definitions.**
+- **Computed candidates** of an empty cell: the digits not yet in its row, column
+  or box.
+- A **proven removal**: a computed candidate that the elimination techniques of
+  section 4 (applied until none makes progress) can remove.
+- A **verified removal**: a proven removal that is missing from the notes of a
+  **noted** cell (an empty cell with at least one note).
+- A noted cell is **complete** if every computed candidate that is not a proven
+  removal is in its notes.
+- The notes **look complete** when at least **8** cells are noted and at least
+  **80 %** of them are complete (both numbers in `config.js`). Recalculated every
+  time the Coach opens.
+
+**What the Coach does with them.**
+
+| Finding | Judgement |
+|---|---|
+| A note digit that already stands in the cell's row, column or box | **Mistake**, in every style |
+| The **correct digit** is missing from a noted cell | **Mistake** only if the notes look complete; otherwise silently allowed |
+| A verified removal | Accepted: the Coach starts from it and **skips** that elimination; where a proof relies on it, it says so |
+| Another missing candidate | Not called a mistake; where the Coach shows that cell's candidates, the missing one has a dashed frame and the text says "Not in your notes: …" |
+
+Verified removals count only for noted cells whose notes contain the correct digit
+and that have no mistake. Cells without notes use the computed candidates.
+
+**Check your notes.** If there are mistakes anywhere on the board, the first screen
+is **"Check your notes"**: the faulty cells are marked, impossible digits are shown
+struck through with their blocking digit ringed, and the text names each mistake
+("A can't be 7: there is a 7 in B." · "The correct digit is missing from your notes
+in A."). It never names the missing digit.
+- **Fix notes** (the primary button, also `Enter`): impossible digits are removed;
+  a cell lacking the correct digit gets back all its candidates except proven
+  removals the user had already made. Then coaching starts.
+- **Skip** (button in the panel's title row): the notes stay as they are; the Coach
+  ignores the faulty cells' notes.
+- **Close**: ends coaching.
+- None of the three uses a help. **Fix notes** is the only case in which the Coach
+  writes into the notes, and only when tapped.
+
+Note: where the correct digit was the only missing candidate, fixing the cell
+necessarily shows it.
 
 ### 3.5 New game and levels
 
@@ -372,7 +435,8 @@ notices, the Coach explanations and all screen-reader texts (labels, announcemen
 - **Globe button** in the header, left of **New Game** (portrait), and in the title row
   of the side panel (landscape): a globe icon plus the code of the **current** language
   (`🌐 EN` / `🌐 DE`). **One tap toggles** English ↔ German. Accessible name:
-  "Language: English. Switch to German" / "Sprache: Deutsch. Auf Englisch umschalten".
+  "EN – Language: English. Switch to German" / "DE – Sprache: Deutsch. Auf Englisch umschalten"
+  (it starts with the visible code, WCAG 2.5.3).
   Same size rules as the other buttons (≥ 44 px).
 - The choice is saved (`sudoku.lang`, like the colour scheme) and wins over the device
   language from then on. An invalid stored value falls back to the device language.
@@ -420,6 +484,8 @@ notices, the Coach explanations and all screen-reader texts (labels, announcemen
 | Step k of n | Schritt k von n |
 | This step removes candidates; no cell can be filled yet. | Dieser Schritt entfernt Kandidaten; noch kann kein Feld gefüllt werden. |
 | No technique from the list applies here. | Hier hilft keine Technik aus der Liste. |
+| Look / Why / Result | Schau hin / Warum / Ergebnis |
+| Check your notes · Fix notes · Skip | Prüfe deine Notizen · Notizen korrigieren · Überspringen |
 
 **German texts (screen readers).**
 
@@ -433,19 +499,10 @@ notices, the Coach explanations and all screen-reader texts (labels, announcemen
 | Coach: d in X. · The wrong digit in X is removed. | Coach: d in X. · Die falsche Ziffer in X wird entfernt. |
 | (step announcement) "Step k of n. Title, Level. Note Text Next/Fill." | "Schritt k von n. Titel, Stufe. Hinweistext Text Weiter/Eintragen." |
 
-**German Coach explanations** (same shapes as 3.4.1; `d` digit, `A`, `B`, `C` cells,
-`U` unit; examples with real values):
-
-| Technique | German text (shape) |
-|---|---|
-| Naked single | "A kann nur d sein: Jede andere Ziffer steht schon in ihrer Reihe, Spalte oder ihrem Block." (after eliminations: "A kann nur d sein: Alle anderen Kandidaten sind entfernt.") |
-| Hidden single | "In U passt die d nur in A." – "In Block 5 passt die 7 nur in Reihe 4, Spalte 6." |
-| Pointing | "In Block b kann die d nur in U stehen. Also wird die d aus dem Rest von U entfernt." |
-| Claiming | "In U kann die d nur in Block b stehen. Also wird die d aus dem Rest von Block b entfernt." |
-| Naked pair / triple | "A und B können nur d1 und d2 enthalten. Also werden d1 und d2 aus den anderen Feldern von U entfernt." (triple: "… können zusammen nur 1, 2 und 3 enthalten …") |
-| Hidden pair / triple | "In U passen d1 und d2 nur in A und B. Also werden alle anderen Kandidaten aus diesen Feldern entfernt." |
-| X-Wing / Swordfish | "In den Reihen 2 und 5 passt die 7 nur in die Spalten 2 und 9. Also steht die 7 in den Spalten 2 und 9 in diesen Reihen und wird aus dem Rest der Spalten 2 und 9 entfernt." (and transposed) |
-| XY-Wing | "A kann nur x oder y sein. Ist es x, muss B die z sein; ist es y, muss C die z sein. In jedem Fall ist B oder C die z, also wird die z aus jedem Feld entfernt, das beide sieht." |
+**German Coach explanations** follow the same three parts and the same content as
+the English ones in 3.4.1; the exact texts are in the German table of `i18n.js`.
+Part names: **Schau hin / Warum / Ergebnis**; the check screen is **"Prüfe deine
+Notizen"** with **Notizen korrigieren** and **Überspringen**.
 
 ### 3.9 Star Wars quotes in the dialogs
 
@@ -692,8 +749,9 @@ Sudoku/
 
 - Visible focus and keyboard play on desktop (Shift+digit = note); ARIA labels on cells and buttons.
 - Coach: the panel text is announced through the `aria-live` region; focus moves to
-  **Next** / **Fill**; `Enter` activates it, `Esc` closes. Cell labels mention coaching
-  candidates ("candidates 4 8, 8 removed").
+  **Next** / **Fill** / **Fix notes**; `Enter` activates it, `Esc` closes. Cell labels
+  mention coaching candidates ("candidates 4 8, 8 removed"), "ruled out", "blocking",
+  the XY-Wing letters and candidates missing from the notes.
 - Colour is never the only signal: errors also get a bolder digit / a different
   background pattern in the B/W scheme (red alone is weak for colour-blind users).
 - `prefers-reduced-motion`: no animation. Otherwise only subtle ones (selection fade, solved message).
@@ -715,11 +773,13 @@ Sudoku/
 8. Layout fits an iPhone (6") and an iPad (10") in portrait without scrolling; iPad landscape uses the side panel.
 9. After one online load, the game can be played to completion and a new game started with the device in airplane mode.
 10. *New Game* appears in < 300 ms in the normal case (from the pool).
-11. **Coach** (3.4.1): explains the easiest next move step by step (Next per
-    elimination, Fill at the end), shows computed candidates only in the involved
-    cells (removed ones red and struck through), hides and restores the user's notes,
-    blocks input while open, and fills the cell like a Hint. Hint and Coach share
-    one counter of four helps (dots); Close before Fill costs nothing. Works offline.
+11. **Coach** (3.4.1, 3.4.2): explains the easiest next move in three parts per
+    step (Look, Why, Result) and shows the proof on the board (blocking digits,
+    ruled-out cells), shows computed candidates only in the involved cells (removed
+    ones red and struck through), keeps the user's notes visible elsewhere, uses
+    verified removals, points out and (on request) fixes note mistakes, blocks input
+    while open, and fills the cell like a Hint. Hint and Coach share one counter of
+    four helps (dots); everything before Fill costs nothing. Works offline.
 12. **German** (3.8): a German device starts in German, any other in English; the
     globe button (`🌐 EN` / `🌐 DE`) toggles live, also with the Coach open; every
     visible and screen-reader text is translated, technique names stay English;
@@ -770,7 +830,7 @@ in untangleMe), auto-notes, more symmetries picker, printing (German UI: done, 3
 | Filling | Coach fills the cell after the explanation (**Fill**), like a Hint. |
 | Wrong digit | The mistake popup is confirmed first (one mistake); then Coach costs one help. After a reload a wrong digit is cleared first without extra cost. |
 | Candidates | Computed candidates only in the cells involved; removed ones red and struck through, deciding ones in a neutral accent colour, bold. |
-| User notes | Hidden while coaching, restored unchanged; the Coach never writes into them. |
+| User notes | Hidden while coaching, restored unchanged; the Coach never writes into them. (Superseded by round 9.) |
 | Chains | Every elimination step is confirmed with **Next**. |
 | Close | Allowed at every step; costs nothing (peeking is allowed). Uses a help only on Fill. |
 | Input while coaching | Board and number taps are blocked. |
@@ -830,3 +890,19 @@ in untangleMe), auto-notes, more symmetries picker, printing (German UI: done, 3
 | Where | Only in the Star Wars scheme; every other scheme keeps the confetti. The scheme active when the last cell is filled decides. |
 | Start | At the last filled cell (the selected cell). |
 | Reduced motion | No shockwave (as for the confetti). |
+
+### Change request Coach explanations and verified notes (review round 9, 2026-12-03)
+
+Reason: the tips were too short to see why a move is forced, and the user's own
+notes were ignored.
+
+| Topic | Decision |
+|---|---|
+| Explanations | Every technique is explained in three screens (Look, Why, Result) with the proof marked on the board (3.4.1). |
+| Notes style | None is demanded and there is no setting; notes are judged by what is certain (3.4.2). |
+| Using notes | Removals that the techniques can prove are accepted and their steps skipped. |
+| Note mistakes | Impossible digits always; a missing correct digit only when the notes look complete (8 noted cells, 80 % complete). The whole board is checked. |
+| Correction | "Check your notes" screen with Fix notes / Skip; free. |
+| Tutorials | Neither built-in pages nor links for now. |
+| Shockwave | Twice as long (3.4 s), the whole motion at half speed. |
+
