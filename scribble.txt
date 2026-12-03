@@ -50,10 +50,18 @@ Mathematically, if the coordinates are normalized such that \(x \in [0, 1]\) and
 
 2. Geometry in 3D Color Spaces
 
-While the color codes are ultimately translated to standard RGB (Red, Green, Blue) values for your phone screen, the game developers do not use simple RGB cubes to pick the corners. Linear interpolation in RGB often results in muddy, gray transitions. [1] (/goto?url=CAESYQHrOzAV4iKiKnPXWi_BWvy12h7RkBBoF2cyjKIxu3mvSSvlCvi4MjgoZoCQ16JkPaJ93LzIF3v3pxk4Ot_FTwAcJThV7w6ZlzWH1QCj-eRTAi7pGMneEgaqrGqETH-zg_8), [2] (/goto?url=CAESiwEB6zswFXuczUARTVTbZk81WhqiwmEdx_qTE7aKl02te3iePXEA3s7PelES_jk0yQ87UDrWWIeN_hw2c8AnWBVxZflwBeKTKiZmbLst3u4LisY-7XtaYg9Vl0PDRGMosuO3nTBAnfRwkLTXZExr1CdK30VIVvUMKN1v6bcIQM-ytZBKRLKc584E0ci-)
-Instead, the game operates inside cylindrical or perceptually uniform color spaces like HSL/HSV (Hue, Saturation, Lightness/Value) or CIELAB: [1] (/goto?url=CAESlwEB6zswFYDaZsOjZ6CC6jTui-RiJp5NOsxhkyGv22KMTsABsnRiWNIcTfKfKJfeSZoGq-D-5fSY4GywFzIVbD427hpKyP_C5TWDA_fQSQ2Ttr1GgpEXHx3OH8NWdcBpwQw4moObQXAVn-H-ERLKPMaSEosuXwenS3gVnZ08fFCexBG7anROJG5v1o4imSANtcXj575euBYk), [2] (/goto?url=CAESYQHrOzAV4iKiKnPXWi_BWvy12h7RkBBoF2cyjKIxu3mvSSvlCvi4MjgoZoCQ16JkPaJ93LzIF3v3pxk4Ot_FTwAcJThV7w6ZlzWH1QCj-eRTAi7pGMneEgaqrGqETH-zg_8)
-• Hue Planes: By taking a two-dimensional slice through a 3D color space, the game creates a plane where hue changes along one axis, while saturation or lightness changes along the other. [1] (/goto?url=CAESaAHrOzAVYjolCctdJ-v4hkaph5DMUWy8XnvGS1-Vb-tJXztxhMTPeMJXNKh4ba4X5W2mm2hXA7dqRE2I36LqotnogNpGaUQf7cVujSAAWYX3XYM99VQWGNpsADxjmwi6BMnVx6s5cqTD), [2] (/goto?url=CAESYQHrOzAV4iKiKnPXWi_BWvy12h7RkBBoF2cyjKIxu3mvSSvlCvi4MjgoZoCQ16JkPaJ93LzIF3v3pxk4Ot_FTwAcJThV7w6ZlzWH1QCj-eRTAi7pGMneEgaqrGqETH-zg_8)
-• Perceptual Uniformity: Higher levels exploit the Euclidean distance formula in the CIELAB color space, where the geometric distance between two mathematical coordinates closely mirrors the human eye's actual ability to distinguish color differences. [1] (/goto?url=CAESlQEB6zswFXn_hBMDMgIwaiVIUBCwCEzHSRkwMpiUBBbsaa0rqICOZYS-WAwIQAV-7B4wtUwm0ArsixIBkm7yCYCmgeFsLOWe2pn0KkJjyhUl2N5wKbD7NOUw0Z5_NtyFRrBlXSr_OlFLsyWan1DVBXfirDcdvLNpmEyqYsm1PFvsx5pq6rqbF5w1lny81CjLlJlf5Bk7BA)
+While the color codes are ultimately translated to standard RGB (Red, Green, Blue) values for your phone screen, the game developers do not use simple RGB cubes to pick the corners. Linear interpolation in RGB often results in 
+muddy, gray transitions. [1] (/goto?url=CAESYQHrOzAV4iKiKnPXWi_BWvy12h7RkBBoF2cyjKIxu3mvSSvlCvi4MjgoZoCQ16JkPaJ93LzIF3v3pxk4Ot_FTwAcJThV7w6ZlzWH1QCj-eRTAi7pGMneEgaqrGqETH-zg_8), [2] 
+(/goto?url=CAESiwEB6zswFXuczUARTVTbZk81WhqiwmEdx_qTE7aKl02te3iePXEA3s7PelES_jk0yQ87UDrWWIeN_hw2c8AnWBVxZflwBeKTKiZmbLst3u4LisY-7XtaYg9Vl0PDRGMosuO3nTBAnfRwkLTXZExr1CdK30VIVvUMKN1v6bcIQM-ytZBKRLKc584E0ci-)
+Instead, the game operates inside cylindrical or perceptually uniform color spaces like HSL/HSV (Hue, Saturation, Lightness/Value) or CIELAB: [1] 
+(/goto?url=CAESlwEB6zswFYDaZsOjZ6CC6jTui-RiJp5NOsxhkyGv22KMTsABsnRiWNIcTfKfKJfeSZoGq-D-5fSY4GywFzIVbD427hpKyP_C5TWDA_fQSQ2Ttr1GgpEXHx3OH8NWdcBpwQw4moObQXAVn-H-ERLKPMaSEosuXwenS3gVnZ08fFCexBG7anROJG5v1o4imSANtcXj575euBYk), [2] 
+(/goto?url=CAESYQHrOzAV4iKiKnPXWi_BWvy12h7RkBBoF2cyjKIxu3mvSSvlCvi4MjgoZoCQ16JkPaJ93LzIF3v3pxk4Ot_FTwAcJThV7w6ZlzWH1QCj-eRTAi7pGMneEgaqrGqETH-zg_8)
+• Hue Planes: By taking a two-dimensional slice through a 3D color space, the game creates a plane where hue changes along one axis, while saturation or lightness changes along the other. [1] 
+(/goto?url=CAESaAHrOzAVYjolCctdJ-v4hkaph5DMUWy8XnvGS1-Vb-tJXztxhMTPeMJXNKh4ba4X5W2mm2hXA7dqRE2I36LqotnogNpGaUQf7cVujSAAWYX3XYM99VQWGNpsADxjmwi6BMnVx6s5cqTD), [2] 
+(/goto?url=CAESYQHrOzAV4iKiKnPXWi_BWvy12h7RkBBoF2cyjKIxu3mvSSvlCvi4MjgoZoCQ16JkPaJ93LzIF3v3pxk4Ot_FTwAcJThV7w6ZlzWH1QCj-eRTAi7pGMneEgaqrGqETH-zg_8)
+• Perceptual Uniformity: Higher levels exploit the Euclidean distance formula in the CIELAB color space, where the geometric distance between two mathematical coordinates closely mirrors the human eye's actual ability to 
+distinguish color differences. [1] 
+(/goto?url=CAESlQEB6zswFXn_hBMDMgIwaiVIUBCwCEzHSRkwMpiUBBbsaa0rqICOZYS-WAwIQAV-7B4wtUwm0ArsixIBkm7yCYCmgeFsLOWe2pn0KkJjyhUl2N5wKbD7NOUw0Z5_NtyFRrBlXSr_OlFLsyWan1DVBXfirDcdvLNpmEyqYsm1PFvsx5pq6rqbF5w1lny81CjLlJlf5Bk7BA)
 
 3. Optimization: The "Fewest Possible Moves" Metric
 
@@ -69,72 +77,7 @@ If you are interested, I can break down the exact matrix algebra formulas used t
 
 --------------
 
-I want to Write a Sudoku Browser Game
-	- project dir = Sudoku\
-	⁃	I don’t like the ads in the free browser games 
-	⁃	I like the simple Layout from sudoku.com, cf. the 3 screenshots in Sudoku\design
-	⁃	When I click on a number in the Board then all the are the numbers are Highlighted
-	⁃	When I click in an Empty cell The Corresponding row, column, square Highlighted as well
-	⁃	When I enter a wrong number the conflicts are highlighted in red. I have an undo button and an error counter. After 3 errors game is over. But in my game I want that the is asked either for a New game or for a hint.
-	⁃	There shall be only 3 levels: beginner, expert and master. How many numbered cells do you suggest per level?
-	⁃	No scoring, no time counter
-	⁃	I want a drop down button for selecting different colour schemes: b/w is the default scheme
-	⁃	I like symmetrical sudokus, cf Sudoku Puzzle Symmetry https://sudokupulse.com/articles/sudoku-symmetry/ can you also generate these puzzles or does that need too much computing power for js clients? This is an optional requirement if too difficult 
-	⁃	Game shall run on 10 inch iPad and 6 inch iPhone sizes, cf. Sudoku\design\portrait-layout-6inch.jpg for 6 inch layout
-	⁃	When I have loaded the Game in the Browser and my iPad is offline, denn the Game needs to be completable and I shall be able to start a new game as well
-	⁃	The selected Color scheme and difficulty level shall be stored in local storage 
-	
-As a first step write a spec for the sudoku game: user Experience and highlevel implementation sketch in file Sudoku\design\PRD.md
-After my review we will go on with an implementation plan.
 
-Any more questions for the PRD ?
-
-hosting: where will you host it? GitHub Pages works.
--> github pages
-
-What is a mistake? I assumed a digit that differs from the solution counts, with red conflict highlighting on top. The alternative is counting only digits that visibly conflict.
--> a conflict is the number is wrong for the final solution, even if not recognizable yet.
-
-What does Hint do after 3 mistakes? My default fixes the wrong cell and resets the counter to 2/3. Should there also be a hint button during normal play?
--> the hint button is always active.
-when user doesnt terminate game and clicks hint then in slow motion the wrong cell is emptied.  
-then it is up to the user to guess again or to click hint
-
-Notes and Erase: do you want the pencil Notes mode and Erase, as on sudoku.com? You only listed Undo.
--> as soon as a cell is filled correctly it cannot be undone or filled by another number which would be wrong. Also notes cannot be added for this filled cell. 
-Erase/Undo button is not needed therefore, isnt it?
-
--> can we get rid off the notes mode by destinguishing between a standard mode when the number is just clicked and a notes mode when the user keeps the number button pressed for a longer time? what do you think?
-
-
-Saving a game in progress: should a reload resume the game? You only asked to store scheme and level.
--> good idea: the whole game state shall be saved and resumed when the game page is opened again
-
-Highlighting a filled cell: should tapping a filled cell also highlight its row, column and box, as sudoku.com does, or only the matching digits?
--> also row, column, box
- 
-Colour schemes and language: are B/W plus Classic Blue, Sepia, Dark and Forest the right set? Should the UI be English or German?
--> UI = English only, lets start with suggested color themes
-
-Should the board also allow number first entry (tap a digit, then tap cells)?
--> a cell must be selected first, only then the number tap has an effect 
-
-After the game-over dialog → Hint, the counter goes back to 2/3. Do you want that, or 0/3?
--> we stay with 2/3. when th user makes another wrong guess the gameover/hint popup comes again
-
-Does the second Hint press reveal the digit, as I assumed, or should it give a textual hint?
--> It shall slowly reveal a number, the user must recognize where the hint is given?
-
-Are the 350 ms threshold and the first-run tip OK
--> sounds ok, I will test and maybe ask for a change.
-
-i am expecting that a long press of a digit toggles the note in the cell, if the digit note is on, then it will be turned off and vice versa.
-
-i am expecting that when a digit note is on in a cell that it is turned off if i set this digit in the same row, column, box
-
-i am expecting that i can turn a digit note on even if that digit is already there in the same column, row, box. Intention: the user must be aware what the cells look like when he turns on a note.
-
-is this behaviour captured in the implementation.md file, please check
 
 #########
 
@@ -155,48 +98,110 @@ Erkläre mir kurz das Setup, sobald es einsatzbereit ist, und nenne mir den Befe
 ####
 
 
-ich kann nicht weitermachen, wenn ein fehler da ist
-
-expert must be harder
-delete button when error
-
-please change:
-- when i make an error I shall not continue the game until I removed the error, e.g. fill a new cell.
-- I shall be able either to change the wrong digit in the cell to a correct one
-- or I shall clear the cell. How can I clear a cell? do we need a clear- button? Other Ideas?
-
-Please fix the following layout problem
-- for ipad browser we get the layout in Sudoku\design\browser-landscape.PNG. All digits are small and in a row. The digits shall be displayed in a 3x3 square similar to the landscape view for the homescreen
-- for the homescreen landscape layout we get Sudoku\design\blurred-top-homescreen.PNG .  The top line of the sududoku and the title are slightly blurred. we need more space between the margin and the game. add 15px before the frame and the title starts
-
-Also adjust the logic concerning mistakes and hints
-- a user can have up to 3 mistake then the game is lost.
--- for mistake #1 and #2 we get a popup such as "mistake i/3. You better consider taking a hint next time". After confirmation the mistaken digit is automatically and slowly removed
--- when mistake #3 occurs then I want some visual effect for loosing opposite to confetti, e.g. shaking the screen or a flash. any other idea? When the effect is done a popup is displayed such as "You lost the game. Play Again?"
-- a user can have upto 4 hints. after 4 hints tapping the button is ignored. also introduce a counter on the button analogous to the counter for mistakes.
-
-before  check my change request and let me know you implementation plan for review.
-
-	Wrong digit removal: should it be removed only after the OK tap, as you described? Or should I also remove it if the popup is dismissed with Escape or a tap outside?
-	-> only after the ok tap, popup as a modal window
-
-	Hint count when starting a new game: I assume it resets to 0, like mistakes.
-	-> Yes new game implies hints=0, mistakes=0
-
-	Saved games: should hints and mistakes carry over after a reload (as mistakes do now)? I assume yes.
-	-> Yes
-
-	Losing effect: is shake plus red flash plus dimming fine, or would you prefer one of them alone?
-	-> do a shake and then a slowly dimming to grey, no flash
-
-	start implementation, add unit and e2e tests. run full test suite in the end. at last commit and push
 
 
-##########
+###
 
-https://en.wikipedia.org/wiki/Penrose_tiling
+I have a game idea. Read through PenroseColors\design\vision.md
+Then ask me questions so that you have enough information to write a product requirements definition PenroseColors\design\PRD.md 
+Eventually create the PRD file.
 
-https://misc.0o0o.org/penrose/index.html#settings
+The PRD is written to PenroseColors/design/PRD.md. It isn't committed.
 
-Pleae create a top level readme file niceties\readme.md: 
-list all of the subproject AmmanBenker, ColorSudoku, ... with a short description and a link to the pages URL for the respective app.
+What it covers
+
+Scope: the exploration tool in detail, with the puzzle game as a short outline. The doc is organised around your three vision questions: appealing tilings, appealing colourings, and how many anchors make the solution unique.
+Tiling and colouring: P3 generated by subdivision from sun, star, wheel and half-seed shapes, at 20–700 tiles. Colour comes from an HSL plane, with radial and angular variants. Every tile gets its own continuous colour.
+Tool behaviour: shuffle, tap-two-tiles-to-swap, anchors (drawn as dots), a sorted preview and the uniqueness check. It is touch-first, offline-capable, and uses the same module layout as Sudoku (pure logic, then DOM).
+Tests and acceptance: the PRD includes a test plan and acceptance criteria, including a note on how many anchors made each tried combination unique.
+Where I made a call, please check
+
+Controls and export: you picked neither live colour controls nor export for step 1. I made every colour parameter settable through URL parameters, so you can still explore colourings and share a link. If typing URLs gets clumsy, a parameter panel would be the first change request.
+Strict uniqueness: with every tile its own colour, the only things that can break uniqueness are exact colour ties (tiles with identical 8-bit RGB) and symmetries of the patch. A symmetry matters if it maps the colouring onto a different arrangement. The tool checks this and suggests a small anchor set. This does not cover another nice-looking arrangement a player might find by chance.
+Swaps: a swap exchanges colours, so thick and thin tiles may trade colours. Say so if only same-type swaps should be allowed.
+Undo: I allowed Undo in the tool, since it is for exploration. The game can drop it.
+Open questions at the end of the PRD
+
+A perceptual colour-difference measure (ΔE) for puzzle difficulty.
+Swap rules in the game.
+Timer and score.
+Full-circle hue ranges.
+After your review the next step would be an implementation.md with phases.
+
+###
+I have read the prd
+
+feedback on scope
+- I would like to have on-screen sliders for the colour parameters. nonetheless url parameters are fine, exporting/saving a setting would just mean to copy the url to the clipboard
+- one puzzle shall not need more than 150-200 swaps for an expert player, 30 for an beginner, 80 for a medium player. that restricts the number of tiles to much less than 700.
+- we want to quickly develop the penrose color tool. the rough sketch of the puzzle app is ok, but it will likely change by the inception phase with the tool  
+
+feedback on Platform
+- as a staging platform I need to be able to run the app locally in my desktop browser, just loading index.html
+- mouse drag and drop must be possible
+
+feedback on Generation
+- Is inflation also a good idea. I wonder if recursion would give an easy way to color thinks slightly differntly, e.g. giving 10% additional saturation or lightness to the next recursion level. this just an idea.
+we can leave that as an exploration option for a next release. but let me know your opinion.
+
+Answers
+
+1. **Perceptual uniqueness.** Strict uniqueness says nothing about tiles whose colours differ
+   by 1 in one RGB channel – a player cannot tell them apart. Should step 1 also measure
+   difficulty with a colour-difference formula (CIE ΔE), or is that left to step 2?
+   
+   leave that to step 2. First I want to see many variations ofcolored tilings and further brainstorm about how the game may look like.
+   
+2. **Swap rules in the game.** May a thick tile swap colours with a thin one (as specified in
+   this PRD, because the shapes stay), or should only same-type tiles swap?
+   
+   if thin and thick tiles can swap the tiling will change. The user shall not need to think about arranging the tiles so that all the space is covered, but only sort the colors. Thus, only equally shaped tiles can be swapped.
+   
+3. **Where do the "fancy" colourings come from without sliders?** The URL parameters are enough
+   to explore, but typing them is clumsy. If it hurts in practice, a small parameter panel
+   becomes the first change request.
+   
+   as already said: provide sliders.
+   
+4. **Timer, score, move limit** for the game: left open (the Sudoku spirit says none).
+
+   yes leave it open for designing the game. we want to enable in the inception phase first with this penrose color tool.
+   
+5. **Hue wrap-around.** The reference screenshots cover about 180° of hue; should full-circle
+   hue ranges (rainbow) be allowed, and is it still a good puzzle (the ends meet)?
+   
+   I dont understand the impact of this question. all color planes shall be allowed as long as the user can distinguish them with their eyes.
+
+############
+
+ saturation and lightness slope:
+
+Not directly. It isn't a step between two tiles. It is the total change across the whole patch, and the step per tile follows from it.
+
+In plane mode
+
+The patch is mapped onto a square from −1 to +1 in both directions. Horizontal position (u) drives the hue, and vertical position (v) drives saturation and lightness.
+Hue runs from Hue start at the left edge to Hue end at the right edge.
+Saturation is Saturation slider + slope × v, and Lightness is Lightness slider + slope × v.
+In the middle of the patch (v = 0), saturation and lightness equal the sliders.
+At the bottom edge, the value is the slider plus the slope. At the top edge, it is the slider minus the slope. The screen's y axis points down, so +1 is at the bottom.
+With the defaults (slope −20 for saturation, −25 for lightness), the bottom is 20 less saturated and 25 darker than the middle. The top is 20 more saturated and 25 lighter.
+The change from top to bottom is therefore twice the slope.
+A larger slope gives a bigger contrast between top and bottom.
+Slope 0 gives a pure hue gradient, with all tiles at the same height sharing a colour. That is why "hue only" produces so many tied tiles.
+Per tile step
+
+Neighbouring rows differ by roughly 2 × slope ÷ (tiles across the patch). The default lightness slope of −25 across about 10 tiles gives roughly 5 lightness points per row.
+The more tiles a patch has, the smaller the step per tile.
+Rotation
+
+The slider turns the whole plane. At 90°, hue runs top to bottom and saturation and lightness run left to right.
+In radial mode
+
+The slope works with the distance from the centre instead: −slope at the centre and +slope at the rim.
+In angular mode the slopes don't apply, and the tool hides those sliders.
+If a "step between two tiles" control would be more natural for you, I could add a readout of the colour difference between neighbouring tiles. That would also help judge how hard a colouring is to repair.
+
+saturation and lightness slope: A step-between-to-sliders is more easily to understand. Can make such a slider? when i change this slider the saturation and lightness slope sliders can be adjusted accordingly. is that possible?
+
+http://localhost:4175/color_tool/?map=radial&ctr=dark&ds=-20.5&dl=-20.5&shuffle=454175143&anchors=0%2C4%2C10%2C22%2C23%2C24%2C25%2C33%2C34%2C36%2C37%2C42%2C51%2C54%2C59
