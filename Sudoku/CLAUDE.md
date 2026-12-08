@@ -50,7 +50,8 @@ node tools/make-quotes.mjs                 # after editing design/quotes-en.md /
 ## Game rules in short (PRD 3.2 and 3.4)
 
 - A correct digit is locked. A wrong digit is red and counts as a mistake (`n/3`); mistake 1 and 2
-  show a modal popup, after OK the digit fades out; mistake 3 loses the game (shake, grey, "Play Again").
+  show a modal popup, after OK the digit fades out; mistake 3 loses the game (shake, grey, "Play Again";
+  in Star Wars sinking sparks and a failing hologram before the grey).
 - The mistake, lost and solved popups show a Star Wars quote (PRD 3.9): lists `mistake1`
   (encouraging), `mistake2` (warning), `lost`, `won`; real film lines carry a speaker line. Levels are
   displayed as Youngling / Padawan / Jedi (ids stay `beginner` / `expert` / `master`).
@@ -80,6 +81,7 @@ node tools/make-quotes.mjs                 # after editing design/quotes-en.md /
 - The default scheme is Star Wars (dark): tests that need the light B/W look select it explicitly
   (`visual.spec.js` does, so the `*-bw.png` baselines stay valid).
   `confetti.spec.js` plays in B/W (Star Wars celebrates with the shockwave, `shockwave.spec.js`).
+  The Star Wars loss effects are in `loss.spec.js`.
 - Checks that cannot run in the cloud session (real WebKit, axe, screenshot baselines, the real iPad,
   the wording of the real film quotes) are collected in [design/implementation-coach.md](design/implementation-coach.md)
   under "Still to do on the dev notebook".

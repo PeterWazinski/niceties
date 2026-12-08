@@ -142,6 +142,7 @@ js/                               game logic (pure) and the DOM layer
   game, highlight                 rules: locking, mistakes, notes, hint, coach fill; highlight sets
   view, numpad, controller        rendering, tap-vs-hold, wiring
   confetti, shockwave             win celebrations (shockwave only in Star Wars)
+  embers                          sparks for a lost game (Star Wars)
   settings, store, storage        remembered scheme/level/language, saved game, safe localStorage
 icons/, tools/make-icons.mjs      app icons and their generator
 tools/make-quotes.mjs             writes js/quotes.js from design/quotes-*.md

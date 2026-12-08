@@ -381,3 +381,9 @@ Gate → commit `Sudoku: phase 9 – polish, accessibility and release`.
 - [x] **iPad portrait: header cut off** (2026-12-08, PRD 3.1): `--top-extra: 15px` in
   `base.css` for portrait screens from 700 px wide. Test in `layout.spec.js`; iPad portrait
   screenshot baseline renewed. Part of `VERSION` 22.
+
+  Release of both changes above (commit `3a030a6`): unit tests 224/224, e2e 686/688 on a
+  heavily loaded laptop. The two failures were accepted by the owner as load effects
+  ("New Game is instant" 336 ms instead of < 300 ms; "solving the puzzle by tapping" ran
+  into the 60 s timeout and passed alone in 49 s). Checked on the real iPad by the owner:
+  successful.

@@ -775,7 +775,7 @@ Sudoku/
 2. Tap an empty cell → its row, column and box are highlighted.
 3. Tap a filled cell → all identical digits are highlighted.
 4. A wrong digit (≠ solution) is red and increments the mistake counter; a correct digit is locked and cannot be changed or noted; there are no Undo/Erase buttons.
-5. Mistake 1 and 2 show a modal popup "Mistake i/3"; after **OK** the wrong digit fades out slowly. Mistake 3 loses the game: the board shakes, the page fades to grey, then a popup offers **Play Again**. At most **four hints** per game; the Hint button shows `n/4` and ignores taps after the fourth.
+5. Mistake 1 and 2 show a modal popup "Mistake i/3"; after **OK** the wrong digit fades out slowly. Mistake 3 loses the game: the board shakes, the page fades to grey (in Star Wars after sparks and a failing hologram, 3.4), then a popup offers **Play Again**. At most **four hints** per game; the Hint button shows `n/4` and ignores taps after the fourth.
 5a. Tap enters a digit, long press toggles a note; both only in an editable cell that is selected.
 5b. Reloading the page restores the complete game, including notes, mistakes, hints used and a lost game.
 6. Levels Beginner/Expert/Master produce puzzles with the clue ranges and techniques of section 4; every puzzle is unique and (by default) 180° symmetric.
