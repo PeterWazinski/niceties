@@ -62,6 +62,7 @@ function template() {
     </div>
     <canvas id="confetti" hidden aria-hidden="true"></canvas>
     <canvas id="shockwave" hidden aria-hidden="true"></canvas>
+    <canvas id="embers" hidden aria-hidden="true"></canvas>
     <div class="sr-only" id="live" role="status" aria-live="polite"></div>
     <div class="overlay" id="overlay" hidden>
       <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-text dialog-by">
@@ -131,7 +132,7 @@ export function createView(root, handlers = {}) {
     level: $("#level"), scheme: $("#scheme"), newGame: $("#new-game"), hint: $("#hint"), tip: $("#tip"), notice: $("#notice"),
     coach: $("#coach"), coachClose: $("#coach-close"), coachNext: $("#coach-next"), coachPanel: $("#coach-panel"),
     coachTitle: $("#coach-title"), coachText: $("#coach-text"), coachNote: $("#coach-note"), coachPart: $("#coach-part"), coachSkip: $("#coach-skip"), coachBody: $("#coach-body"), helpDots: $("#help-dots"), helpText: $("#help-text"),
-    confetti: $("#confetti"), shockwave: $("#shockwave"), live: $("#live"), overlay: $("#overlay"), dialogTitle: $("#dialog-title"), dialogText: $("#dialog-text"), dialogBy: $("#dialog-by"),
+    confetti: $("#confetti"), shockwave: $("#shockwave"), embers: $("#embers"), live: $("#live"), overlay: $("#overlay"), dialogTitle: $("#dialog-title"), dialogText: $("#dialog-text"), dialogBy: $("#dialog-by"),
     dialogNew: $("#dialog-new"), dialogCancel: $("#dialog-cancel"), preparing: $("#preparing")
   };
   let playingLoss = false, dialogKind = null, focusBeforeDialog = null, announceFlip = false, lastClicked = null, tipWanted = false;
@@ -284,7 +285,7 @@ export function createView(root, handlers = {}) {
 
     // Moves the keyboard focus to a cell (arrow-key navigation).
     focusCell(i) { cells[i].focus(); },
-    // Centre of a cell in CSS px (where the Star Wars shockwave starts), or null.
+    // Centre of a cell in CSS px (where the Star Wars shockwave and sparks start), or null.
     cellCenter(i) {
       if (!cells[i]) return null;
       const r = cells[i].getBoundingClientRect();
@@ -334,18 +335,26 @@ export function createView(root, handlers = {}) {
       setTimeout(() => ghost.remove(), ms);
     },
 
-    // The lost game: the board shakes, then the whole page fades slowly to grey; `done` runs afterwards.
-    playLoss(shakeMs, dimMs, done) {
+    // The lost game: the board shakes, the hologram fails (Star Wars, `holo` > 0), then the whole
+    // page fades slowly to grey; `done` runs afterwards. Times in ms.
+    playLoss({ shake, holo, dim }, done) {
       playingLoss = true;
-      el.board.style.setProperty("--shake", shakeMs + "ms");
-      el.app.style.setProperty("--dim", dimMs + "ms");
+      el.board.style.setProperty("--shake", shake + "ms");
+      el.board.style.setProperty("--holo", holo + "ms");
+      el.app.style.setProperty("--dim", dim + "ms");
       el.board.classList.add("shake");
-      setTimeout(() => {
-        el.board.classList.remove("shake");
+      const fade = () => {
+        el.board.classList.remove("holo-fail");
         playingLoss = false;
         el.app.classList.add("lost");
-        setTimeout(done, dimMs);
-      }, shakeMs);
+        setTimeout(done, dim);
+      };
+      setTimeout(() => {
+        el.board.classList.remove("shake");
+        if (!holo) { fade(); return; }
+        el.board.classList.add("holo-fail");
+        setTimeout(fade, holo);
+      }, shake);
     },
 
     // The revealed digit fades in slowly and the cell pulses so the user sees where it landed.

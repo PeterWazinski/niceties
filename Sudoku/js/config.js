@@ -35,7 +35,9 @@ export const HINT_ANIM_REDUCED_MS = 150;
 
 export const TIP_KEY = "sudoku.tipShown";
 
-// Losing the game: the board shakes, then slowly fades to grey.
+// Losing the game: the board shakes, then slowly fades to grey. In Star Wars the
+// hologram fails in between.
 export const LOSS_SHAKE_MS = 600;
+export const LOSS_HOLO_MS = 1400;
 export const LOSS_DIM_MS = 1800;
 export const LOSS_REDUCED_MS = 150;

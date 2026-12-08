@@ -13,10 +13,11 @@ import { createGeneratorClient } from "./generator-client.js";
 import { createPool } from "./pool.js";
 import { createConfetti } from "./confetti.js";
 import { createShockwave } from "./shockwave.js";
+import { createEmbers } from "./embers.js";
 import { loadSettings, saveScheme, saveLevel, loadLang, saveLang } from "./settings.js";
 import { loadGame, saveGame, clearGame } from "./store.js";
 import { safeGet, safeSet } from "./storage.js";
-import { LEVELS, MAX_MISTAKES, HINT_ANIM_REDUCED_MS, HINT_ANIM_MS, LOSS_SHAKE_MS, LOSS_DIM_MS, LOSS_REDUCED_MS, TIP_KEY } from "./config.js";
+import { LEVELS, MAX_MISTAKES, HINT_ANIM_REDUCED_MS, HINT_ANIM_MS, LOSS_SHAKE_MS, LOSS_HOLO_MS, LOSS_DIM_MS, LOSS_REDUCED_MS, TIP_KEY } from "./config.js";
 
 const safeStorage = { getItem: safeGet, setItem: safeSet };
 
@@ -93,6 +94,8 @@ export function startApp(root) {
   const confetti = createConfetti(view.el.confetti, { reducedMotion });
   // Star Wars celebrates with a shockwave, every other scheme with confetti (PRD 3.6)
   const shockwave = createShockwave(view.el.shockwave, { reducedMotion });
+  // a lost game in Star Wars: dying sparks and a failing hologram (PRD 3.4)
+  const embers = createEmbers(view.el.embers, { reducedMotion });
   let scheme = settings.scheme;
   const celebrate = () => (scheme === "starwars" ? shockwave.fire(view.cellCenter(state.selected)) : confetti.fire());
 
@@ -130,16 +133,20 @@ export function startApp(root) {
   function act(fn) {
     if (blocked() || pending) return;
     fn();
-    if (state.lost && !losing) { losing = true; view.setBusy(true); sync(); lose(); return; }
+    if (state.lost && !losing) { losing = true; view.setBusy(true); lose(); sync(); return; } // lose() first: it holds back the grey
     if (!state.lost && state.wrongOrder.length && !mistakeShown && state.mistakes > lastMistakes) mistakeShown = state.mistakes;
     lastMistakes = state.mistakes;
     sync();
   }
 
-  // Third mistake: shake, fade to grey, then the "lost" popup.
+  // Third mistake: shake, fade to grey, then the "lost" popup. Star Wars adds sparks from
+  // the wrong cell and lets the hologram fail before the fade.
   function lose() {
     const reduced = reducedMotion();
-    view.playLoss(reduced ? 0 : LOSS_SHAKE_MS, reduced ? LOSS_REDUCED_MS : LOSS_DIM_MS, () => {
+    const holo = !reduced && scheme === "starwars";
+    if (holo) embers.fire(view.cellCenter(state.selected));
+    const times = { shake: reduced ? 0 : LOSS_SHAKE_MS, holo: holo ? LOSS_HOLO_MS : 0, dim: reduced ? LOSS_REDUCED_MS : LOSS_DIM_MS };
+    view.playLoss(times, () => {
       losing = false;
       view.setBusy(false);
       sync();
@@ -307,6 +314,7 @@ export function startApp(root) {
     loading = true;
     confetti.stop();
     shockwave.stop();
+    embers.stop();
     saveLevel(level);
     // Show the "Preparing" note only if it takes a moment.
     const spinner = setTimeout(() => view.setPreparing(true), 150);

@@ -52,6 +52,9 @@ change request (no peeking without a help left, see section 11, round 3).
 
 One screen, no navigation. Plain, flat, lots of white space, like sudoku.com.
 
+On the iPad in portrait the page has 15 px extra space at the top, because the iPadOS status
+bar blurs the header otherwise (change request 2026-12-08).
+
 **Portrait (phone, and iPad portrait)** – modelled on `portrait-layout-6inch.jpg`:
 
 ```
@@ -221,6 +224,13 @@ Play Again starts a new puzzle at the current level (mistakes 0/3, hints 0/4).
 There is no way to carry on a lost game, and no hint can be taken. With reduced
 motion the shake is skipped and the fade is short. A lost game is saved: after a
 reload the grey board and the popup are shown again (3.7).
+
+In the **Star Wars** scheme the loss has two more effects (change request
+2026-12-08): when the board starts to shake, **dying sparks** break off the wrong
+cell, sink slowly and cool from yellow to a dull red (about 4 s, above the popup,
+never blocking a tap). After the shake the **hologram fails** (~1.4 s): the board
+flickers softly three times with scanlines and loses its blue glow, which stays off;
+then the page fades to grey. Neither with reduced motion, nor again after a reload.
 
 **Help counter, shared by Hint and Coach.** **At most four helps per game in
 total**, any mix of Hint and Coach (e.g. 3 hints + 1 coach). The counter is a row of
@@ -906,3 +916,10 @@ notes were ignored.
 | Tutorials | Neither built-in pages nor links for now. |
 | Shockwave | Twice as long (3.4 s), the whole motion at half speed. |
 
+### Change request Star Wars loss (review round 10, 2026-12-08)
+
+| Topic | Decision |
+|---|---|
+| Effects | Both proposals: failing hologram and dying sparks (3.4). |
+| Where | Only in the Star Wars scheme; other schemes keep shake and grey. |
+| Reduced motion | Neither. |

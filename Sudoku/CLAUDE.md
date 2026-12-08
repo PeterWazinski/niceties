@@ -35,7 +35,8 @@ node tools/make-quotes.mjs                 # after editing design/quotes-en.md /
   flow, new game), `numpad.js` (tap vs. long press), `store.js` / `settings.js` / `storage.js`
   (localStorage, keys start with `sudoku.`), `pool.js` + `generator-client.js` + `generator.worker.js`
   (puzzles are generated off the main thread), `confetti.js` (win celebration in every scheme but Star
-  Wars), `shockwave.js` (win celebration in Star Wars: flash, ring, sparks), `main.js`.
+  Wars), `shockwave.js` (win celebration in Star Wars: flash, ring, sparks), `embers.js` (lost game in
+  Star Wars: sinking sparks; the failing hologram is CSS in `themes.css`), `main.js`.
 - CSS: `css/base.css` (layout: portrait one column, landscape board left and panel right; short
   landscape screens up to 520 px high use the one-row number strip), `css/themes.css` (seven colour
   schemes via CSS variables; Star Wars – first in the list and the default – and Rainbow add
@@ -89,7 +90,7 @@ Behaviour must stay exactly the same; the existing unit and e2e tests are the sa
 
 **A – small cleanup** (low risk, do any time):
 - [ ] `confetti.js` and `shockwave.js` share ~40 identical lines (env defaults, canvas sizing,
-  `finish()`, `stop()`, frame loop): extract a shared `canvas-effect.js`.
+  `finish()`, `stop()`, frame loop), and `embers.js` repeats them: extract a shared `canvas-effect.js`.
 - [ ] `controller.js`: the animation pattern (duration from `reducedMotion()`, `animating = true`,
   `view.setBusy(true)`, `setTimeout` to unblock) appears 4× – one helper.
 - [x] `controller.js`: building the Coach texts appeared 2× – now `coachPages` / `checkPage`

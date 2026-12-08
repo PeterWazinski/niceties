@@ -371,3 +371,13 @@ Gate → commit `Sudoku: phase 9 – polish, accessibility and release`.
 - [x] **Coach explanations and verified notes, slower shockwave** (2026-12-03): own
   plan [implementation-explain.md](implementation-explain.md), PRD 3.4.1, 3.4.2,
   round 9. Rollback tag `sudoku-before-coach-notes`. `VERSION` 21.
+
+- [x] **Sad effects for a lost game in Star Wars** (change request 2026-12-08, PRD 3.4,
+  round 10): `js/embers.js` (new, same shape as `shockwave.js`), canvas `#embers`;
+  `view.playLoss` has a hologram phase (`LOSS_HOLO_MS`, CSS `holo-fail` in
+  `themes.css`) between shake and fade; New Game stops the sparks. Tests: unit
+  `embers.test.js`, e2e `loss.spec.js`. `VERSION` 22.
+
+- [x] **iPad portrait: header cut off** (2026-12-08, PRD 3.1): `--top-extra: 15px` in
+  `base.css` for portrait screens from 700 px wide. Test in `layout.spec.js`; iPad portrait
+  screenshot baseline renewed. Part of `VERSION` 22.

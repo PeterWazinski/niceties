@@ -5,6 +5,12 @@
   --gutter: 12px;
   /* Vertical space taken by everything except the board in the portrait layout. */
   --chrome: 300px;
+  /* extra space above the page, only on the iPad in portrait (see below) */
+  --top-extra: 0px;
+}
+/* iPad portrait: the status bar of iPadOS reaches below the safe area and blurs the header */
+@media (orientation: portrait) and (min-width: 700px) {
+  :root { --top-extra: 15px; }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -35,11 +41,11 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--focus); ou
 
 .app {
   --board: min(100vw - 2 * var(--gutter) - env(safe-area-inset-left) - env(safe-area-inset-right),
-               100dvh - var(--chrome) - env(safe-area-inset-top) - env(safe-area-inset-bottom),
+               100dvh - var(--chrome) - var(--top-extra) - env(safe-area-inset-top) - env(safe-area-inset-bottom),
                700px);
   width: var(--board);
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 8px);
+  padding: calc(env(safe-area-inset-top) + var(--top-extra) + 8px) 0 calc(env(safe-area-inset-bottom) + 8px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
@@ -149,13 +155,13 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--focus); ou
   line-height: 1.35;
   overflow-y: auto;
   /* portrait: what is left below the board; 242px = header, status, tool row, Coach title, gaps and padding (measured on the iPhone viewport) */
-  max-height: max(3.6em, min(12em, 100dvh - var(--board) - 242px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-height: max(3.6em, min(12em, 100dvh - var(--board) - 242px - var(--top-extra) - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
 }
 /* the check of the notes: the Skip button makes the title row taller; at least two full lines (2 x 1.3em) */
 .coach-panel.check .coach-text {
   margin-top: 0;
   line-height: 1.3;
-  max-height: max(2.6em, min(12em, 100dvh - var(--board) - 268px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-height: max(2.6em, min(12em, 100dvh - var(--board) - 268px - var(--top-extra) - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
 }
 
 .tip { margin: 0; text-align: center; font-size: 14px; color: var(--muted); }
@@ -434,9 +440,9 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--focus); ou
   background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--wrong) 45%, transparent) 5px 7px);
 }
 
-/* ---- confetti (above the dialog, never blocks input) ---- */
+/* ---- effect canvases (above the dialog, never block input) ---- */
 
-#confetti, #shockwave {
+#confetti, #shockwave, #embers {
   position: fixed;
   top: 0;
   left: 0;
@@ -445,4 +451,4 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--focus); ou
   pointer-events: none;
   z-index: 20;
 }
-#confetti[hidden], #shockwave[hidden] { display: none; }
+#confetti[hidden], #shockwave[hidden], #embers[hidden] { display: none; }

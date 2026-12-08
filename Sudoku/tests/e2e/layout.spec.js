@@ -71,3 +71,9 @@ test("form controls use at least 16px text so iOS does not zoom", async ({ page 
     expect(px).toBeGreaterThanOrEqual(16);
   }
 });
+
+test("space above the header: 23 px on the iPad in portrait, 8 px on the phone, landscape unchanged", async ({ page }) => {
+  const top = await page.locator(".app").evaluate((e) => parseFloat(getComputedStyle(e).paddingTop));
+  const { width, height } = page.viewportSize();
+  expect(top).toBe(isLandscapeLayout(page) ? (height <= 520 ? 12 : 27) : width >= 700 ? 23 : 8);
+});

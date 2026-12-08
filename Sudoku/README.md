@@ -37,7 +37,9 @@ Specification: [design/PRD.md](design/PRD.md) · plan: [design/implementation.md
   the two buttons (a filled dot is a used help). After the fourth both buttons do
   nothing.
 - **Three mistakes lose the game:** the board shakes, the screen fades to grey
-  and a popup offers *Play Again*.
+  and a popup offers *Play Again*. In the Star Wars scheme dying sparks fall from
+  the wrong cell and the hologram of the board flickers out first (not with
+  "Reduce Motion").
 - **Winning:** confetti rains over the *Solved!* message – in the Star Wars scheme
   a shockwave of light races out from the last cell instead. Neither appears with
   "Reduce Motion" switched on.
