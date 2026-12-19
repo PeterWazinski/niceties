@@ -62,7 +62,7 @@ Einstellungen umschaltbar.
 | Regelpunkt | Referenzregel (AMIGO 02454) | Bisherige Wizard-App | Augur |
 |---|---|---|---|
 | Kartensatz | 52 Zahlenkarten 1–13 in vier Farben (Gelb, Rot, Grün, Blau), 4 Zauberer, 4 Narren | französisches Blatt 2–A (♣♦♥♠), 4 Zauberer, 4 Narren | vierfarbiges französisches Blatt 2–10, B, D, K, Ass; 4 Zauberer, 4 Narren (5.4, Entscheidung F1) |
-| Rundenzahl | 3 Spieler 20, 4 Spieler 15, 5 Spieler 12, 6 Spieler 10 | einstellbar 3/10/15, Standard 10 bei 4 Spielern | Einstellung 3 / 10 / 15 Runden, Standard 15 |
+| Rundenzahl | 3 Spieler 20, 4 Spieler 15, 5 Spieler 12, 6 Spieler 10 | einstellbar 3/10/15, Standard 10 bei 4 Spielern | Einstellung 3 / 10 / 15 Runden, Standard 10 |
 | Austeilen | Runde n: n Karten je Spieler; Geber wechselt im Uhrzeigersinn | wie Referenz; erster Geber zufällig | wie Referenz |
 | Trumpf | oberste Restkarte: Zahlenkarte → ihre Farbe; Narr → kein Trumpf; letzte Runde → kein Trumpf | letzte Runde des Spiels immer ohne Trumpf, auch bei 3 oder 10 Runden | wie bisher: die letzte Runde des Spiels ist immer ohne Trumpf, auch bei 3 oder 10 Runden (Entscheidung F12); bei 15 Runden deckt sich das mit der Referenz |
 | Zauberer als Trumpfkarte | Geber sieht seine Karten an und bestimmt die Trumpffarbe | Trumpf = häufigste Farbe in der Hand des Gebers, automatisch, auch beim Menschen | Geber bestimmt; ist der Mensch Geber, wählt er in einem Dialog (3.3) |
@@ -158,7 +158,7 @@ letzten Runde ein Spielende-Dialog mit Rangliste (gleiche Punkte = gleicher Plat
 
 | Einstellung | Werte | Voreinstellung |
 |---|---|---|
-| Rundenzahl | 3 / 10 / 15 (3 dient v. a. manuellen Tests des Spielendes) | 15 |
+| Rundenzahl | 3 / 10 / 15 (3 dient v. a. manuellen Tests des Spielendes) | 10 |
 | Bot-Stärke | Anfänger / Fortgeschritten / Experte (gilt für alle drei Bots, 4.3) | Fortgeschritten |
 | Geberregel | an / aus | an |
 | Zauberer zuerst | nächste Farbkarte bestimmt / frei | nächste Farbkarte bestimmt |
@@ -282,7 +282,7 @@ Nach den Screenshots der bisherigen Apps (`reference/`, sowie
 [docs/golden_arcade](https://github.com/PeterWazinski/Wizard/tree/main/docs/golden_arcade)):
 
 - Titelzeile mit Symbolen rechts: Stichübersicht (Verlauf), Sprache, Regeln, Einstellungen.
-- Links oben: Rundenzähler („Runde 3/15“), Statuszeile („Du bist dran“), darunter Trumpfkarte und
+- Links oben: Rundenzähler („Runde 3/10“), Statuszeile („Du bist dran“), darunter Trumpfkarte und
   angespielte Farbe.
 - Mitte: Spieltisch mit dem Stich in der Mitte, die drei Bots links, oben und rechts, der Mensch unten
   mit seiner Hand.
@@ -451,7 +451,7 @@ Entwicklungsphase von Release 1.
 
 ## 11. Akzeptanzkriterien (Zusammenfassung)
 
-- Ein volles Spiel (4 Spieler, 15 Runden) läuft offline von Anfang bis Ende, auf iPad (Homescreen-App)
+- Ein volles Spiel mit jeder Rundenzahl (3, 10, 15) läuft offline von Anfang bis Ende, auf iPad (Homescreen-App)
   und Desktop.
 - Alle Regeln aus 3 sind als Unit-Tests abgedeckt, jede Einstellung aus 3.8 mit mindestens einem Test in
   beiden Stellungen.
@@ -471,7 +471,7 @@ Keine. Alle Fragen F1–F14 sind entschieden (13).
 | 2026-12-19 | F7 Kartengrafiken | Alle 60 Karten als eigene SVG-Grafiken, per JavaScript aus Daten erzeugt; nichts abgezeichnet; Bildkarten schlicht gestaltet; Zauberer/Narren ohne Anlehnung an die AMIGO-Illustrationen |
 | 2026-12-19 | F11 Spielerzahl | Fest 4 Spieler: ein Mensch, drei Bots |
 | 2026-12-19 | F12 Letzte Runde | Die letzte Runde des Spiels ist immer ohne Trumpf, auch bei 3 oder 10 Runden, damit sich das Spielende samt trumpfloser Runde in kurzen Spielen testen lässt |
-| 2026-12-19 | F2 Rundenzahl | Einstellbar 3 / 10 / 15 wie bisher; 3 Runden erlauben schnelle manuelle Tests des Spielendes; Standard 15 (Annahme) |
+| 2026-12-19 | F2 Rundenzahl | Einstellbar 3 / 10 / 15 wie bisher; 3 Runden erlauben schnelle manuelle Tests des Spielendes; Standard 10 (Entscheidung 2026-12-19) |
 | 2026-12-19 | F1 Blatt | Vierfarbiges französisches Blatt mit Ass und Bildkarten, wie im Entwurf (Lesart siehe F1a) |
 | 2026-12-19 | F3 Trumpfwahl | Dialog, wenn der Mensch Geber ist |
 | 2026-12-19 | F4 Geberregel | Standardmäßig an, abschaltbar |
