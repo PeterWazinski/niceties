@@ -1,0 +1,114 @@
+# Augur
+
+Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots, offline-fähige PWA für iPad
+(Querformat) und Full-HD-Browser. Re-Engineering der Python-App
+[PeterWazinski/Wizard](https://github.com/PeterWazinski/Wizard). Die allgemeinen Arbeitsregeln des Repos
+(Phasen, Kästchen, Test-Gate, Commit nach grünen Tests) stehen in [../CLAUDE.md](../CLAUDE.md) und gelten
+auch hier.
+
+- **Spezifikation:** [design/augur-prd.md](design/augur-prd.md) – vor jeder Verhaltensänderung den
+  passenden Abschnitt lesen und bei Änderungen mitpflegen. Alle Entscheidungen: PRD 13.
+- **Plan und Stand:** [design/implementation.md](design/implementation.md) – Phasen 0–13 mit Kästchen; die
+  Datei zeigt immer den wahren Stand.
+- **Referenzmaterial:** [design/reference/](design/reference/) (Screenshots der alten App; in Phase 0
+  ergänzt um vollständige Aufnahmen, Bot-Vergleichswerte und Spielverläufe).
+
+## Stand (2026-12-19)
+
+Die Konzeption ist abgeschlossen (auf dem iPad, im Dialog mit Claude). Die PRD hat keine offenen Fragen.
+Es gibt noch keinen Code. **Nächster Schritt: Phase 0** – die Python-App lokal starten und Referenzen
+erfassen (implementation.md). Gearbeitet wird ab jetzt nur noch auf dem Windows-Laptop in VS Code
+(`augur.code-workspace` öffnen).
+
+## Verbindliche Vorgaben des Nutzers
+
+- **Sprache:** PRD, Plan und diese Datei auf Deutsch. Code, Bezeichner und Commit-Nachrichten
+  englisch. Spieloberfläche zweisprachig (de/en), Startsprache = Gerätesprache.
+- **Git:** Author und Committer immer `Peter Wazinski <p.wazinski@gmx.de>`. **Keine**
+  `Co-Authored-By`- oder Claude-Zeilen in Commit-Nachrichten. Claude wird nur einmal im
+  `augur/README.md` als Mitwirkender erwähnt. Nachricht: `Augur: …`, in Phasen `Augur: Phase N – <Titel>`.
+- **Technik:** ES-Module + JSDoc-Typen + `checkJs`/`strict` (Prüfung mit `tsc --noEmit`), kein Framework,
+  kein Build-Schritt. Begründung im Dialog: der Code läuft direkt im Browser und auf GitHub Pages; der
+  TypeScript-Prüfer liefert dieselbe Typsicherheit über JSDoc und `@import`.
+- **Name:** „Augur“. Verworfen: „Lizard“ (gleichnamiges Online-Spiel mit demselben Prinzip existiert),
+  „Blizzard“ (bekannte Spielemarke). Nicht „Wizard“, keine AMIGO-Begriffe oder -Grafiken.
+- **Karten:** alle 60 Karten und die Rückseite als **eigene SVG-Grafiken**, per JavaScript aus Daten
+  erzeugt, nichts abgezeichnet (Urheberrecht). Vierfarbiges französisches Blatt (Pik schwarz, Herz rot,
+  Karo blau, Kreuz grün), Werte 2–10, B, D, K, Ass (Ass höchste). Bube, Dame, König mit eigenen Bildern;
+  Zauberer und Narren zusätzlich mit eigenen Bildern, je eine Gestaltungsfarbe, Buchstaben Z/N (de) bzw.
+  W/J (en). Die PNG-Karten der Python-App (Byron Knoll, CC0, aber Pik-Ass unklarer Herkunft) werden nicht
+  übernommen.
+
+## Spielregeln und Voreinstellungen in Kürze
+
+Referenz: AMIGO *Wizard*, Regel 02454 (PRD 3). Abweichungen und Einstellungen:
+
+| Punkt | Festlegung |
+|---|---|
+| Spieler | fest 4: Mensch + 3 Bots (links, oben, rechts) |
+| Rundenzahl | 3 / 10 / 15, **Voreinstellung 10**; 3 dient manuellen Tests des Spielendes |
+| Letzte Runde | **immer ohne Trumpf**, auch bei 3 oder 10 Runden (bewusst, zum Testen) |
+| Zauberer als Trumpfkarte | Geber wählt; Mensch per Dialog, Bot nach meisten Karten |
+| Geberregel | **an** (letzter Bieter darf die Summe nicht auf die Stichzahl bringen), abschaltbar |
+| Zauberer zuerst | Voreinstellung: **nächste Farbkarte bestimmt die Bedienfarbe** (Hausregel des Nutzers); Referenzregel „frei“ wählbar |
+| Stirnrunde | Variante für Runde 1; erst in Phase 13 (letzte Phase), Voreinstellung aus |
+| Bot-Stärke | eine Einstellung für alle: Anfänger / **Fortgeschritten** / Experte; je Stufe drei Stile (vorsichtig, ausgewogen, angriffslustig) bei gleicher Stärke |
+| Farbthema | Navy (Voreinstellung), Dunkelgrün, Grün – Werte in PRD 5.3 |
+| Statistik | Release 2 |
+
+## Wissen aus der Analyse der Python-App
+
+Python-App gelesen bei Commit `3f34050` (nicht ausgeführt; in Phase 0 am laufenden Code prüfen):
+
+- Spiel- und Bot-Logik sind klein (`engine/` + `bots/` ≈ 1.850 Zeilen); die WebSocket-/Session-Schicht der
+  NiceGUI-App entfällt vollständig.
+- Der „ISMCTS“-Bot baut faktisch nur eine Baumebene: UCB über die eigenen Karten, dann Rollouts mit einer
+  einfachen Heuristik, Belohnung 1/0 für getroffene Ansage. Ansagen sind immer heuristisch.
+- Fehler, die Augur behebt: Zauberer bzw. Narren gelten als gleiche Objekte, daher bekommen Gegner in
+  der Determinisierung keine, sobald der Bot einen hält oder sieht; Void-Tracking und Bid-Priors sind
+  konfiguriert, aber nicht verdrahtet (Doku `BOT_STRATEGY.md` behauptet das Gegenteil); Rundenende-Prüfung
+  im Rollout logisch falsch (funktioniert zufällig); Risikokomponente der Ansage ungeseedet;
+  `_play_to_win` prüft die Hand von Spieler 0.
+- Statistische Bot-Tests der Python-Version: `docs/bot_eval.ipynb` (t-Test, Chi-Quadrat, 100 Spiele je
+  Konfiguration) mit `tests/core/test_bot_performance.py` und `scripts/evaluate_bots.py`. Der Import im
+  Notebook zeigt noch auf `tests.test_bot_performance` und muss korrigiert werden. Die Python-Suche ist
+  über Zeit begrenzt; Augur begrenzt über Rollout-Anzahl (reproduzierbar auf jedem Rechner).
+
+## Python-App lokal (für Phase 0)
+
+```
+git clone https://github.com/PeterWazinski/Wizard.git    # neben niceties, siehe Workspace
+cd Wizard
+python -m venv .venv
+.venv\Scripts\activate                                    # PowerShell; Git Bash: source .venv/Scripts/activate
+pip install -r requirements.txt
+python -m web_app.main                                    # Web-App auf http://localhost:8080
+python main_arcade.py                                     # Desktop-Version
+python scripts/evaluate_bots.py --round-robin --games 100 --rounds 15
+```
+
+Die deployte Version auf <https://wizard-zyxj.onrender.com/> braucht etwa 90 s zum Hochfahren und nahm im
+Cloud-Browser keine Klicks an; für Screenshots die lokale App verwenden.
+
+## Befehle (ab Phase 1, in diesem Ordner)
+
+```
+npm test                                   # Unit-Tests
+npm run typecheck                          # JSDoc-Typprüfung
+npx playwright test --project=desktop      # E2E, ein Projekt
+npm run test:e2e                           # E2E, alle Projekte
+node tests/e2e/server.js                   # Dev-Server, z. B. http://localhost:4175/
+npm run bot-eval -- --help                 # Bot-Simulator (Phase 6)
+```
+
+## Was beißt
+
+- Service Worker: bei jeder Änderung an ausgelieferten Dateien `VERSION` in `sw.js` erhöhen, sonst
+  behalten installierte iPad-Kopien die alte Version.
+- Übersprungene Tests sind verboten; Tests, die nur in bestimmten Playwright-Projekten sinnvoll sind
+  (Layout, Screenshots), über eigene Spec-Dateien und `testMatch`/`testIgnore` zuordnen.
+- Golden Traces aus der Python-App spiegeln deren Regeln: Variante „nächste Farbkarte bestimmt“ und
+  automatische Trumpfwahl. Aufgezeichnete Entscheidungen nachspielen, nicht neu berechnen.
+- Regeltext im Hilfe-Dialog in eigenen Worten schreiben, nicht aus der AMIGO-Anleitung übernehmen.
+- Die private Analyse aus dem Konzeptions-Dialog (claude.ai-Artefakt) ist von VS Code aus nicht
+  erreichbar; alles Nötige steht in dieser Datei und in der PRD.

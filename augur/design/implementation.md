@@ -1,0 +1,426 @@
+# Augur – Implementationsplan
+
+Setzt [augur-prd.md](augur-prd.md) um. Abschnittsnummern wie „PRD 3.4“ beziehen sich darauf. Stand:
+2026-12-19, vor Beginn der Umsetzung. Gearbeitet wird ab jetzt auf dem Windows-Laptop in VS Code.
+
+## Arbeitsregeln
+
+Es gelten die Regeln aus [../../CLAUDE.md](../../CLAUDE.md); hier die Kurzfassung mit den Besonderheiten
+von Augur:
+
+1. **Phasen in Reihenfolge.** Jede Phase endet mit grünem Testlauf und Commit.
+2. **Phasen-Gate (jede Phase):**
+   - [ ] `npm test` (Unit, `node --test`): **alle** Tests grün.
+   - [ ] `npm run typecheck` (`tsc --noEmit`, `checkJs` + `strict`): keine Fehler.
+   - [ ] `npm run test:e2e` (Playwright, alle Projekte): **alle** Tests grün.
+   - [ ] Keine übersprungenen, `.only`- oder in Quarantäne gestellten Tests; `retries: 0`. Ein wackeliger
+     Test wird repariert, nicht wiederholt.
+   - [ ] Die Tests der Phase decken jeden Arbeitspunkt der Phase ab; frühere Tests laufen weiter.
+   - [ ] **Diese Datei aktualisieren:** jedes gelieferte und getestete Kästchen abhaken; Nicht-Geliefertes
+     bleibt offen mit Begründung oder wandert in eine spätere Phase.
+   - [ ] **Commit** aller Dateien der Phase (`git add -A` in `augur/`, danach `git status` sauber),
+     Nachricht `Augur: Phase N – <Titel>`. Author und Committer: Peter Wazinski
+     <p.wazinski@gmx.de>; keine `Co-Authored-By`- oder Claude-Zeilen (siehe [../CLAUDE.md](../CLAUDE.md)).
+   - Erst wenn das Gate grün ist, beginnt die nächste Phase. Nie rot committen.
+3. **Technik** (PRD 7): HTML, CSS, ES-Module, JSDoc-Typen; kein Framework, kein Build-Schritt.
+   Dev-Abhängigkeiten: `@playwright/test`, `@axe-core/playwright` (wie Sudoku) und `typescript` (nur für
+   die Typprüfung, Begründung: Entscheidung „ES-Module + JSDoc + checkJs“).
+4. **Reine Logik zuerst, DOM später:** alles in `js/` außer `view.js`, `controller.js`, `dialogs.js`,
+   `settings.js`, `storage.js`, `main.js` und dem Worker-Client läuft unter Node ohne DOM.
+5. **Determinismus:** alle Zufallszahlen über `rng.js` mit Seed; E2E-Tests öffnen die Seite mit `?seed=`.
+6. **Sprache:** Code, Bezeichner und Commit-Nachrichten englisch; Dokumente dieses Projekts deutsch
+   (Entscheidung F10). Kein sichtbarer Text im Code, nur Schlüssel aus `i18n.js`.
+
+## Testumgebung (in Phase 1 aufgebaut, von allen genutzt)
+
+- `package.json`-Skripte: `test` → `node --test "tests/unit/*.test.js"`, `typecheck` →
+  `tsc --noEmit -p jsconfig.json`, `test:e2e` → `playwright test`, `test:all` → alle drei,
+  `bot-eval` → `node tools/bot-eval.mjs`.
+- `playwright.config.js` nach dem Muster von Sudoku (`retries: 0`, `workers: 2`, statischer Server
+  `tests/e2e/server.js` auf eigenem Port, z. B. 4175), Projekte:
+  - `iphone` (iPhone 13, WebKit) – nur Laden, Drehhinweis, keine Layoutprüfung (iPhone ist Release 2)
+  - `ipad-portrait` (iPad gen 7, WebKit) – spielbar, Drehhinweis
+  - `ipad-landscape` (iPad gen 7 landscape, WebKit) – **Hauptziel**
+  - `desktop` (Desktop Chrome, 1280 × 800)
+  - `desktop-fullhd` (Chromium, 1920 × 1080) – **Hauptziel**
+  - Layout- und Screenshot-Tests laufen nur in `ipad-landscape`, `desktop` und `desktop-fullhd`. Weil
+    übersprungene Tests im Repo nicht erlaubt sind, geschieht das nicht mit `test.skip`, sondern über
+    eigene Spec-Dateien und `testMatch`/`testIgnore` je Projekt.
+- `tests/e2e/helpers.js`: Spiel mit festem Seed öffnen, Bot-Tempo auf „sofort“ (Testhaken), Karte
+  spielen, Ansage abgeben, auf Zustand warten.
+- `tests/fixtures/traces/`: Spielverläufe aus der Python-App (Phase 0) für die Regeltests.
+
+---
+
+## Phase 0 – Referenz aus der Python-App erfassen
+
+Ziel: Vorlagen und Vergleichswerte aus der bestehenden App als Dateien im Repo, bevor Augur-Code
+entsteht. Die Python-App läuft dafür lokal auf dem Laptop.
+
+- [ ] Wizard-Repo neben `niceties` klonen (`PeterWazinski/Wizard`, Commit `3f34050` oder neuer), venv,
+  `pip install -r requirements.txt`; Web-App mit `python -m web_app.main` starten
+  (<http://localhost:8080>), Desktop-Version mit `python main_arcade.py` prüfen
+- [ ] Playwright-Skript `augur/tools/reference/capture-wizard.mjs` (kein Teil der Augur-Tests): öffnet die
+  lokale Web-App bei 1180 × 820 und 1920 × 1080 und speichert nach `augur/design/reference/`:
+  Spieltisch, Ansagedialog (auch letzter Bieter mit gesperrtem Wert), laufender Stich, Rundenende,
+  Spielende, Einstellungen, Regeln, Stichübersicht, „Spiel läuft – fortsetzen?“; jeweils in den drei
+  Farbthemen und in beiden Sprachen, soweit sinnvoll
+- [ ] Bot-Befunde aus PRD 4.4 am laufenden Code prüfen (kleines Python-Skript
+  `augur/tools/reference/probe_bots.py`): (a) erhalten Gegner in der Determinisierung noch Zauberer/Narren,
+  wenn der Bot einen hält; (b) wächst der Suchbaum über eine Ebene hinaus. Ergebnis in PRD 4.4 vermerken
+- [ ] Exporter `augur/tools/reference/export_traces.py`: 300 Spiele mit festen Seeds, 4 Bots, je Partie
+  JSON mit Geber, Deal, Trumpfkarte und gewähltem Trumpf, Ansagen, gespielten Karten in Reihenfolge,
+  Stichgewinnern, Punkten → `augur/tests/fixtures/traces/`. Karten in einem neutralen Format
+  (`{suit, rank}` bzw. `wizard`/`jester`), damit Augur sie ohne Python liest
+- [ ] Bot-Vergleichswerte: Import in `docs/bot_eval.ipynb` korrigieren (`tests.core.test_bot_performance`
+  statt `tests.test_bot_performance`), `scripts/evaluate_bots.py --round-robin --games 100 --rounds 15`
+  laufen lassen; Ergebnis (Siegquote, Durchschnittspunkte, Ansagen je Profil, Rechner, Zeitbudget) in
+  `augur/design/reference/python-bot-baseline.md`. Die Änderungen am Wizard-Repo werden dort committet,
+  nicht in `niceties`
+
+Tests:
+- [ ] Die Trace-Dateien sind gültiges JSON und vollständig (ein kleines Prüfskript, Teil von Phase 2 als
+  Unit-Test)
+- [ ] Kein Augur-Test nötig; Gate dieser Phase: Dateien vorhanden, Skripte dokumentiert
+
+Commit → `Augur: Phase 0 – Referenz aus der Python-App`.
+
+## Phase 1 – Gerüst und Testumgebung
+
+Ziel: ein leeres, lauffähiges Projekt mit funktionierender Testkette.
+
+- [ ] Ordnerstruktur nach PRD 7, `.gitignore` (`node_modules`, `test-results`, `playwright-report`,
+  `.ipynb_checkpoints`, `__pycache__`, `*.csv` unter `tools/out/`)
+- [ ] `package.json` (Name `augur`, Skripte siehe oben, Versionen wie Sudoku), `npm install`,
+  `npx playwright install`
+- [ ] `jsconfig.json` (`checkJs`, `strict`, `module: esnext`, `target: es2022`, `lib: dom, es2022,
+  webworker`), `js/types.d.ts` mit ersten Typen (`Card`, `Suit`, `Settings`)
+- [ ] `playwright.config.js` mit den fünf Projekten, `tests/e2e/server.js` (auch unter
+  `/niceties/augur/` erreichbar, wie bei Sudoku)
+- [ ] `index.html` (Viewport mit `viewport-fit=cover`, Titel „Augur“, leeres `<main id="app">`),
+  `css/base.css`, `css/themes.css`, `js/main.js` als Gerüst
+- [ ] `README.md` (Spielerbeschreibung kurz, lokal starten, Tests); Claude wird hier einmal als
+  Mitwirkender erwähnt (einzige Stelle)
+
+Tests:
+- [ ] Unit: Smoke-Test importiert `js/config.js` (Rundenoptionen 3/10/15, Voreinstellung 10)
+- [ ] Typprüfung läuft ohne Fehler
+- [ ] E2E: Seite lädt in allen Projekten, keine Konsolenfehler, Titel und `#app` vorhanden
+
+Gate → Commit `Augur: Phase 1 – Gerüst und Testumgebung`.
+
+## Phase 2 – Kernlogik: Karten, Regeln, Wertung
+
+Ziel: PRD 3.1–3.5 und 3.7 als reine Logik.
+
+- [ ] `rng.js`: geseedeter Generator (wie Sudoku), `int(n)`, `shuffle(array)`
+- [ ] `cards.js`: 60 Karten mit eindeutiger ID 0–59 (52 Farbkarten 2–14, je 4 Zauberer und Narren mit
+  Gestaltungsfarbe), Hilfsfunktionen `isWizard`, `isJester`, `suitOf`, `rankOf`
+- [ ] `deal.js` (oder Teil von `rules.js`): Mischen, Austeilen Runde n = n Karten, Trumpfkarte; letzte
+  Runde des Spiels immer ohne Trumpf (auch bei 3 und 10 Runden, PRD 3.1 / F12); Narr → kein Trumpf;
+  Zauberer → Trumpfwahl durch den Geber (Rückgabe „Wahl nötig“)
+- [ ] `rules.js`: `legalCards(state, player, settings)` mit beiden Varianten „Zauberer zuerst“
+  (Voreinstellung: nächste Farbkarte bestimmt; alternativ frei), „Narr zuerst“, Bedienpflicht;
+  `leadSuit(trick, settings)`; `trickWinner(trick, trump)`
+- [ ] Ansage: erlaubte Werte 0…n; Geberregel (Voreinstellung an) sperrt für den letzten Bieter den Wert,
+  der die Summe auf die Stichzahl bringt
+- [ ] `scoring.js`: 20 + 10 je Stich bzw. −10 je Stich Abweichung; Rangliste mit geteilten Plätzen
+- [ ] `config.js`: Rundenoptionen, Voreinstellungen aller Einstellungen (PRD 3.8)
+
+Tests (Unit):
+- [ ] Kartensatz: 60 Karten, IDs eindeutig, je Farbe 13 Werte, je 4 Zauberer und Narren
+- [ ] Trumpf: Zahlenkarte, Narr, Zauberer (Wahl nötig), letzte Runde bei 3/10/15 Runden ohne Trumpf
+- [ ] Bedienen und Stichgewinn: Tabellen-Tests für alle Fälle aus PRD 3.1/3.5, beide Varianten von
+  „Zauberer zuerst“, nur Narren, Narr vor Zauberer, Trumpf gegen Farbe
+- [ ] Geberregel an/aus, gesperrter Wert nur für den letzten Bieter
+- [ ] Wertung und Rangliste inklusive Gleichstand
+- [ ] **Golden Traces:** alle Spielverläufe aus Phase 0 werden nachgespielt; jeder gespielte Zug ist
+  erlaubt, jeder Stichgewinner und jede Punktzahl stimmt (Variante „nächste Farbkarte bestimmt“, wie die
+  Python-App; der aufgezeichnete Trumpf wird übernommen, nicht neu berechnet)
+
+Gate → Commit `Augur: Phase 2 – Kernlogik`.
+
+## Phase 3 – Spielablauf als Zustandsmaschine
+
+Ziel: ein komplettes Spiel ohne Oberfläche, steuerbar und speicherbar.
+
+- [ ] `state.js`: Zustände `DEAL`, `CHOOSE_TRUMP`, `BID`, `PLAY`, `TRICK_DONE`, `ROUND_DONE`,
+  `GAME_OVER`; Aktionen `chooseTrump`, `bid`, `play`, `next`; erster Geber zufällig (Seed), Geber wechselt
+  im Uhrzeigersinn, Ansage und erster Stich links vom Geber
+- [ ] Einstellungen werden beim Spielstart eingefroren; Änderungen gelten ab dem nächsten Spiel
+  (Thema, Sprache, Tempo sofort – das betrifft nur die Oberfläche)
+- [ ] Serialisierung: vollständiger Zustand inklusive RNG-Stand als JSON; Wiederherstellen liefert
+  identischen Weiterlauf
+- [ ] Platzhalter-Bot (erste erlaubte Karte, Ansage 0) für Ablauftests
+
+Tests (Unit):
+- [ ] Ein volles Spiel mit 3, 10 und 15 Runden läuft mit Platzhalter-Bots durch; Rundenanzahl,
+  Geberwechsel und Punktsummen stimmen
+- [ ] Ist der Mensch Geber und wird ein Zauberer aufgedeckt, geht der Ablauf in `CHOOSE_TRUMP`
+- [ ] Unerlaubte Aktionen (falscher Spieler, unerlaubte Karte, gesperrte Ansage) werden abgelehnt,
+  ohne den Zustand zu ändern
+- [ ] Speichern und Laden an jedem Zustand ergibt denselben Spielverlauf wie ohne Unterbrechung
+
+Gate → Commit `Augur: Phase 3 – Spielablauf`.
+
+## Phase 4 – Bots I: Heuristiken, Stärkestufen, Stile
+
+Ziel: PRD 4.2–4.3 ohne Suche; Stufe „Anfänger“ vollständig.
+
+- [ ] `bots/heuristics.js`: Handbewertung für die Ansage (Port von `estimate_hand_strength` /
+  `heuristic_bid`), Spielen zum Gewinnen/Verlieren (Port von `heuristic_play`, Fehler „Hand von
+  Spieler 0“ behoben)
+- [ ] Trumpfwahl als Geber: meiste Karten, dann höhere Wertsumme, dann feste Reihenfolge
+- [ ] `bots/profiles.js`: Parametermodell aus PRD 4.2 (`bid.*`, `play.*`, `trump.*`), drei Stufen,
+  drei Stile je Stufe (vorsichtig/ausgewogen/angriffslustig), Zuordnung der Stile zu den Plätzen
+- [ ] `mistakeRate` und `bid.noise` über den Spiel-RNG
+- [ ] `bots/bot.js`: einheitliche Schnittstelle `decideBid`, `decideCard`, `decideTrump`
+
+Tests (Unit):
+- [ ] Bots machen nur erlaubte Züge und Ansagen (1000 geseedete Runden, alle Stufen und Stile,
+  beide Regelvarianten)
+- [ ] Geberregel wird von Bots eingehalten
+- [ ] Gleicher Seed → gleiche Entscheidungen
+- [ ] Stil „vorsichtig“ sagt bei gleicher Hand nicht mehr an als „angriffslustig“
+
+Gate → Commit `Augur: Phase 4 – Heuristische Bots`.
+
+## Phase 5 – Bots II: Monte-Carlo-Suche und Web Worker
+
+Ziel: PRD 4.2 und 4.4 – Suche für Fortgeschritten und Experte.
+
+- [ ] `bots/montecarlo.js`: Determinisierung mit eindeutigen Karten-IDs; Inferenz `none` / `voids` /
+  `voids+bids`; UCB-Auswahl über die eigenen Karten; Rollouts mit Rollout-Politik; Belohnung binär oder
+  punktebasiert; Rundenende über die Zahl gespielter Stiche; Budget als Rollout-Anzahl, harte
+  Zeitgrenze nur als Schutz
+- [ ] Ansage per Simulation (`bid.method = simulate`) für die Stufe Experte
+- [ ] Kompakte Datenstrukturen (Karten als Integer, Hände als Bitmasken oder Typed Arrays)
+- [ ] `bots/bot.worker.js` + `bots/bot-client.js`: Berechnung im Worker; im Testmodus synchron im
+  Hauptthread aufrufbar
+- [ ] Bot-Tempo: Pause zwischen Bot-Zügen (langsam/normal/schnell; „sofort“ nur als Testhaken)
+
+Tests:
+- [ ] Unit: Determinisierung verteilt alle unbekannten Karten, gibt jedem Gegner die richtige Anzahl und
+  beachtet Fehlfarben (Gegner ohne Herz erhält kein Herz)
+- [ ] Unit: Zauberer/Narren werden in der Determinisierung an Gegner verteilt, auch wenn der Bot einen hält
+  (Regressionstest zum Python-Fehler)
+- [ ] Unit: in eindeutigen Endspiel-Stellungen wählt die Suche den einzig richtigen Zug
+- [ ] Unit: gleicher Seed und gleiche Rollout-Zahl → gleiche Entscheidung
+- [ ] Unit (Leistung): ein Experte-Zug in der 15. Runde bleibt unter einer großzügigen Zeitgrenze auf
+  dem Laptop; der Wert wird festgehalten, der iPad-Wert in Phase 12 gemessen
+- [ ] E2E: während ein Bot rechnet, reagiert die Seite (Einstellungsdialog öffnet sich)
+
+Gate → Commit `Augur: Phase 5 – Monte-Carlo-Bots`.
+
+## Phase 6 – Statistische Validierung der Bots
+
+Ziel: PRD 4.5 – belegen, dass Stufen und Stile die beabsichtigten Eigenschaften haben.
+
+- [ ] `tools/bot-eval.mjs`: N Partien mit festen Seeds, Sitzpositionen rotiert, Konfiguration
+  (Stufen/Stile je Platz, Rundenzahl, Regelvarianten) per Kommandozeile; CSV je Partie/Runde/Spieler nach
+  `tools/out/` (nicht eingecheckt)
+- [ ] `design/bot-eval.ipynb` (Python, pandas, scipy) nach dem Vorbild von Wizard `docs/bot_eval.ipynb`:
+  Kennzahlen je Stufe und Stil, Tests für H1–H7, Diagramme; Ergebnisse im Notebook eingecheckt
+- [ ] Probelauf zur Bestimmung des nötigen Stichprobenumfangs; danach Hauptlauf (mindestens 500 Partien
+  à 15 Runden je Vergleich)
+- [ ] Parameter in `bots/profiles.js` justieren, bis H1–H6 erfüllt sind; H7 dokumentieren
+  (Vergleich mit `reference/python-bot-baseline.md`)
+- [ ] Ergebnis-Zusammenfassung unten in dieser Datei (Abschnitt „Ergebnisse der Bot-Validierung“)
+
+Tests:
+- [ ] Unit: `bot-eval` mit 50 Partien à 3 Runden läuft, CSV hat die erwarteten Spalten, Experte erzielt
+  im Mittel mehr Punkte als Anfänger (fester Seed, deterministisch)
+- [ ] Hauptlauf und Notebook sind kein Teil des Gates, aber Voraussetzung für das Abhaken dieser Phase
+
+Gate → Commit `Augur: Phase 6 – Statistische Bot-Validierung`.
+
+## Phase 7 – Kartengestaltung (SVG)
+
+Ziel: PRD 5.4 und 9.2 – alle 60 Karten und die Rückseite als eigene SVG-Grafiken.
+
+- [ ] `js/cardart.js` (reine Funktion, ohne DOM): `cardSvg(card, {lang, theme})` liefert einen SVG-String
+- [ ] Vierfarbiges Blatt (Pik schwarz, Herz rot, Karo blau, Kreuz grün; Farbtöne mit ausreichendem
+  Kontrast), Farbsymbole als eigene Pfade, Eckzeichen, übliche Symbolanordnung für 2–10
+- [ ] Eigene Bilder für Bube, Dame, König (je Rang ein Motiv, Farbe über die Kartenfarbe); nichts
+  abgezeichnet
+- [ ] Eigene Bilder für Zauberer und Narren, je eine Gestaltungsfarbe; Buchstaben Z/N (de) bzw. W/J (en)
+- [ ] Rückseite mit eigenem Motiv
+- [ ] Schrift: Systemschrift-Stapel oder eine OFL-Schrift als Pfade; Herkunft und Lizenz jeder
+  verwendeten Ressource in `augur/assets/LICENSES.md`
+- [ ] Vorschauseite `tools/card-sheet.html` mit allen Karten (für die Durchsicht)
+
+Tests:
+- [ ] Unit: für alle 60 Karten gültiges SVG (parsbar, `viewBox` gesetzt), Eckzeichen passen zu Rang und
+  Sprache (Z/N bzw. W/J), keine externen Verweise (`href` auf fremde Dateien, Webfonts)
+- [ ] E2E (nur `desktop`): Screenshot der Vorschauseite als Baseline, nach Durchsicht freigegeben
+
+Gate → Commit `Augur: Phase 7 – Karten`.
+
+## Phase 8 – Spieltisch, Layout und Farbthemen
+
+Ziel: PRD 5.1–5.3 – der Tisch zeigt den Spielzustand; noch ohne Dialoge.
+
+- [ ] `view.js`: Titelzeile mit Symbolen, Rundenzähler und Status, Trumpf und angespielte Farbe,
+  drei Bots (links, oben, rechts) mit Namen, Stil und Kästchen für die Ansage (Haken, rotes Kreuz),
+  Stich in der Mitte, eigene Hand unten (bis 15 Karten, bei Bedarf überlappend), Punktetabelle rechts oben
+- [ ] Layout mit CSS Grid für iPad quer (1080–1194 × 810–834) und Full HD; Größen relativ zur Höhe;
+  Sicherheitsabstände (`env(safe-area-inset-*)`); Drehhinweis im Hochformat
+- [ ] `css/themes.css`: Navy (Voreinstellung), Dunkelgrün, Grün mit den Werten aus PRD 5.3 als
+  CSS-Variablen
+- [ ] Animationen: Karte in den Stich, Stich zum Gewinner; `prefers-reduced-motion` beachtet
+- [ ] Hervorhebung des Spielers am Zug
+
+Tests:
+- [ ] E2E: ein geseedetes Spiel mit „sofort“-Bots läuft bis zum Ende, Punktetabelle und Kästchen stimmen
+  mit dem Zustand überein
+- [ ] E2E (Layout-Projekte): nichts überlappt oder ragt aus dem Bildschirm, Hand mit 15 Karten passt
+- [ ] E2E (Layout-Projekte): Screenshot-Baselines je Thema, nach Durchsicht freigegeben
+- [ ] E2E: Themenwechsel ändert die CSS-Variablen ohne Neuladen
+
+Gate → Commit `Augur: Phase 8 – Spieltisch und Layout`.
+
+## Phase 9 – Bedienung und Dialoge
+
+Ziel: PRD 3.3, 3.4, 3.7, 3.8, 5.1 – das Spiel ist vollständig bedienbar.
+
+- [ ] Karte spielen per Tippen/Klick; erlaubte Karten hervorgehoben, unerlaubte gedimmt, Hinweis bei
+  unerlaubtem Tipp
+- [ ] Ansagedialog: bisherige Ansagen, eigene Position, Summe, gesperrter Wert bei Geberregel
+- [ ] Trumpfwahl-Dialog, wenn der Mensch Geber ist und ein Zauberer aufgedeckt wird
+- [ ] Rundenende-Dialog (oben, letzter Stich bleibt sichtbar), Spielende-Dialog mit Rangliste
+- [ ] Einstellungsdialog: Rundenzahl 3/10/15 (Voreinstellung 10), Bot-Stärke (Voreinstellung
+  Fortgeschritten), Geberregel (an), Zauberer zuerst (nächste Farbkarte bestimmt), Bot-Tempo (normal),
+  Farbthema (Navy), Sprache (Gerätesprache); Stirnrunde erst in Phase 13
+- [ ] Regel-Dialog mit eigenem Regeltext (de/en), Stichübersicht, „Spiel läuft – fortsetzen oder neu?“
+- [ ] Tastenkürzel am Desktop: N = neues Spiel, S = Einstellungen
+- [ ] Barrierefreiheit von Anfang an: Rollen und Beschriftungen für Karten und Dialoge, Fokusführung
+
+Tests:
+- [ ] E2E: ein Spiel mit 3 Runden komplett von Hand gespielt (Ansage, Karten, Rundenende, Spielende,
+  neues Spiel)
+- [ ] E2E: gesperrter Ansagewert bei Geberregel an, frei bei aus
+- [ ] E2E: Trumpfwahl erscheint mit einem Seed, bei dem der Mensch Geber ist und ein Zauberer kommt
+- [ ] E2E: unerlaubte Karte lässt sich nicht spielen, beide Varianten von „Zauberer zuerst“
+- [ ] E2E: jede Einstellung wirkt (Regeln ab nächstem Spiel, Thema/Sprache/Tempo sofort)
+- [ ] E2E: Tastenkürzel
+
+Gate → Commit `Augur: Phase 9 – Bedienung und Dialoge`.
+
+## Phase 10 – Sprache und Persistenz
+
+Ziel: PRD 5.5 und 6.
+
+- [ ] `i18n.js`: alle Texte in Deutsch und Englisch (Basis: Katalog aus `web_app/i18n.py`), Startsprache
+  aus der Gerätesprache, Umschalten in den Einstellungen und über das Symbol
+- [ ] `storage.js`: Einstellungen und laufendes Spiel nach jedem Zug in `localStorage` (Präfix `augur.`);
+  beim Öffnen „Spiel läuft – fortsetzen oder neu?“; robust, wenn `localStorage` fehlt oder wirft
+- [ ] Spielergebnisse so speichern, dass eine spätere Statistik (Release 2) sie auswerten kann
+
+Tests:
+- [ ] Unit: jeder verwendete Schlüssel existiert in beiden Sprachen; keine verwaisten Schlüssel
+- [ ] E2E: Sprachwechsel ändert alle sichtbaren Texte und die Buchstaben auf Zauberer/Narren
+- [ ] E2E: Neuladen mitten im Stich, nach einer Runde und im Spielende-Dialog setzt korrekt fort
+- [ ] E2E: mit werfendem `localStorage` lädt und läuft das Spiel trotzdem
+
+Gate → Commit `Augur: Phase 10 – Sprache und Persistenz`.
+
+## Phase 11 – PWA, Offline, GitHub Pages
+
+Ziel: PRD 7 – nach dem ersten Laden offline spielbar, installierbar auf dem iPad.
+
+- [ ] `manifest.webmanifest` (Name „Augur“, `start_url`/`scope` `./`, `standalone`, Themenfarben), Icons
+  192/512/maskable, `apple-touch-icon`, `apple-mobile-web-app-*`-Meta-Tags
+- [ ] `sw.js` mit Precache aller Dateien, `VERSION`-Konstante, Löschen alter Caches, Übernahme und
+  einmaliges Neuladen wie Sudoku
+- [ ] Registrierung nur unter `https` oder `localhost`; alle URLs relativ; keine fremden Anfragen
+- [ ] Läuft unter dem Unterpfad `/niceties/augur/`
+- [ ] Eintrag im Repo-`README.md` (Tabelle der Projekte) und Hinweis in `../CLAUDE.md` des Repos
+
+Tests:
+- [ ] Unit: Precache-Liste in `sw.js` entspricht den tatsächlich genutzten Dateien
+- [ ] E2E: Offline-Test (einmal online laden, offline schalten, neu laden, Spiel starten und mehrere Stiche
+  spielen, Bot-Worker arbeitet)
+- [ ] E2E: keine Anfrage an fremde Herkunft während eines ganzen Spiels
+- [ ] E2E: Unterpfad und Update (neue `VERSION` ersetzt alten Cache)
+- [ ] E2E: Manifest gültig, Icons laden
+
+Gate → Commit `Augur: Phase 11 – PWA und Offline`.
+
+## Phase 12 – Feinschliff, Barrierefreiheit, Abnahme
+
+Ziel: PRD 11 – Release-Reife ohne Stirnrunde.
+
+- [ ] axe-Prüfung auf Tisch und allen Dialogen in allen Themen; Kontrast WCAG AA
+- [ ] Farbe ist nie das einzige Unterscheidungsmerkmal (Haken/Kreuz, Kartenfarben mit Symbolen)
+- [ ] Leistung auf dem echten iPad: Experte-Zug höchstens etwa 1 s, Oberfläche flüssig
+- [ ] Manuelle Prüfliste auf dem iPad (Safari und Homescreen-App): Layout, Bedienung, Offline im
+  Flugmodus, Fortsetzen nach Beenden, kein Zoomen/Scrollen
+- [ ] PRD-Akzeptanzkriterien (PRD 11) einzeln auf Tests abgebildet (Tabelle unten)
+- [ ] GitHub Pages: Live-URL prüfen (Pages ist für das Repo bereits aktiv), Link in den README-Dateien
+
+Tests:
+- [ ] E2E: axe-Prüfungen grün
+- [ ] Vollständige Regression aller Unit- und E2E-Tests in allen Projekten
+
+Gate → Commit `Augur: Phase 12 – Feinschliff und Abnahme`.
+
+## Phase 13 – Stirnrunde (letzte Entwicklungsphase von Release 1)
+
+Ziel: PRD 3.6 – Variante für die erste Runde, Voreinstellung aus.
+
+- [ ] Einstellung „Stirnrunde“ (an/aus, aus) im Einstellungsdialog und in `config.js`
+- [ ] Zustandsmaschine: in Runde 1 bei „an“ ist die eigene Karte verdeckt, die der Bots offen; nach allen
+  Ansagen wird aufgedeckt
+- [ ] Anzeige der offenen Bot-Karten an ihren Plätzen, eigene Karte mit Rückseite
+- [ ] Bot-Ansage in der Stirnrunde per Simulation (eigene Karte unbekannt, fremde sichtbar)
+- [ ] Regeltext ergänzt (de/en)
+
+Tests:
+- [ ] Unit: Bots sehen in der Stirnrunde fremde, aber nicht die eigene Karte; Ansage-Wahrscheinlichkeit
+  in eindeutigen Fällen (eigener Zauberer sichtbar für andere) plausibel
+- [ ] Unit: bei „aus“ ist Runde 1 unverändert (Regression)
+- [ ] E2E: Stirnrunde an – eigene Karte verdeckt, Bot-Karten offen, nach der Ansage aufgedeckt
+- [ ] Vollständige Regression
+
+Gate → Commit `Augur: Phase 13 – Stirnrunde`; danach Release 1.0 (`sw.js`-`VERSION` erhöhen, README).
+
+---
+
+## Release 2 (nicht Teil dieses Plans)
+
+- Lokale Statistik (PRD 6, Entscheidung F9)
+- Optional: iPhone-Layout; tiefere Suche für die Stufe Experte
+
+## Zuordnung der Akzeptanzkriterien
+
+Wird in Phase 12 ausgefüllt.
+
+| PRD 11 | Test(s) |
+|---|---|
+| Volles Spiel mit 3/10/15 Runden offline auf iPad und Desktop | |
+| Alle Regeln aus PRD 3 als Unit-Tests, jede Einstellung in beiden Stellungen | |
+| Trumpfwahl bei aufgedecktem Zauberer mit Mensch als Geber | |
+| Statistische Validierung H1–H6 belegt, H7 dokumentiert | |
+| Sprache, Thema, laufendes Spiel bleiben nach Neustart erhalten | |
+| Keine Netzwerkanfrage nach dem ersten Laden; keine Grafiken unklarer Herkunft | |
+
+## Risiken
+
+- **Bildkarten und Bilder für Zauberer/Narren** sind die aufwendigste Gestaltungsarbeit; früh Entwürfe
+  zeigen und freigeben lassen (Phase 7), notfalls zunächst schlichte Motive.
+- **Bot-Stärke auf dem iPad:** Rollout-Zahlen für Experte gegebenenfalls nach der Messung in Phase 12
+  senken; H1–H6 danach erneut prüfen.
+- **WebKit-Unterschiede** (Worker, Service Worker, Safe Areas): früh im Projekt `ipad-landscape` und auf
+  dem echten Gerät prüfen.
+- **Golden Traces:** Unterschiede zwischen Python und Augur bei bewusst geänderten Regeln (Trumpfwahl des
+  Menschen, eindeutige Karten-IDs) dürfen die Regeltests nicht verfälschen; aufgezeichnete Entscheidungen
+  werden nachgespielt, nicht neu berechnet.
+
+## Ergebnisse der Bot-Validierung
+
+Wird in Phase 6 ausgefüllt.
+
+## Nach dem Release
+
+Änderungswünsche nach Release 1.0 kommen hierher (abgehakt, wenn erledigt) und, wo sich das Verhalten
+ändert, in die PRD.

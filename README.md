@@ -42,5 +42,6 @@ untangleMe/      game
 ColorSudoku/     pattern generator
 AmmanBeenker/    tiling
 HealthInvaders/  arcade game
+augur/           trick-taking card game vs. three bots (in planning: design/augur-prd.md, design/implementation.md)
 scribble.txt     personal notes
 ```

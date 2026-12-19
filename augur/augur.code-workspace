@@ -1,0 +1,91 @@
+{
+  // VS Code workspace for Augur. Open this file on the laptop (File > Open Workspace from File).
+  // The second folder expects the Python reference app cloned next to the niceties repo:
+  //   <parent>/niceties/augur   and   <parent>/Wizard
+  // If it is not cloned yet, VS Code shows it as missing; see augur/CLAUDE.md, "Python-App lokal".
+  "folders": [
+    { "name": "Augur", "path": "." },
+    { "name": "Wizard (Python-Referenz)", "path": "../../Wizard" }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/test-results": true,
+      "**/playwright-report": true,
+      "**/__pycache__": true,
+      "**/.ipynb_checkpoints": true
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/tests/fixtures/traces": true
+    },
+    "js/ts.implicitProjectConfig.checkJs": true,
+    "javascript.preferences.importModuleSpecifierEnding": "js",
+    "editor.tabSize": 2,
+    "files.eol": "\n",
+    "files.insertFinalNewline": true,
+    "[markdown]": { "editor.wordWrap": "on" },
+    "[python]": { "editor.tabSize": 4 },
+    "python.defaultInterpreterPath": "${workspaceFolder:Wizard (Python-Referenz)}/.venv/Scripts/python.exe",
+    "git.openRepositoryInParentFolders": "always"
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-playwright.playwright",
+      "ms-toolsai.jupyter",
+      "ms-python.python"
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "Augur: Dev-Server",
+        "type": "shell",
+        "command": "node tests/e2e/server.js",
+        "options": { "cwd": "${workspaceFolder:Augur}" },
+        "isBackground": true,
+        "problemMatcher": []
+      },
+      {
+        "label": "Augur: Unit-Tests",
+        "type": "shell",
+        "command": "npm test",
+        "options": { "cwd": "${workspaceFolder:Augur}" },
+        "group": "test",
+        "problemMatcher": []
+      },
+      {
+        "label": "Augur: Typprüfung",
+        "type": "shell",
+        "command": "npm run typecheck",
+        "options": { "cwd": "${workspaceFolder:Augur}" },
+        "problemMatcher": ["$tsc"]
+      },
+      {
+        "label": "Augur: E2E (desktop)",
+        "type": "shell",
+        "command": "npx playwright test --project=desktop",
+        "options": { "cwd": "${workspaceFolder:Augur}" },
+        "group": "test",
+        "problemMatcher": []
+      },
+      {
+        "label": "Augur: alle Tests (Gate)",
+        "type": "shell",
+        "command": "npm run test:all",
+        "options": { "cwd": "${workspaceFolder:Augur}" },
+        "group": { "kind": "test", "isDefault": true },
+        "problemMatcher": []
+      },
+      {
+        "label": "Wizard: Web-App starten (localhost:8080)",
+        "type": "shell",
+        "command": ".venv/Scripts/python -m web_app.main",
+        "options": { "cwd": "${workspaceFolder:Wizard (Python-Referenz)}" },
+        "isBackground": true,
+        "problemMatcher": []
+      }
+    ]
+  }
+}
