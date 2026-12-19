@@ -1,8 +1,8 @@
 # Lizard – Product Requirements Document
 
-Status: **Entwurf 1 – zum Review** · 2026-12-19 · Arbeitstitel „Lizard“ (Name noch offen, siehe 9.1)
+Status: **Entwurf 2 – zum Review** · 2026-12-19 (Entscheidungen F2, F7, F11, F12 eingearbeitet) · Arbeitstitel „Lizard“ (Name noch offen, siehe 9.1)
 
-Lizard ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen zwei bis fünf Bots. Es ist
+Lizard ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Es ist
 ein Re-Engineering der Python-App [PeterWazinski/Wizard](https://github.com/PeterWazinski/Wizard)
 (Arcade-Desktop-Version und NiceGUI-Web-Version, deployt auf <https://wizard-zyxj.onrender.com/>). Die
 neue Version läuft ohne Server: statisches HTML, CSS und ES-Module, offline-fähig, installierbar als
@@ -46,7 +46,7 @@ einer späteren `design/implementation.md`, Test-Gate pro Phase, Commit nach gr�
 
 | Punkt | Festlegung |
 |---|---|
-| Spieler | eine Person gegen 2–5 Bots; Standard: 4 Spieler (Mensch + 3 Bots) |
+| Spieler | fest 4: eine Person gegen 3 Bots (Entscheidung 2026-12-19) |
 | Geräte Phase 1 | iPad (10–11", Querformat, Safari bzw. Homescreen-App); Laptop/Desktop mit 1920 × 1080 (Chrome, Edge, Firefox, Safari) |
 | Eingabe | Touch zuerst (Tippen); Maus; Tastenkürzel am Desktop (N = neues Spiel, S = Einstellungen, wie im Original) |
 | Netz | nur beim ersten Laden |
@@ -62,9 +62,9 @@ Einstellungen umschaltbar.
 | Regelpunkt | Referenzregel (AMIGO 02454) | Bisherige Wizard-App | Lizard |
 |---|---|---|---|
 | Kartensatz | 52 Zahlenkarten 1–13 in vier Farben (Gelb, Rot, Grün, Blau), 4 Zauberer, 4 Narren | französisches Blatt 2–A (♣♦♥♠), 4 Zauberer, 4 Narren | französisches Blatt 2–A, 4 Zauberer, 4 Narren (siehe 5.4 und Frage F1) |
-| Rundenzahl | 3 Spieler 20, 4 Spieler 15, 5 Spieler 12, 6 Spieler 10 | einstellbar 3/10/15, Standard 10 bei 4 Spielern | Standard: volle Rundenzahl nach Spielerzahl; Einstellung: kürzeres Spiel (Frage F2) |
+| Rundenzahl | 3 Spieler 20, 4 Spieler 15, 5 Spieler 12, 6 Spieler 10 | einstellbar 3/10/15, Standard 10 bei 4 Spielern | Einstellung 3 / 10 / 15 Runden, Standard 15 |
 | Austeilen | Runde n: n Karten je Spieler; Geber wechselt im Uhrzeigersinn | wie Referenz; erster Geber zufällig | wie Referenz |
-| Trumpf | oberste Restkarte: Zahlenkarte → ihre Farbe; Narr → kein Trumpf; letzte Runde → kein Trumpf | wie Referenz | wie Referenz |
+| Trumpf | oberste Restkarte: Zahlenkarte → ihre Farbe; Narr → kein Trumpf; letzte Runde → kein Trumpf | letzte Runde des Spiels immer ohne Trumpf, auch bei 3 oder 10 Runden | wie bisher: die letzte Runde des Spiels ist immer ohne Trumpf, auch bei 3 oder 10 Runden (Entscheidung F12); bei 15 Runden deckt sich das mit der Referenz |
 | Zauberer als Trumpfkarte | Geber sieht seine Karten an und bestimmt die Trumpffarbe | Trumpf = häufigste Farbe in der Hand des Gebers, automatisch, auch beim Menschen | Geber bestimmt; ist der Mensch Geber, wählt er in einem Dialog (3.3) |
 | Ansage | links vom Geber beginnend reihum; keine Einschränkung | letzter Bieter darf die Summe nicht auf die Stichzahl bringen | Einstellung „Geberregel“ (3.4) |
 | Erster Stich | Spieler links vom Geber spielt aus | wie Referenz | wie Referenz |
@@ -154,9 +154,8 @@ letzten Runde ein Spielende-Dialog mit Rangliste (gleiche Punkte = gleicher Plat
 
 | Einstellung | Werte | Voreinstellung |
 |---|---|---|
-| Spielerzahl | 3–6 (Mensch + 2–5 Bots) | 4 |
-| Spiellänge | volle Rundenzahl / kurz (Wert offen, F2) | voll |
-| Bots | je Platz ein Profil (4.3) | gemischt, z. B. Mittel/Stark/Experte |
+| Rundenzahl | 3 / 10 / 15 (3 dient v. a. manuellen Tests des Spielendes) | 15 |
+| Bots | je Platz (links, oben, rechts) ein Profil (4.3) | gemischt, z. B. Mittel/Stark/Experte |
 | Geberregel | an / aus | an (F4) |
 | Zauberer zuerst | frei / nächste Farbkarte bestimmt | frei |
 | Stirnrunde | an / aus | aus |
@@ -239,8 +238,8 @@ Nach den Screenshots der bisherigen Apps (`reference/`, sowie
 - Titelzeile mit Symbolen rechts: Stichübersicht (Verlauf), Sprache, Regeln, Einstellungen.
 - Links oben: Rundenzähler („Runde 3/15“), Statuszeile („Du bist dran“), darunter Trumpfkarte und
   angespielte Farbe.
-- Mitte: Spieltisch mit dem Stich in der Mitte, Bots links, oben, rechts (bei 5–6 Spielern verteilt), der
-  Mensch unten mit seiner Hand.
+- Mitte: Spieltisch mit dem Stich in der Mitte, die drei Bots links, oben und rechts, der Mensch unten
+  mit seiner Hand.
 - Je Spieler eine Reihe Kästchen für die angesagten Stiche: Haken für gewonnene Stiche, rotes Kreuz für
   Stiche über der Ansage.
 - Rechts oben: Punktetabelle je Runde; die laufende Runde hervorgehoben.
@@ -253,8 +252,8 @@ Nach den Screenshots der bisherigen Apps (`reference/`, sowie
   Sicherheitsabständen) und **Full HD im Browser** (ca. 1920 × 950 sichtbare Fläche) sind Pflicht.
 - Das Layout skaliert flüssig zwischen diesen Größen (CSS Grid, Größen in Abhängigkeit von der Höhe), nicht
   als fest skalierte Leinwand wie bisher (1200 × 800).
-- Die Hand des Menschen passt bis 20 Karten (3 Spieler, letzte Runde) in eine Reihe; die Karten
-  überlappen bei Bedarf.
+- Die Hand des Menschen passt bis 15 Karten (letzte Runde) in eine Reihe; die Karten überlappen bei
+  Bedarf.
 - Hochformat auf dem iPad: spielbar, aber nicht optimiert (Hinweis „Gerät drehen“ ist ausreichend).
 - Redesign: gleiche Anordnung wie bisher, aber aufgeräumter (Spieltisch als Fläche statt einzelner Kästen,
   klarere Hervorhebung des Spielers am Zug, Animation des Kartenwegs in den Stich und zum Gewinner).
@@ -274,8 +273,10 @@ nach WCAG AA geprüft (axe-core wie bei Sudoku).
 
 ### 5.4 Kartengestaltung
 
-- **Zahlenkarten:** französisches Blatt, siehe Lizenzfrage 9.2. Bevorzugt eigene, einfache SVG-Karten
-  (Index oben links/unten rechts, große Farbsymbole), damit keine fremden Grafiken nötig sind.
+- **Alle Karten sind eigene SVG-Grafiken** (Entscheidung F7), per JavaScript aus Daten erzeugt, nichts
+  abgezeichnet. Zahlenkarten: französisches Blatt, Index oben links/unten rechts, große Farbsymbole.
+  Bildkarten (B/D/K bzw. J/Q/K) schlicht: großer Buchstabe, Farbsymbol, einfaches Motiv. Schrift:
+  Systemschrift oder eine Schrift unter SIL Open Font License.
 - **Zauberer und Narren:** Laut Materialliste der Referenzausgabe gibt es die Narren je einmal in Gelb,
   Rot, Grün und Blau; für die Zauberer ist das wahrscheinlich ebenso, aus dem PDF-Text aber nicht
   eindeutig zu lesen. Lizard übernimmt die Idee: Jede der vier Zauberer- und Narrenkarten trägt die Farbe bzw. das
@@ -357,8 +358,7 @@ Worten geschrieben, nicht aus der AMIGO-Anleitung übernommen.
   19. Jahrhunderts gezeichnet (vermutlich gemeinfrei). Das verzierte Pik-Ass stamme von einer anderen
   Urheberin, ohne Nachweis der Gemeinfreiheit. Das `ace_of_spades.png` der Python-App zeigt genau so ein
   verziertes Pik.
-- Folge: Pik-Ass auf jeden Fall ersetzen. Einfacher und sauberer: alle Karten als eigene SVGs gestalten
-  (siehe 5.4); dann entfällt die Frage ganz.
+- Entscheidung: Alle Karten werden als eigene SVGs gestaltet (5.4); die PNGs werden nicht übernommen.
 
 ### 9.3 Regeltext und Gestaltung
 
@@ -374,7 +374,7 @@ aber schon. Lizard formuliert die Regeln selbst, nutzt keine AMIGO-Grafiken und 
 
 ## 11. Akzeptanzkriterien (Zusammenfassung)
 
-- Ein volles Spiel mit 3, 4, 5 und 6 Spielern läuft offline von Anfang bis Ende, auf iPad (Homescreen-App)
+- Ein volles Spiel (4 Spieler, 15 Runden) läuft offline von Anfang bis Ende, auf iPad (Homescreen-App)
   und Desktop.
 - Alle Regeln aus 3 sind als Unit-Tests abgedeckt, jede Einstellung aus 3.8 mit mindestens einem Test in
   beiden Stellungen.
@@ -389,18 +389,28 @@ aber schon. Lizard formuliert die Regeln selbst, nutzt keine AMIGO-Grafiken und 
 | Nr. | Frage | Vorschlag im Entwurf |
 |---|---|---|
 | F1 | Französisches Blatt (2–A, ♣♦♥♠) behalten, ein vierfarbiges französisches Blatt verwenden oder wie das Original vier Farben mit 1–13? | französisch, optional vierfarbig |
-| F2 | Rundenzahl: Standard nach Referenz (4 Spieler = 15 Runden) oder wie bisher 10? Welche Werte für ein „kurzes Spiel“? | Referenz; kurz = 10 |
+| F2 | ~~Rundenzahl~~ – entschieden: einstellbar 3 / 10 / 15 (13) | – |
 | F3 | Trumpfwahl durch den Menschen per Dialog (3.3) statt „zweite zufällige Karte“? | Dialog |
 | F4 | Geberregel: Voreinstellung an (wie bisher) oder aus (Referenz)? Die Anforderung lässt beides zu. | an |
 | F5 | Stirnrunde: im ersten Release oder als Fallback zuerst ohne? | im ersten Release, Voreinstellung aus |
 | F6 | Name: Vorschläge oder Kriterien? Soll ich Kandidaten prüfen? | neuer Name statt Lizard/Blizzard |
-| F7 | Eigene SVG-Karten für alle 60 Karten (empfohlen) oder Byron-Knoll-PNGs mit neuem Pik-Ass? | eigene SVGs |
+| F7 | ~~Kartengrafiken~~ – entschieden: eigene SVGs (13) | – |
 | F8 | „Bots auf stumm stellen“ = Bots schwach stellen? Oder sollen Bots stumm (ohne Statustexte/Animation) spielen? | schwach stellen (globaler Schalter) |
 | F9 | Lokale Statistik gewünscht? | Phase 2 |
 | F10 | Sprache dieser Planungsdokumente: Deutsch (wie dieser Entwurf) oder Englisch wie die übrigen Projekte im Repo? | Deutsch |
-| F11 | Spielerzahl 3–6 oder nur 4 wie in der bisherigen Oberfläche? | 3–6 |
+| F12 | ~~Trumpf in der letzten Runde eines kurzen Spiels~~ – entschieden: ohne Trumpf (13) | – |
+| F11 | ~~Spielerzahl~~ – entschieden: fest 4 (Mensch + 3 Bots) | – |
 
-## 13. Quellen
+## 13. Entscheidungen
+
+| Datum | Frage | Entscheidung |
+|---|---|---|
+| 2026-12-19 | F7 Kartengrafiken | Alle 60 Karten als eigene SVG-Grafiken, per JavaScript aus Daten erzeugt; nichts abgezeichnet; Bildkarten schlicht gestaltet; Zauberer/Narren ohne Anlehnung an die AMIGO-Illustrationen |
+| 2026-12-19 | F11 Spielerzahl | Fest 4 Spieler: ein Mensch, drei Bots |
+| 2026-12-19 | F12 Letzte Runde | Die letzte Runde des Spiels ist immer ohne Trumpf, auch bei 3 oder 10 Runden, damit sich das Spielende samt trumpfloser Runde in kurzen Spielen testen lässt |
+| 2026-12-19 | F2 Rundenzahl | Einstellbar 3 / 10 / 15 wie bisher; 3 Runden erlauben schnelle manuelle Tests des Spielendes; Standard 15 (Annahme) |
+
+## 14. Quellen
 
 - AMIGO Spiel + Freizeit: *Wizard*, Spielregel Art.-Nr. 02454, Version 1.0 (© 1996–2024),
   <https://blog.amigo-spiele.de/content/ap/rule/02454-DE-AmigoRule.pdf>, gelesen am 2026-12-19.
