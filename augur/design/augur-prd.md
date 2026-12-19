@@ -1,8 +1,8 @@
-# Lizard – Product Requirements Document
+# Augur – Product Requirements Document
 
-Status: **Entwurf 2 – zum Review** · 2026-12-19 (Entscheidungen F2, F7, F11, F12 eingearbeitet) · Arbeitstitel „Lizard“ (Name noch offen, siehe 9.1)
+Status: **Entwurf 4 – zum Review** · 2026-12-19 (alle Fragen F1–F14 entschieden, Abschnitt 13) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
 
-Lizard ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Es ist
+Augur ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Es ist
 ein Re-Engineering der Python-App [PeterWazinski/Wizard](https://github.com/PeterWazinski/Wizard)
 (Arcade-Desktop-Version und NiceGUI-Web-Version, deployt auf <https://wizard-zyxj.onrender.com/>). Die
 neue Version läuft ohne Server: statisches HTML, CSS und ES-Module, offline-fähig, installierbar als
@@ -40,28 +40,28 @@ einer späteren `design/implementation.md`, Test-Gate pro Phase, Commit nach gr�
 - Kein Mehrspieler-Modus über das Netz, keine Konten, kein Server, keine Bestenlisten im Netz.
 - Keine Werbung, kein Tracking, keine Netzwerkanfragen nach dem ersten Laden (Repo-Regel).
 - Keine Erweiterung „Das Schwarze Auge“ (Sonderkarte aus der Referenzregel).
-- Kein iPhone-Layout in Phase 1 (optional später, siehe 10).
+- Kein iPhone-Layout in Release 1 (optional später, siehe 10).
 
 ## 2. Nutzer und Plattformen
 
 | Punkt | Festlegung |
 |---|---|
 | Spieler | fest 4: eine Person gegen 3 Bots (Entscheidung 2026-12-19) |
-| Geräte Phase 1 | iPad (10–11", Querformat, Safari bzw. Homescreen-App); Laptop/Desktop mit 1920 × 1080 (Chrome, Edge, Firefox, Safari) |
+| Geräte Release 1 | iPad (10–11", Querformat, Safari bzw. Homescreen-App); Laptop/Desktop mit 1920 × 1080 (Chrome, Edge, Firefox, Safari) |
 | Eingabe | Touch zuerst (Tippen); Maus; Tastenkürzel am Desktop (N = neues Spiel, S = Einstellungen, wie im Original) |
 | Netz | nur beim ersten Laden |
 | Entwicklung | Konzeption auf dem iPad, Implementierung auf einem Windows-Laptop |
 
 ## 3. Spielregeln
 
-Referenz ist die AMIGO-Regel 02454. Spalte „Lizard“ nennt die Voreinstellung; „Einstellung“ heißt: in den
+Referenz ist die AMIGO-Regel 02454. Spalte „Augur“ nennt die Voreinstellung; „Einstellung“ heißt: in den
 Einstellungen umschaltbar.
 
-### 3.1 Überblick: Referenz, bisherige App, Lizard
+### 3.1 Überblick: Referenz, bisherige App, Augur
 
-| Regelpunkt | Referenzregel (AMIGO 02454) | Bisherige Wizard-App | Lizard |
+| Regelpunkt | Referenzregel (AMIGO 02454) | Bisherige Wizard-App | Augur |
 |---|---|---|---|
-| Kartensatz | 52 Zahlenkarten 1–13 in vier Farben (Gelb, Rot, Grün, Blau), 4 Zauberer, 4 Narren | französisches Blatt 2–A (♣♦♥♠), 4 Zauberer, 4 Narren | französisches Blatt 2–A, 4 Zauberer, 4 Narren (siehe 5.4 und Frage F1) |
+| Kartensatz | 52 Zahlenkarten 1–13 in vier Farben (Gelb, Rot, Grün, Blau), 4 Zauberer, 4 Narren | französisches Blatt 2–A (♣♦♥♠), 4 Zauberer, 4 Narren | vierfarbiges französisches Blatt 2–10, B, D, K, Ass; 4 Zauberer, 4 Narren (5.4, Entscheidung F1) |
 | Rundenzahl | 3 Spieler 20, 4 Spieler 15, 5 Spieler 12, 6 Spieler 10 | einstellbar 3/10/15, Standard 10 bei 4 Spielern | Einstellung 3 / 10 / 15 Runden, Standard 15 |
 | Austeilen | Runde n: n Karten je Spieler; Geber wechselt im Uhrzeigersinn | wie Referenz; erster Geber zufällig | wie Referenz |
 | Trumpf | oberste Restkarte: Zahlenkarte → ihre Farbe; Narr → kein Trumpf; letzte Runde → kein Trumpf | letzte Runde des Spiels immer ohne Trumpf, auch bei 3 oder 10 Runden | wie bisher: die letzte Runde des Spiels ist immer ohne Trumpf, auch bei 3 oder 10 Runden (Entscheidung F12); bei 15 Runden deckt sich das mit der Referenz |
@@ -70,7 +70,7 @@ Einstellungen umschaltbar.
 | Erster Stich | Spieler links vom Geber spielt aus | wie Referenz | wie Referenz |
 | Bedienen | Farbe der ersten Zahlenkarte bedienen, wenn möglich; Zauberer und Narr immer erlaubt | wie Referenz | wie Referenz |
 | Narr zuerst | Bedienfarbe setzt die erste Zahlenkarte; folgt zuerst ein Zauberer, ist der Stich frei | wie Referenz (Zahlenkarte); nach Zauberer siehe nächste Zeile | wie Referenz |
-| Zauberer zuerst | alle weiteren Karten frei, der Stich geht an den ersten Zauberer | die erste Zahlenkarte nach dem Zauberer setzt trotzdem die Bedienfarbe | Einstellung „Zauberer zuerst“ (3.5) |
+| Zauberer zuerst | alle weiteren Karten frei, der Stich geht an den ersten Zauberer | die erste Zahlenkarte nach dem Zauberer setzt trotzdem die Bedienfarbe | Einstellung „Zauberer zuerst“, Voreinstellung wie bisherige App (3.5) |
 | Stichgewinn | erster Zauberer; sonst höchster Trumpf; sonst höchste Karte der ausgespielten Farbe; nur Narren → erster Narr | wie Referenz | wie Referenz |
 | Wertung | richtig: 20 + 10 je Stich; falsch: −10 je Stich Abweichung | wie Referenz | wie Referenz |
 | Spielende | meiste Punkte; Gleichstand teilt den Sieg | Rangliste mit geteilten Plätzen | wie Referenz |
@@ -86,7 +86,7 @@ galten (siehe 4.4).
 ### 3.3 Trumpfwahl nach aufgedecktem Zauberer
 
 - **Bot als Geber:** wählt die Farbe, in der er die meisten Karten hat. Bei Gleichstand gewinnt die Farbe
-  mit der höheren Summe der Kartenwerte, dann eine feste Reihenfolge. Stärkere Profile dürfen eine
+  mit der höheren Summe der Kartenwerte, dann eine feste Reihenfolge. Höhere Stärkestufen dürfen eine
   bessere Bewertung nutzen (4.2).
 - **Mensch als Geber:** Ein Dialog zeigt die eigene Hand und vier Schaltflächen (je Farbe ein Symbol).
   Erst nach der Wahl beginnt die Ansage. Kein Abbrechen, keine Zeitbegrenzung.
@@ -95,8 +95,8 @@ galten (siehe 4.4).
 **Aufwand (Einschätzung):** gering. Benötigt werden ein Dialog nach dem Muster des Ansagedialogs, ein
 zusätzlicher Zustand `CHOOSING_TRUMP` in der Ablaufsteuerung und ein bis zwei E2E-Tests mit einem Seed,
 bei dem ein Zauberer aufgedeckt wird. Etwa 2–4 Stunden. Das bisherige Vorgehen (automatische Wahl) ist
-damit nicht mehr nötig. Die Alternative „zweite zufällige Karte bestimmt den Trumpf“ ist nicht Teil der
-Referenzregel; sie wird nur umgesetzt, wenn gewünscht (Frage F3).
+damit nicht mehr nötig. Die Alternative „zweite zufällige Karte bestimmt den Trumpf“ entfällt
+(Entscheidung F3).
 
 ### 3.4 Ansage und Geberregel
 
@@ -107,7 +107,7 @@ Referenzregel; sie wird nur umgesetzt, wenn gewünscht (Frage F3).
   - *An (verbreitete Hausregel):* Der letzte Bieter darf keine Zahl ansagen, durch die die Summe aller
     Ansagen genau der Stichzahl entspricht. Der verbotene Wert ist in der Auswahl nicht wählbar und mit
     kurzem Hinweis gekennzeichnet.
-- Die Voreinstellung ist offen (Frage F4). Der Entwurf geht von **An** aus, wie in der bisherigen App.
+- Voreinstellung: **an**, abschaltbar (Entscheidung F4).
 - Der Ansagedialog zeigt die bisherigen Ansagen, die eigene Position in der Reihenfolge und die Summe.
 
 ### 3.5 Ausspielen und Bedienen
@@ -115,18 +115,23 @@ Referenzregel; sie wird nur umgesetzt, wenn gewünscht (Frage F3).
 - Wer am Zug ist, sieht nur die erlaubten Karten hervorgehoben; nicht erlaubte Karten sind gedimmt. Ein
   Tipp auf eine nicht erlaubte Karte zeigt einen kurzen Hinweis („Farbe bedienen“).
 - **Einstellung „Zauberer zuerst“:**
-  - *Frei (Referenzregel, Voreinstellung):* Nach einem Zauberer als erster Karte (auch nach führenden
-    Narren) sind alle weiteren Karten frei.
-  - *Nächste Farbkarte bestimmt (Hausregel):* Die erste Zahlenkarte nach dem Zauberer setzt die
-    Bedienfarbe für die folgenden Spieler. Der Stich geht trotzdem an den Zauberer.
+  - *Nächste Farbkarte bestimmt (Hausregel, Voreinstellung – Entscheidung F13):* Die erste Zahlenkarte
+    nach dem Zauberer setzt die Bedienfarbe für die folgenden Spieler. Der Stich geht trotzdem an den
+    Zauberer.
+  - *Frei (Referenzregel):* Nach einem Zauberer als erster Karte (auch nach führenden Narren) sind alle
+    weiteren Karten frei.
 - „Narr zuerst“ gilt immer wie in der Referenz.
 - Die Anzeige „Angespielte Farbe“ zeigt die aktuelle Bedienfarbe oder „frei“.
 
 ### 3.6 Erste Runde als „Stirnrunde“ (Variante)
 
+**Planung (Entscheidung F5):** Release 1 setzt zunächst die erste Runde wie jede andere Runde um
+(bisheriges Verhalten). Die Stirnrunde kommt als Feature in der **letzten Entwicklungsphase** von
+Release 1.
+
 Die Referenzregel 02454 enthält **keine** Sonderregel für die erste Runde. Die beschriebene Variante (jeder
 sieht die Karten der anderen, aber nicht die eigene, und sagt dann an) ist eine verbreitete Zusatzregel.
-Lizard bietet sie als **Einstellung „Stirnrunde“** an, Voreinstellung *aus*.
+Augur bietet sie als **Einstellung „Stirnrunde“** an, Voreinstellung *aus*.
 
 Ablauf bei *an*: In Runde 1 liegt die eigene Karte verdeckt; die Karten der Bots liegen offen an ihren
 Plätzen. Nach allen Ansagen wird die eigene Karte aufgedeckt und der Stich normal gespielt (bei einer
@@ -141,8 +146,7 @@ Karte gibt es keine Wahl).
   schätzen, ab 50 % „1“ ansagen. Das passt in das Bot-Modell von 4.2.
 - Tests: Unit-Tests für die Bot-Ansage, ein E2E-Test für die Anzeige.
 
-Fallback, falls der Aufwand in der Planung zu groß wird: Runde 1 wie jede andere Runde (bisheriges
-Verhalten).
+Bis zur letzten Phase gilt: Runde 1 wie jede andere Runde.
 
 ### 3.7 Wertung und Spielende
 
@@ -155,10 +159,10 @@ letzten Runde ein Spielende-Dialog mit Rangliste (gleiche Punkte = gleicher Plat
 | Einstellung | Werte | Voreinstellung |
 |---|---|---|
 | Rundenzahl | 3 / 10 / 15 (3 dient v. a. manuellen Tests des Spielendes) | 15 |
-| Bots | je Platz (links, oben, rechts) ein Profil (4.3) | gemischt, z. B. Mittel/Stark/Experte |
-| Geberregel | an / aus | an (F4) |
-| Zauberer zuerst | frei / nächste Farbkarte bestimmt | frei |
-| Stirnrunde | an / aus | aus |
+| Bot-Stärke | Anfänger / Fortgeschritten / Experte (gilt für alle drei Bots, 4.3) | Fortgeschritten |
+| Geberregel | an / aus | an |
+| Zauberer zuerst | nächste Farbkarte bestimmt / frei | nächste Farbkarte bestimmt |
+| Stirnrunde (ab letzter Phase, 3.6) | an / aus | aus |
 | Bot-Tempo | langsam / normal / schnell (Pause zwischen Bot-Zügen) | normal (ca. 1 s wie bisher) |
 | Farbthema | Navy / Dunkelgrün / Grün | Navy |
 | Sprache | Deutsch / English | Gerätesprache |
@@ -169,8 +173,9 @@ Regeländerungen gelten ab dem nächsten Spiel; Thema, Sprache und Tempo sofort.
 
 ### 4.1 Ziel
 
-Gegner sollen verschieden spielen, damit Partien abwechslungsreich sind, und ihre Stärke soll sich ohne
-Code-Änderung einstellen lassen, bis hin zu einem Profil, gegen das Einsteiger realistisch gewinnen.
+Gegner sollen verschieden spielen, damit Partien abwechslungsreich sind. Ihre Stärke lässt sich in den
+Einstellungen auf drei Stufen setzen; die Feinheiten jeder Stufe stehen in einer Konfiguration und lassen
+sich ohne Code-Änderung anpassen. Auf der Stufe „Anfänger“ sollen Einsteiger realistisch gewinnen können.
 
 ### 4.2 Fähigkeitsmodell
 
@@ -192,22 +197,22 @@ Stärke ergibt sich aus wenigen, voneinander unabhängigen Stellschrauben:
 Die Suche läuft in einem Web Worker; die Oberfläche bleibt bedienbar. Eine Obergrenze in Millisekunden
 schützt nur vor Ausreißern auf langsamen Geräten.
 
-### 4.3 Profile (Vorschlag)
+### 4.3 Stärkestufen (Entscheidung F8)
 
-| Profil | Ansage | Spiel | Gedacht für |
+In den Einstellungen gibt es nur **eine** Auswahl „Bot-Stärke“ für alle drei Bots: **Anfänger,
+Fortgeschritten (Voreinstellung), Experte**. Jede Stufe ist in `bots/profiles.js` als Parametersatz
+nach 4.2 hinterlegt. Ausgangswerte, die die statistische Validierung (4.5) später feinjustiert:
+
+| Stufe | Ansage | Spiel | Gedacht für |
 |---|---|---|---|
-| Einsteiger | Heuristik, hohes Rauschen | Heuristik, `mistakeRate` 0,25 | neue Spieler, Kinder |
-| Leicht | Heuristik | Heuristik, `mistakeRate` 0,1 | Gelegenheitsspieler |
-| Mittel | Heuristik | Monte-Carlo, 300 Rollouts, ohne Inferenz | Standard |
-| Stark | Simulation | Monte-Carlo, 1500 Rollouts, Fehlfarben | geübte Spieler |
-| Experte | Simulation | Monte-Carlo, 4000 Rollouts, Fehlfarben + Ansagen | Herausforderung |
-| Vorsichtig / Angriffslustig | wie Mittel/Stark, mit Stil und `bid.bias` | | Abwechslung |
+| Anfänger | Heuristik, hohes Rauschen | Heuristik, `mistakeRate` 0,2–0,25 | Einsteiger, Kinder |
+| Fortgeschritten | Heuristik | Monte-Carlo, ca. 500 Rollouts, Fehlfarben | Gelegenheitsspieler, Standard |
+| Experte | Simulation | Monte-Carlo, ca. 4000 Rollouts, Fehlfarben + Ansagen | Herausforderung |
 
-Zusätzlich ein **globaler Schalter „Bot-Stärke“** (Einsteiger … Experte), der alle Bots auf einmal setzt.
-Damit kann ein Anfänger die Bots schwach stellen, ohne Profile einzeln zu wählen. (Annahme: „Bots auf
-stumm stellen“ in der Anforderung meint „schwach stellen“; siehe Frage F8.)
-
-Die Bot-Namen am Tisch zeigen das Profil kurz an, wie bisher (z. B. „Bot 2 (Stark)“).
+**Abwechslung innerhalb einer Stufe (Entscheidung F14):** Die drei Bots einer Stufe bekommen
+unterschiedliche Spielstile (`play.style`: vorsichtig, ausgewogen, angriffslustig, mit passendem
+`bid.bias`), aber gleiche Rechenleistung. So spielen sie verschieden, ohne dass einer deutlich stärker ist.
+Am Tisch heißen sie z. B. „Bot 1 (vorsichtig)“, „Bot 2 (ausgewogen)“, „Bot 3 (angriffslustig)“.
 
 ### 4.4 Übernahme aus dem Python-Code und Korrekturen
 
@@ -224,9 +229,50 @@ Der Port baut die Logik aus `bots/` nach und korrigiert dabei bekannte Schwäche
 6. Alle Zufallszahlen über einen geseedeten Zufallsgenerator (auch die Ansage-Risikokomponente, bisher
    ungeseedet), damit Tests reproduzierbar sind.
 
-**Messbarkeit:** Ein Node-Skript lässt Bots gegeneinander spielen (Vorlage: `scripts/evaluate_bots.py`)
-und gibt Trefferquote der Ansagen und Durchschnittspunkte je Profil aus. Damit lässt sich prüfen, dass die
-Profile tatsächlich gestaffelt sind.
+**Messbarkeit:** siehe 4.5.
+
+### 4.5 Statistische Validierung der Stufen und Stile
+
+Wie in der Python-Version wird mit langen Simulationsläufen geprüft, ob Stufen und Stile die
+beabsichtigten Eigenschaften tatsächlich zeigen.
+
+**Vorbild in der Python-App:** `docs/bot_eval.ipynb` (34 Zellen) nutzt `run_tournament` aus
+`tests/core/test_bot_performance.py`: 100 Spiele je Konfiguration (zusätzlich ein Lauf mit 15 Runden),
+jedes Profil auf jeder Sitzposition, Auswertung von Siegquote, Durchschnittspunkten, Streuung,
+Durchschnittsplatz und Ansageverhalten; Signifikanz mit Zwei-Stichproben-t-Test (Punkte) und
+Chi-Quadrat-Test (Siege). `scripts/evaluate_bots.py` bietet dasselbe als Kommandozeile, auch als
+Jeder-gegen-jeden-Turnier. Hinweis: Das Notebook importiert `tests.test_bot_performance`, die Datei liegt
+inzwischen unter `tests/core/`; der Import muss für Phase 0 angepasst werden. Außerdem begrenzt die
+Python-Version die Suche über Zeit (im Notebook 10 ms je Zug), die Ergebnisse hängen also vom Rechner ab.
+
+**Umsetzung in Augur:**
+
+1. **Simulator** `tools/bot-eval.mjs` (Node, ohne DOM, nutzt dieselben Module wie das Spiel): spielt N
+   Partien mit festen Seeds, rotiert die Sitzpositionen, schreibt pro Partie, Runde und Spieler eine Zeile
+   in eine CSV-Datei (Seed, Stufe, Stil, Position, Ansage, Stiche, Punkte, Platz). Weil die Suche über
+   Rollout-Zahlen statt Zeit begrenzt ist, sind die Läufe auf jedem Rechner identisch reproduzierbar.
+2. **Auswertung** in einem Jupyter-Notebook `augur/design/bot-eval.ipynb` (Python, pandas, scipy), nach
+   dem Vorbild von `bot_eval.ipynb`. Läuft auf dem Laptop; Ergebnisse (Tabellen, Diagramme) werden im
+   Notebook mit eingecheckt. Der Simulator selbst bleibt ohne Python-Abhängigkeit.
+3. **Zu belegende Hypothesen** (Signifikanzniveau 1 %, Mindestumfang je Vergleich 500 Partien à
+   15 Runden; der genaue Umfang wird nach einem Probelauf über die Streuung festgelegt):
+
+   | Nr. | Hypothese | Test |
+   |---|---|---|
+   | H1 | Experte > Fortgeschritten > Anfänger in Durchschnittspunkten | Welch-t-Test bzw. Mann-Whitney-U, je Paar |
+   | H2 | dieselbe Reihenfolge in Siegquote und Trefferquote der Ansagen | Chi-Quadrat |
+   | H3 | Auf Stufe Anfänger verliert ein Bot gegen Fortgeschrittene deutlich (Siegquote unter 15 %) | Konfidenzintervall der Siegquote |
+   | H4 | Innerhalb einer Stufe: Stil „vorsichtig“ sagt im Mittel weniger an als „angriffslustig“, „ausgewogen“ liegt dazwischen | t-Test auf Ansagen je Runde |
+   | H5 | Innerhalb einer Stufe: „vorsichtig“ hat geringere Punktestreuung als „angriffslustig“ | Levene-Test |
+   | H6 | Innerhalb einer Stufe sind die Stile gleich stark: Unterschied der Durchschnittspunkte kleiner als eine vorab festgelegte Schwelle (Vorschlag: 5 % des Mittelwerts) | Äquivalenztest (TOST) |
+   | H7 | Die Stufe Experte ist mindestens so stark wie das stärkste Profil der Python-Version (Vergleichswerte aus Phase 0) | Vergleich der Kennzahlen |
+
+4. **Im Test-Gate:** Die langen Läufe sind nicht Teil von `npm test`. Ein kurzer, geseedeter Unit-Test
+   (etwa 50 Partien à 3 Runden) prüft nur, dass der Simulator läuft und die grobe Reihenfolge Experte vor
+   Anfänger hält; mit festem Seed ist er deterministisch und damit nicht wackelig.
+5. **Wann laufen die langen Tests:** am Ende der Bot-Phase und nach jeder Änderung an `bots/profiles.js`.
+   Werden Hypothesen verfehlt, werden die Parameter der Stufen angepasst und der Lauf wiederholt. Die
+   Ergebnisse werden in `implementation.md` vermerkt.
 
 ## 5. Bedienoberfläche
 
@@ -275,16 +321,21 @@ nach WCAG AA geprüft (axe-core wie bei Sudoku).
 
 - **Alle Karten sind eigene SVG-Grafiken** (Entscheidung F7), per JavaScript aus Daten erzeugt, nichts
   abgezeichnet. Zahlenkarten: französisches Blatt, Index oben links/unten rechts, große Farbsymbole.
-  Bildkarten (B/D/K bzw. J/Q/K) schlicht: großer Buchstabe, Farbsymbol, einfaches Motiv. Schrift:
-  Systemschrift oder eine Schrift unter SIL Open Font License.
+  Bildkarten (B/D/K bzw. J/Q/K) bekommen **eigene Bilder** (Entscheidung F1a): je Rang ein selbst
+  gestaltetes Motiv (Figur), dazu Buchstabe und Farbsymbol in den Ecken. Schrift: Systemschrift oder eine
+  Schrift unter SIL Open Font License.
 - **Zauberer und Narren:** Laut Materialliste der Referenzausgabe gibt es die Narren je einmal in Gelb,
   Rot, Grün und Blau; für die Zauberer ist das wahrscheinlich ebenso, aus dem PDF-Text aber nicht
-  eindeutig zu lesen. Lizard übernimmt die Idee: Jede der vier Zauberer- und Narrenkarten trägt die Farbe bzw. das
-  Symbol einer der vier Farben, rein als Gestaltung. Großer Buchstabe in der Mitte und in den Ecken:
-  **Z / N** im deutschen, **W / J** im englischen Spiel. Neu gezeichnet als SVG.
+  eindeutig zu lesen. Augur übernimmt die Idee: Jede der vier Zauberer- und Narrenkarten trägt die Farbe bzw. das
+  Symbol einer der vier Farben, rein als Gestaltung. Zusätzlich zu den Bildkarten bekommen auch
+  Zauberer und Narren **eigene Bilder** (Entscheidung F1a), ohne Anlehnung an die AMIGO-Illustrationen.
+  Buchstabe in den Ecken und gut sichtbar im Bild: **Z / N** im deutschen, **W / J** im englischen Spiel.
+  Alles als SVG.
 - Kartenrückseite: eigenes Motiv (für den verdeckten Stapel und die Stirnrunde).
-- Optional: vierfarbiges französisches Blatt (♠ schwarz, ♥ rot, ♦ blau, ♣ grün) zur besseren
-  Unterscheidung auf dem iPad (Frage F1).
+- **Blatt (Entscheidung F1):** vierfarbiges französisches Blatt – Pik schwarz, Herz rot, Karo blau,
+  Kreuz grün (übliche Zuordnung im Turnier-Bridge; die genauen Farbtöne legt das Redesign fest). Werte 2–10,
+  Bube, Dame, König, Ass; Ass ist die höchste Karte. Bildkarten mit eigenen Bildern (siehe oben).
+  Die vier Farben passen auch zu den vier farbigen Zauberer- und Narrenkarten.
 
 ### 5.5 Sprache
 
@@ -295,10 +346,11 @@ Worten geschrieben, nicht aus der AMIGO-Anleitung übernommen.
 ## 6. Persistenz
 
 - Einstellungen und das laufende Spiel werden nach jedem Zug in `localStorage` gespeichert (Schlüssel mit
-  Präfix `lizard.`). Beim Öffnen: „Spiel läuft – fortsetzen oder neu?“.
+  Präfix `augur.`). Beim Öffnen: „Spiel läuft – fortsetzen oder neu?“.
 - Gespeichert wird der vollständige Spielzustand einschließlich Seed, damit ein fortgesetztes Spiel gleich
   weiterläuft.
-- Optional: Statistik lokal (Spiele, Siege, Trefferquote der Ansagen) – offen (Frage F9).
+- Lokale Statistik (Spiele, Siege, Trefferquote der Ansagen) kommt in Release 2 (Entscheidung F9). Release 1
+  legt dafür nur fest, dass Spielergebnisse später auswertbar gespeichert werden können.
 
 ## 7. Technische Anforderungen
 
@@ -310,6 +362,7 @@ Worten geschrieben, nicht aus der AMIGO-Anleitung übernommen.
     `rng.js`, `bots/heuristics.js`, `bots/montecarlo.js`, `bots/profiles.js`, `config.js`, `i18n.js`;
   - DOM: `view.js`, `controller.js`, `dialogs.js`, `settings.js`, `storage.js`, `main.js`;
   - Worker: `bots/bot.worker.js` + `bots/bot-client.js`;
+  - Werkzeuge: `tools/bot-eval.mjs` (Simulator, 4.5), Auswertung in `design/bot-eval.ipynb`;
   - `css/base.css` (Layout), `css/themes.css` (drei Themen), `cards/` (SVG), `sw.js`,
     `manifest.webmanifest`, `icons/`.
 - **PWA:** Manifest mit `display: standalone`, Icons 192/512 und maskable, `apple-touch-icon`; Service
@@ -317,14 +370,14 @@ Worten geschrieben, nicht aus der AMIGO-Anleitung übernommen.
 - **Zufall:** ein seedbarer Generator für Mischen und Bots; `?seed=` in der URL für Tests.
 - **Tests:** Unit-Tests mit `node --test` (Regeln, Wertung, Bots, Zustandsmaschine; Regeltests nach dem
   Vorbild von `tests/core` der Python-App); E2E mit Playwright auf den vier Repo-Projekten, zusätzlich ein
-  Desktop-Projekt mit 1920 × 1080. Bot-Benchmark als Skript, nicht im Test-Gate.
-- **Hosting:** GitHub Pages unter `https://peterwazinski.github.io/niceties/lizard/`.
+  Desktop-Projekt mit 1920 × 1080. Die langen Bot-Simulationen (4.5) laufen außerhalb des Test-Gates.
+- **Hosting:** GitHub Pages unter `https://peterwazinski.github.io/niceties/augur/`.
 - **Leistung:** Ein Bot-Zug der stärksten Stufe dauert auf einem iPad (A14 oder neuer) höchstens etwa
   1 Sekunde; die Oberfläche reagiert während der Berechnung.
 
 ## 8. Übernahme und Verzicht
 
-| Aus der Python-App | Lizard |
+| Aus der Python-App | Augur |
 |---|---|
 | `engine/` (Karten, Regeln, Wertung) | portiert, mit Korrekturen aus 3 und 4.4 |
 | `bots/` | portiert und erweitert (4) |
@@ -338,6 +391,12 @@ Worten geschrieben, nicht aus der AMIGO-Anleitung übernommen.
 
 ### 9.1 Name
 
+**Entscheidung F6: Das Spiel heißt „Augur“** (lateinisch für Vogelschauer, Vorhersager; funktioniert
+im Deutschen und Englischen). Vor einer breiteren Veröffentlichung den Namen in DPMAregister und
+EUIPO/TMview prüfen.
+
+Geprüfte Alternativen:
+
 - **„Lizard“ ist nicht zu empfehlen.** Es gibt bereits ein Online-Kartenspiel mit diesem Namen, das genau
   dieses Spielprinzip hat (Stiche vorhersagen, bis 6 Spieler, Sonderkarten), vorgestellt im Januar 2021
   auf [Product Hunt](https://www.producthunt.com/products/lizard). Ob es noch betrieben wird oder eine Marke
@@ -346,7 +405,21 @@ Worten geschrieben, nicht aus der AMIGO-Anleitung übernommen.
   für diesen Entwurf nicht recherchiert).
 - Empfehlung: einen eigenen Namen wählen, der weder an „Wizard“ anklingt noch im Spielebereich belegt ist,
   und ihn vor der Veröffentlichung in DPMAregister, EUIPO/TMview und mit einer Websuche prüfen. Für ein
-  nicht kommerzielles Hobbyprojekt auf GitHub Pages ist das Risiko geringer, aber nicht null (Frage F6).
+  nicht kommerzielles Hobbyprojekt auf GitHub Pages ist das Risiko geringer, aber nicht null.
+
+**Namensvorschläge (Stand Entwurf 3).** Für die ersten vier hat eine kurze Websuche am 2026-12-19 kein
+Kartenspiel dieses Namens gezeigt. Das ist keine Markenrecherche; Register wurden nicht abgefragt.
+
+| Name | Idee | Hinweis |
+|---|---|---|
+| **Stichhaltig** | „stichhaltig“ = belastbar; man muss seine Stiche genau „halten“ | deutsch; im Englischen erklärungsbedürftig |
+| **Punktlandung** | genau die angesagte Zahl treffen | deutsch, sehr anschaulich |
+| **Stichfest** | Wortspiel mit „hieb- und stichfest“ | deutsch; kurz |
+| **Augur** | lateinisch für Vogelschauer/Vorhersager; funktioniert in DE und EN | neutral, kurz, wenig verspielt |
+| **Spot On** | englisch „genau richtig“ | englisch; als Begriff weit verbreitet, daher schwach unterscheidbar |
+
+Zu vermeiden sind außerdem Namen nahe „Sticheln“ (eingeführtes Kartenspiel) und nahe „Oh Hell“ (der
+traditionelle Name dieser Spielfamilie). Die Belege dazu stammen aus der Websuche, nicht aus Registern.
 
 ### 9.2 Kartengrafiken
 
@@ -363,14 +436,18 @@ Worten geschrieben, nicht aus der AMIGO-Anleitung übernommen.
 ### 9.3 Regeltext und Gestaltung
 
 Spielregeln als solche sind nicht urheberrechtlich geschützt, der Text der Anleitung und die Illustrationen
-aber schon. Lizard formuliert die Regeln selbst, nutzt keine AMIGO-Grafiken und keine Begriffe wie
+aber schon. Augur formuliert die Regeln selbst, nutzt keine AMIGO-Grafiken und keine Begriffe wie
 „Block des Schicksals“.
 
-## 10. Phase 2 (optional, ohne Priorität)
+## 10. Releases
 
-- iPhone-Layout (Hochformat).
-- Tiefere Suche oder Ansage per Suche für die stärksten Bots.
-- Lokale Statistik.
+**Release 1:** alles aus diesem Dokument außer den Punkten unten. Die Stirnrunde (3.6) bildet die letzte
+Entwicklungsphase von Release 1.
+
+**Release 2:**
+
+- Lokale Statistik (Entscheidung F9).
+- Optional, ohne Priorität: iPhone-Layout (Hochformat); tiefere Suche für die Stufe Experte.
 
 ## 11. Akzeptanzkriterien (Zusammenfassung)
 
@@ -379,27 +456,13 @@ aber schon. Lizard formuliert die Regeln selbst, nutzt keine AMIGO-Grafiken und 
 - Alle Regeln aus 3 sind als Unit-Tests abgedeckt, jede Einstellung aus 3.8 mit mindestens einem Test in
   beiden Stellungen.
 - Ein aufgedeckter Zauberer mit dem Menschen als Geber öffnet die Trumpfwahl.
-- Der Bot-Benchmark zeigt, dass die Profile nach Durchschnittspunkten in der vorgesehenen Reihenfolge
-  liegen.
+- Die statistische Validierung (4.5) belegt H1–H6; H7 ist dokumentiert.
 - Sprache, Thema und laufendes Spiel bleiben nach Neustart der App erhalten.
 - Keine Netzwerkanfrage nach dem ersten Laden; keine Grafiken unklarer Herkunft im Repo.
 
 ## 12. Offene Fragen
 
-| Nr. | Frage | Vorschlag im Entwurf |
-|---|---|---|
-| F1 | Französisches Blatt (2–A, ♣♦♥♠) behalten, ein vierfarbiges französisches Blatt verwenden oder wie das Original vier Farben mit 1–13? | französisch, optional vierfarbig |
-| F2 | ~~Rundenzahl~~ – entschieden: einstellbar 3 / 10 / 15 (13) | – |
-| F3 | Trumpfwahl durch den Menschen per Dialog (3.3) statt „zweite zufällige Karte“? | Dialog |
-| F4 | Geberregel: Voreinstellung an (wie bisher) oder aus (Referenz)? Die Anforderung lässt beides zu. | an |
-| F5 | Stirnrunde: im ersten Release oder als Fallback zuerst ohne? | im ersten Release, Voreinstellung aus |
-| F6 | Name: Vorschläge oder Kriterien? Soll ich Kandidaten prüfen? | neuer Name statt Lizard/Blizzard |
-| F7 | ~~Kartengrafiken~~ – entschieden: eigene SVGs (13) | – |
-| F8 | „Bots auf stumm stellen“ = Bots schwach stellen? Oder sollen Bots stumm (ohne Statustexte/Animation) spielen? | schwach stellen (globaler Schalter) |
-| F9 | Lokale Statistik gewünscht? | Phase 2 |
-| F10 | Sprache dieser Planungsdokumente: Deutsch (wie dieser Entwurf) oder Englisch wie die übrigen Projekte im Repo? | Deutsch |
-| F12 | ~~Trumpf in der letzten Runde eines kurzen Spiels~~ – entschieden: ohne Trumpf (13) | – |
-| F11 | ~~Spielerzahl~~ – entschieden: fest 4 (Mensch + 3 Bots) | – |
+Keine. Alle Fragen F1–F14 sind entschieden (13).
 
 ## 13. Entscheidungen
 
@@ -409,6 +472,17 @@ aber schon. Lizard formuliert die Regeln selbst, nutzt keine AMIGO-Grafiken und 
 | 2026-12-19 | F11 Spielerzahl | Fest 4 Spieler: ein Mensch, drei Bots |
 | 2026-12-19 | F12 Letzte Runde | Die letzte Runde des Spiels ist immer ohne Trumpf, auch bei 3 oder 10 Runden, damit sich das Spielende samt trumpfloser Runde in kurzen Spielen testen lässt |
 | 2026-12-19 | F2 Rundenzahl | Einstellbar 3 / 10 / 15 wie bisher; 3 Runden erlauben schnelle manuelle Tests des Spielendes; Standard 15 (Annahme) |
+| 2026-12-19 | F1 Blatt | Vierfarbiges französisches Blatt mit Ass und Bildkarten, wie im Entwurf (Lesart siehe F1a) |
+| 2026-12-19 | F3 Trumpfwahl | Dialog, wenn der Mensch Geber ist |
+| 2026-12-19 | F4 Geberregel | Standardmäßig an, abschaltbar |
+| 2026-12-19 | F5 Stirnrunde | Zuerst Runde 1 wie jede Runde; Stirnrunde als Feature in der letzten Entwicklungsphase |
+| 2026-12-19 | F8 Bot-Stärke | Gemeint war „dumm“ (leistungsschwach); eine Einstellung Anfänger / Fortgeschritten / Experte, Voreinstellung Fortgeschritten |
+| 2026-12-19 | F9 Statistik | Lokale Statistik in Release 2 |
+| 2026-12-19 | F10 Sprache der Dokumente | PRD und Implementationsplan dieses Projekts auf Deutsch |
+| 2026-12-19 | F1a Bilder | Bube, Dame, König mit eigenen Bildern; Zauberer und Narren zusätzlich mit eigenen Bildern |
+| 2026-12-19 | F6 Name | „Augur“; Ordner `augur/`, Dokument `augur-prd.md` |
+| 2026-12-19 | F13 Zauberer zuerst | Voreinstellung: die nächste Farbkarte bestimmt die Bedienfarbe (Hausregel); Referenzregel abschaltbar |
+| 2026-12-19 | F14 Stile | Drei Spielstile je Stufe bei gleicher Stärke; statistische Validierung wie in der Python-Version (4.5) |
 
 ## 14. Quellen
 
