@@ -120,30 +120,32 @@ Gate → Commit `Augur: Phase 1 – Gerüst und Testumgebung`.
 
 Ziel: PRD 3.1–3.5 und 3.7 als reine Logik.
 
-- [ ] `rng.js`: geseedeter Generator (wie Sudoku), `int(n)`, `shuffle(array)`
-- [ ] `cards.js`: 60 Karten mit eindeutiger ID 0–59 (52 Farbkarten 2–14, je 4 Zauberer und Narren mit
+- [x] `rng.js`: geseedeter Generator (wie Sudoku), `int(n)`, `shuffle(array)`
+- [x] `cards.js`: 60 Karten mit eindeutiger ID 0–59 (52 Farbkarten 2–14, je 4 Zauberer und Narren mit
   Gestaltungsfarbe), Hilfsfunktionen `isWizard`, `isJester`, `suitOf`, `rankOf`
-- [ ] `deal.js` (oder Teil von `rules.js`): Mischen, Austeilen Runde n = n Karten, Trumpfkarte; letzte
+- [x] `deal.js` (oder Teil von `rules.js`): Mischen, Austeilen Runde n = n Karten, Trumpfkarte; letzte
   Runde des Spiels immer ohne Trumpf (auch bei 3 und 10 Runden, PRD 3.1 / F12); Narr → kein Trumpf;
   Zauberer → Trumpfwahl durch den Geber (Rückgabe „Wahl nötig“)
-- [ ] `rules.js`: `legalCards(state, player, settings)` mit beiden Varianten „Zauberer zuerst“
+- [x] `rules.js`: `legalCards(state, player, settings)` mit beiden Varianten „Zauberer zuerst“
   (Voreinstellung: nächste Farbkarte bestimmt; alternativ frei), „Narr zuerst“, Bedienpflicht;
   `leadSuit(trick, settings)`; `trickWinner(trick, trump)`
-- [ ] Ansage: erlaubte Werte 0…n; Geberregel (Voreinstellung an) sperrt für den letzten Bieter den Wert,
+- [x] Ansage: erlaubte Werte 0…n; Geberregel (Voreinstellung an) sperrt für den letzten Bieter den Wert,
   der die Summe auf die Stichzahl bringt
-- [ ] `scoring.js`: 20 + 10 je Stich bzw. −10 je Stich Abweichung; Rangliste mit geteilten Plätzen
-- [ ] `config.js`: Rundenoptionen, Voreinstellungen aller Einstellungen (PRD 3.8)
+- [x] `scoring.js`: 20 + 10 je Stich bzw. −10 je Stich Abweichung; Rangliste mit geteilten Plätzen
+- [x] `config.js`: Rundenoptionen, Voreinstellungen aller Einstellungen (PRD 3.8)
 
 Tests (Unit):
-- [ ] Kartensatz: 60 Karten, IDs eindeutig, je Farbe 13 Werte, je 4 Zauberer und Narren
-- [ ] Trumpf: Zahlenkarte, Narr, Zauberer (Wahl nötig), letzte Runde bei 3/10/15 Runden ohne Trumpf
-- [ ] Bedienen und Stichgewinn: Tabellen-Tests für alle Fälle aus PRD 3.1/3.5, beide Varianten von
+- [x] Kartensatz: 60 Karten, IDs eindeutig, je Farbe 13 Werte, je 4 Zauberer und Narren
+- [x] Trumpf: Zahlenkarte, Narr, Zauberer (Wahl nötig), letzte Runde bei 3/10/15 Runden ohne Trumpf
+- [x] Bedienen und Stichgewinn: Tabellen-Tests für alle Fälle aus PRD 3.1/3.5, beide Varianten von
   „Zauberer zuerst“, nur Narren, Narr vor Zauberer, Trumpf gegen Farbe
-- [ ] Geberregel an/aus, gesperrter Wert nur für den letzten Bieter
-- [ ] Wertung und Rangliste inklusive Gleichstand
-- [ ] **Golden Traces:** alle Spielverläufe aus Phase 0 werden nachgespielt; jeder gespielte Zug ist
+- [x] Geberregel an/aus, gesperrter Wert nur für den letzten Bieter
+- [x] Wertung und Rangliste inklusive Gleichstand
+- [x] **Golden Traces:** alle Spielverläufe aus Phase 0 werden nachgespielt; jeder gespielte Zug ist
   erlaubt, jeder Stichgewinner und jede Punktzahl stimmt (Variante „nächste Farbkarte bestimmt“, wie die
   Python-App; der aufgezeichnete Trumpf wird übernommen, nicht neu berechnet)
+
+Gate grün am 2026-12-20: 19 Unit-Tests (inklusive aller 300 Golden Traces), Typprüfung, 10 E2E-Tests.
 
 Gate → Commit `Augur: Phase 2 – Kernlogik`.
 

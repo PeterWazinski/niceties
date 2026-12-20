@@ -2,9 +2,14 @@
 
 export type Suit = "spades" | "hearts" | "diamonds" | "clubs";
 
+/** 0–59, unique for every card, including each wizard and jester (PRD 3.2). */
+export type CardId = number;
+
+/** 0 is the human; 1, 2, 3 follow clockwise (left, top, right). */
+export type PlayerId = number;
+
 export interface Card {
-  /** 0–59, unique for every card, including each wizard and jester (PRD 3.2). */
-  id: number;
+  id: CardId;
   kind: "suit" | "wizard" | "jester";
   /** For wizards and jesters the suit is decoration only. */
   suit: Suit;
@@ -12,9 +17,31 @@ export interface Card {
   rank: number;
 }
 
-export type RoundCount = 3 | 10 | 15;
+export interface Play {
+  player: PlayerId;
+  card: CardId;
+}
 
-/** Settings of PRD 3.8; further entries are added with the phases that need them. */
-export interface Settings {
+export type RoundCount = 3 | 10 | 15;
+export type BotLevel = "beginner" | "intermediate" | "expert";
+/** PRD 3.5: after a led wizard the next suit card sets the suit, or everything is free. */
+export type WizardLead = "nextSuit" | "free";
+export type BotSpeed = "slow" | "normal" | "fast";
+export type Theme = "navy" | "darkgreen";
+export type Language = "de" | "en";
+
+/** The settings that are frozen when a game starts (PRD 3.8). */
+export interface GameSettings {
   rounds: RoundCount;
+  level: BotLevel;
+  dealerRule: boolean;
+  wizardLead: WizardLead;
+}
+
+/** All settings of PRD 3.8; the forehead round follows in phase 13. */
+export interface Settings extends GameSettings {
+  speed: BotSpeed;
+  theme: Theme;
+  /** null: follow the device language. */
+  language: Language | null;
 }
