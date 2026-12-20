@@ -5,3 +5,4 @@ playwright-report/
 __pycache__/
 tools/out/*.csv
 .venv/
+tools/out/*.log
