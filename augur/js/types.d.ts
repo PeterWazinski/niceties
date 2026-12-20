@@ -45,3 +45,45 @@ export interface Settings extends GameSettings {
   /** null: follow the device language. */
   language: Language | null;
 }
+
+export type Phase = "DEAL" | "CHOOSE_TRUMP" | "BID" | "PLAY" | "TRICK_DONE" | "ROUND_DONE" | "GAME_OVER";
+
+export type Action =
+  | { type: "chooseTrump"; player: PlayerId; suit: Suit }
+  | { type: "bid"; player: PlayerId; value: number }
+  | { type: "play"; player: PlayerId; card: CardId }
+  /** Deals, clears a finished trick or moves on after a round. */
+  | { type: "next" };
+
+export interface RoundResult {
+  round: number;
+  bids: number[];
+  won: number[];
+  points: number[];
+}
+
+/** Everything about a running game; plain data, so it can be stored as JSON. */
+export interface GameState {
+  version: 1;
+  seed: number;
+  /** Position of the random generator. */
+  rng: number;
+  settings: GameSettings;
+  phase: Phase;
+  /** 1-based. */
+  round: number;
+  dealer: PlayerId;
+  hands: CardId[][];
+  trumpCard: CardId | null;
+  trump: Suit | null;
+  /** One entry per player, null while not bid. */
+  bids: (number | null)[];
+  /** Who leads the current trick. */
+  leader: PlayerId;
+  trick: Play[];
+  tricksWon: number[];
+  /** Finished tricks of the current round. */
+  tricks: { plays: Play[]; winner: PlayerId }[];
+  history: RoundResult[];
+  totals: number[];
+}

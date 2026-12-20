@@ -153,22 +153,24 @@ Gate → Commit `Augur: Phase 2 – Kernlogik`.
 
 Ziel: ein komplettes Spiel ohne Oberfläche, steuerbar und speicherbar.
 
-- [ ] `state.js`: Zustände `DEAL`, `CHOOSE_TRUMP`, `BID`, `PLAY`, `TRICK_DONE`, `ROUND_DONE`,
+- [x] `state.js`: Zustände `DEAL`, `CHOOSE_TRUMP`, `BID`, `PLAY`, `TRICK_DONE`, `ROUND_DONE`,
   `GAME_OVER`; Aktionen `chooseTrump`, `bid`, `play`, `next`; erster Geber zufällig (Seed), Geber wechselt
   im Uhrzeigersinn, Ansage und erster Stich links vom Geber
-- [ ] Einstellungen werden beim Spielstart eingefroren; Änderungen gelten ab dem nächsten Spiel
+- [x] Einstellungen werden beim Spielstart eingefroren; Änderungen gelten ab dem nächsten Spiel
   (Thema, Sprache, Tempo sofort – das betrifft nur die Oberfläche)
-- [ ] Serialisierung: vollständiger Zustand inklusive RNG-Stand als JSON; Wiederherstellen liefert
+- [x] Serialisierung: vollständiger Zustand inklusive RNG-Stand als JSON; Wiederherstellen liefert
   identischen Weiterlauf
-- [ ] Platzhalter-Bot (erste erlaubte Karte, Ansage 0) für Ablauftests
+- [x] Platzhalter-Bot (erste erlaubte Karte, Ansage 0) für Ablauftests
 
 Tests (Unit):
-- [ ] Ein volles Spiel mit 3, 10 und 15 Runden läuft mit Platzhalter-Bots durch; Rundenanzahl,
+- [x] Ein volles Spiel mit 3, 10 und 15 Runden läuft mit Platzhalter-Bots durch; Rundenanzahl,
   Geberwechsel und Punktsummen stimmen
-- [ ] Ist der Mensch Geber und wird ein Zauberer aufgedeckt, geht der Ablauf in `CHOOSE_TRUMP`
-- [ ] Unerlaubte Aktionen (falscher Spieler, unerlaubte Karte, gesperrte Ansage) werden abgelehnt,
+- [x] Ist der Mensch Geber und wird ein Zauberer aufgedeckt, geht der Ablauf in `CHOOSE_TRUMP`
+- [x] Unerlaubte Aktionen (falscher Spieler, unerlaubte Karte, gesperrte Ansage) werden abgelehnt,
   ohne den Zustand zu ändern
-- [ ] Speichern und Laden an jedem Zustand ergibt denselben Spielverlauf wie ohne Unterbrechung
+- [x] Speichern und Laden an jedem Zustand ergibt denselben Spielverlauf wie ohne Unterbrechung
+
+Gate grün am 2026-12-20: 26 Unit-Tests, Typprüfung, 10 E2E-Tests.
 
 Gate → Commit `Augur: Phase 3 – Spielablauf`.
 

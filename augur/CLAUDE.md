@@ -17,8 +17,8 @@ auch hier.
 
 ## Stand (2026-12-20)
 
-Phase 0 (Referenzen aus der Python-App) und Phase 1 (Gerüst und Testumgebung) sind umgesetzt; den genauen
-Stand zeigt [design/implementation.md](design/implementation.md). **Nächster Schritt: Phase 2** – Kernlogik.
+Phasen 0–3 sind umgesetzt (Referenzen, Gerüst, Kernlogik, Spielablauf); den genauen Stand zeigt
+[design/implementation.md](design/implementation.md). **Nächster Schritt: Phase 4** – heuristische Bots.
 Gearbeitet wird auf dem Windows-Laptop in VS Code (`augur.code-workspace` öffnen).
 
 ## Verbindliche Vorgaben des Nutzers
