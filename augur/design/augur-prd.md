@@ -1,6 +1,6 @@
 # Augur – Product Requirements Document
 
-Status: **Entwurf 7** · 2026-12-20 (Hut-Symbole und Credits ergänzt) (alle Fragen F1–F14 entschieden, Abschnitt 13) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
+Status: **Entwurf 8** · 2026-12-20 (Kartenquelle RevK) (alle Fragen F1–F14 entschieden, Abschnitt 13) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
 
 Augur ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Es ist
 ein Re-Engineering der Python-App [PeterWazinski/Wizard](https://github.com/PeterWazinski/Wizard)
@@ -352,11 +352,16 @@ nach WCAG AA geprüft (axe-core wie bei Sudoku).
 
 ### 5.4 Kartengestaltung
 
-- **Alle Karten sind eigene SVG-Grafiken** (Entscheidung F7), per JavaScript aus Daten erzeugt, nichts
-  abgezeichnet. Zahlenkarten: französisches Blatt, Index oben links/unten rechts, große Farbsymbole.
-  Bildkarten (B/D/K bzw. J/Q/K) bekommen **eigene Bilder** (Entscheidung F1a): je Rang ein selbst
-  gestaltetes Motiv (Figur), dazu Buchstabe und Farbsymbol in den Ecken. Schrift: Systemschrift oder eine
-  Schrift unter SIL Open Font License.
+- **Farbkarten von RevK (Entscheidung 2026-12-20, ersetzt F7/F1a für die 52 Farbkarten):** Zahlen- und
+  Bildkarten stammen aus den SVG-Karten von Adrian Kennard („RevK“), <https://www.me.uk/cards/>, Lizenz
+  CC0. Die Bildkarten sind laut Autor von einem gemeinfreien Piquet-Blatt von Goodall & Son (um 1870)
+  nachgezeichnet. Verwendet wird die Variante mit **einfachem Pik-Ass**. Angepasst werden: Umfärbung auf das
+  vierfarbige Blatt, Eckzeichen B/D/K/A im deutschen bzw. J/Q/K/A im englischen Spiel (Buchstaben als
+  eigene Pfade), Kartenmaße und Rahmen passend zum Layout. Nennung freiwillig, aber gewünscht vom Autor:
+  unter „Credits“ (9.2).
+- Vor der Übernahme prüfen: Lizenzangabe auf der Download-Seite und in den Dateien (der Eintrag beruht auf
+  dem Blogbeitrag des Autors von 2018).
+- Schrift für eigene Beschriftungen: Systemschrift oder eine Schrift unter SIL Open Font License.
 - **Zauberer und Narren:** Laut Materialliste der Referenzausgabe gibt es die Narren je einmal in Gelb,
   Rot, Grün und Blau; für die Zauberer ist das wahrscheinlich ebenso, aus dem PDF-Text aber nicht
   eindeutig zu lesen. Augur übernimmt die Idee: Jede der vier Zauberer- und Narrenkarten trägt die Farbe bzw. das
@@ -365,16 +370,20 @@ nach WCAG AA geprüft (axe-core wie bei Sudoku).
   - **Hut-Symbole (Entscheidung 2026-12-20):** Zauberer zeigen einen Zaubererhut, Narren eine
     Narrenkappe als zentrales Motiv. Dazu kommen Gestaltungsfarbe und Farbsymbol der jeweiligen Karte.
   - **Quelle:** bevorzugt [game-icons.net](https://game-icons.net) (SVG, Lizenz CC BY 3.0, Weitergabe
-    erlaubt, Namensnennung des Autors nötig). Beide Hüte aus derselben Quelle, möglichst vom selben Autor.
-    Gibt es dort keine passenden, werden die Hüte selbst gezeichnet. Flaticon ist **nicht** vorgesehen:
+    erlaubt, Namensnennung des Autors nötig). Es gibt viele Hut-Icons; ausgewählt wird nach
+    **Stilverträglichkeit mit den RevK-Karten** (Linienstärke, Detailgrad, Wirkung neben den Figuren von
+    1870) auf einem Probebogen. Beide Hüte möglichst aus derselben Quelle und vom selben Autor. Andere
+    Quellen nur mit einer Lizenz, die Bearbeitung und Weitergabe erlaubt (CC0, CC BY). Passt nichts,
+    werden die Hüte selbst gezeichnet. Flaticon ist **nicht** vorgesehen:
     Dessen Bedingungen untersagen die Weitergabe der Inhalte, und der Quellcode von Augur liegt in einem
     öffentlichen Repo (9.2).
   - Buchstabe in den Ecken und gut sichtbar im Bild: **Z / N** im deutschen, **W / J** im englischen
     Spiel. Alles als SVG.
-- Kartenrückseite: eigenes Motiv (für den verdeckten Stapel und die Stirnrunde).
+- Kartenrückseite: eigenes Motiv (für den verdeckten Stapel und die Stirnrunde), im Stil passend zu den
+  RevK-Karten.
 - **Blatt (Entscheidung F1):** vierfarbiges französisches Blatt – Pik schwarz, Herz rot, Karo blau,
   Kreuz grün (übliche Zuordnung im Turnier-Bridge; die genauen Farbtöne legt das Redesign fest). Werte 2–10,
-  Bube, Dame, König, Ass; Ass ist die höchste Karte. Bildkarten mit eigenen Bildern (siehe oben).
+  Bube, Dame, König, Ass; Ass ist die höchste Karte. Bildkarten von RevK (siehe oben).
   Die vier Farben passen auch zu den vier farbigen Zauberer- und Narrenkarten.
 
 ### 5.5 Sprache
@@ -491,7 +500,12 @@ traditionelle Name dieser Spielfamilie). Die Belege dazu stammen aus der Websuch
   19. Jahrhunderts gezeichnet (vermutlich gemeinfrei). Das verzierte Pik-Ass stamme von einer anderen
   Urheberin, ohne Nachweis der Gemeinfreiheit. Das `ace_of_spades.png` der Python-App zeigt genau so ein
   verziertes Pik.
-- Entscheidung: Alle Karten werden als eigene SVGs gestaltet (5.4); die PNGs werden nicht übernommen.
+- Entscheidung: Die PNGs der Python-App werden nicht übernommen. Die 52 Farbkarten kommen von **RevK**
+  (CC0, Bildkarten nach einem gemeinfreien Blatt um 1870 nachgezeichnet, einfaches Pik-Ass); Zauberer,
+  Narren und Rückseite gestaltet Augur selbst (5.4).
+- Geprüfte Alternativen (Stand 2026-12-20): Byron Knoll (CC0, aber Pik-Ass unklarer Herkunft), David
+  Bellot „SVG-cards“ (LGPL 2.1, Pariser Bild), Heratexx „Classic 4-Color Poker Deck“ (CC0, vierfarbig,
+  nach Seitenbeschreibung vermutlich ohne Figuren), Kenney „Playing Cards Pack“ (CC0, Pixel-Stil).
 - **Fremde Icons (Hut-Symbole):** nur unter einer Lizenz, die Bearbeitung und Weitergabe erlaubt;
   bevorzugt game-icons.net (CC BY 3.0). Pflichten: Autor und Quelle nennen, Lizenz verlinken, Änderungen
   kenntlich machen (z. B. „verändert: Farbe, Farbsymbol, Buchstabe ergänzt“). Die Nennung erscheint in den
@@ -538,7 +552,7 @@ Keine. Alle Fragen F1–F14 sind entschieden (13).
 
 | Datum | Frage | Entscheidung |
 |---|---|---|
-| 2026-12-19 | F7 Kartengrafiken | Alle 60 Karten als eigene SVG-Grafiken, per JavaScript aus Daten erzeugt; nichts abgezeichnet; Bildkarten schlicht gestaltet; Zauberer/Narren ohne Anlehnung an die AMIGO-Illustrationen |
+| 2026-12-19 | F7 Kartengrafiken | (für Farbkarten ersetzt am 2026-12-20, siehe „Kartenquelle“) Alle 60 Karten als eigene SVG-Grafiken, per JavaScript aus Daten erzeugt; nichts abgezeichnet; Bildkarten schlicht gestaltet; Zauberer/Narren ohne Anlehnung an die AMIGO-Illustrationen |
 | 2026-12-19 | F11 Spielerzahl | Fest 4 Spieler: ein Mensch, drei Bots |
 | 2026-12-19 | F12 Letzte Runde | Die letzte Runde des Spiels ist immer ohne Trumpf, auch bei 3 oder 10 Runden, damit sich das Spielende samt trumpfloser Runde in kurzen Spielen testen lässt |
 | 2026-12-19 | F2 Rundenzahl | Einstellbar 3 / 10 / 15 wie bisher; 3 Runden erlauben schnelle manuelle Tests des Spielendes; Standard 10 (Entscheidung 2026-12-19) |
@@ -549,9 +563,10 @@ Keine. Alle Fragen F1–F14 sind entschieden (13).
 | 2026-12-19 | F8 Bot-Stärke | Gemeint war „dumm“ (leistungsschwach); eine Einstellung Anfänger / Fortgeschritten / Experte, Voreinstellung Fortgeschritten |
 | 2026-12-19 | F9 Statistik | Lokale Statistik in Release 2 |
 | 2026-12-19 | F10 Sprache der Dokumente | PRD und Implementationsplan dieses Projekts auf Deutsch |
-| 2026-12-19 | F1a Bilder | Bube, Dame, König mit eigenen Bildern; Zauberer und Narren zusätzlich mit eigenen Bildern |
+| 2026-12-19 | F1a Bilder | (Bildkarten ersetzt am 2026-12-20 durch RevK) Bube, Dame, König mit eigenen Bildern; Zauberer und Narren zusätzlich mit eigenen Bildern |
 | 2026-12-19 | F6 Name | „Augur“; Ordner `augur/`, Dokument `augur-prd.md` |
 | 2026-12-19 | F13 Zauberer zuerst | Voreinstellung: die nächste Farbkarte bestimmt die Bedienfarbe (Hausregel); Referenzregel abschaltbar |
+| 2026-12-20 | Kartenquelle | Die 52 Farbkarten von RevK (CC0, <https://www.me.uk/cards/>), umgefärbt auf vier Farben, einfaches Pik-Ass, eigene Eckzeichen B/D/K bzw. J/Q/K; ersetzt F7/F1a für Farbkarten. Hut-Icons nach Stilverträglichkeit mit RevK auswählen |
 | 2026-12-20 | Zauberer/Narren-Motiv | Hut-Symbole: Zaubererhut und Narrenkappe plus Gestaltungsfarbe und Farbsymbol; Quelle bevorzugt game-icons.net (CC BY 3.0), Credits in den Einstellungen; Flaticon verworfen (5.4, 9.2) |
 | 2026-12-20 | Hilfe-Popup | Regeln als Popup mit Hinweis auf die einstellbaren Varianten und die aktiven Einstellungen; Textvorlage `design/spielregeln.md` (5.6) |
 | 2026-12-20 | Suchverfahren | Monte-Carlo-Familie beibehalten; austauschbare Varianten A–D (4.6), Auswahl je Stufe durch Verfahrensvergleich H8; kein neuronales Netz in Release 1 |
@@ -583,6 +598,13 @@ Keine. Alle Fragen F1–F14 sind entschieden (13).
     using Deep Q-Networks“, IEEE CoG 2022, <https://arxiv.org/abs/2205.13834>.
 - Python-App PeterWazinski/Wizard, Commit 3f34050, und die deployte Version
   <https://wizard-zyxj.onrender.com/> (angesehen am 2026-12-19).
+- Adrian Kennard (RevK): „SVG Vector Playing Cards“, Blogbeitrag Juni 2018,
+  <https://www.revk.uk/2018/06/>, gelesen am 2026-12-20; Karten unter <https://www.me.uk/cards/> (Seite
+  noch nicht selbst geprüft).
+- OpenGameArt: „Classic 4-Color Poker Deck (SVG)“, Heratexx, CC0,
+  <https://opengameart.org/content/classic-4-color-poker-deck-svg>; Kenney „Playing Cards Pack“, CC0,
+  <https://kenney.nl/assets/playing-cards-pack>; SVG-cards (David Bellot, LGPL 2.1),
+  <https://github.com/htdebeer/SVG-cards>; alle gelesen am 2026-12-20.
 - game-icons.net: „About“, Lizenz CC BY 3.0 und Vorschlag für die Namensnennung,
   <https://game-icons.net/about.html>, gelesen am 2026-12-20.
 - Flaticon: Nutzungsbedingungen <https://www.flaticon.com/legal> (Abschnitte 8.1, 8.3) und Preisseite

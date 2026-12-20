@@ -252,28 +252,35 @@ Tests:
 
 Gate → Commit `Augur: Phase 6 – Statistische Bot-Validierung`.
 
-## Phase 7 – Kartengestaltung (SVG)
+## Phase 7 – Karten
 
-Ziel: PRD 5.4 und 9.2 – alle 60 Karten und die Rückseite als eigene SVG-Grafiken.
+Ziel: PRD 5.4 und 9.2 – 52 Farbkarten von RevK angepasst, Zauberer und Narren mit Hut-Symbol, eigene
+Rückseite.
 
+- [ ] **RevK-Karten beschaffen:** Download-Seite <https://www.me.uk/cards/> und Lizenzangabe in den Dateien
+  prüfen (CC0); Variante mit einfachem Pik-Ass; Originaldateien und Herkunftsnotiz unter
+  `augur/assets/cards/revk/` ablegen
+- [ ] **Probebogen zuerst** (`tools/card-sheet.html`): einige RevK-Karten neben mehreren Kandidaten für
+  Zaubererhut und Narrenkappe von game-icons.net (und ggf. weiteren CC0-/CC-BY-Quellen); Auswahl nach
+  Stilverträglichkeit, vom Nutzer freigegeben, bevor weitergebaut wird
 - [ ] `js/cardart.js` (reine Funktion, ohne DOM): `cardSvg(card, {lang, theme})` liefert einen SVG-String
-- [ ] Vierfarbiges Blatt (Pik schwarz, Herz rot, Karo blau, Kreuz grün; Farbtöne mit ausreichendem
-  Kontrast), Farbsymbole als eigene Pfade, Eckzeichen, übliche Symbolanordnung für 2–10
-- [ ] Eigene Bilder für Bube, Dame, König (je Rang ein Motiv, Farbe über die Kartenfarbe); nichts
-  abgezeichnet
-- [ ] Zauberer und Narren mit **Hut-Symbol** (PRD 5.4): Zaubererhut bzw. Narrenkappe von game-icons.net
-  (CC BY 3.0; beide aus derselben Quelle, möglichst gleicher Autor; vorher auf der Seite prüfen, dass
-  passende Icons existieren, sonst selbst zeichnen), dazu Gestaltungsfarbe und Farbsymbol; Buchstaben Z/N
-  (de) bzw. W/J (en); SVG-Pfade mit Herkunftskommentar im Code
-- [ ] Nennung in `augur/assets/LICENSES.md` (Autor, Quelle, Lizenz-Link, Art der Änderung) und im README
-- [ ] Rückseite mit eigenem Motiv
-- [ ] Schrift: Systemschrift-Stapel oder eine OFL-Schrift als Pfade; Herkunft und Lizenz jeder
-  verwendeten Ressource in `augur/assets/LICENSES.md`
-- [ ] Vorschauseite `tools/card-sheet.html` mit allen Karten (für die Durchsicht)
+  auf Basis der RevK-Pfade
+- [ ] Umfärbung auf das vierfarbige Blatt (Pik schwarz, Herz rot, Karo blau, Kreuz grün; Farbtöne mit
+  ausreichendem Kontrast), auch in den Bildkarten
+- [ ] Eckzeichen je Sprache: B/D/K/A (de) bzw. J/Q/K/A (en), Ziffern 2–10; Buchstaben als eigene Pfade
+- [ ] Zauberer und Narren mit dem ausgewählten **Hut-Symbol**, Gestaltungsfarbe und Farbsymbol;
+  Buchstaben Z/N (de) bzw. W/J (en); SVG-Pfade mit Herkunftskommentar im Code
+- [ ] Rückseite mit eigenem Motiv, im Stil passend zu RevK
+- [ ] Größe optimieren (gemeinsame Pfade für Farbsymbole wiederverwenden, unnötige Präzision kürzen),
+  damit der Precache der PWA klein bleibt
+- [ ] `augur/assets/LICENSES.md`: RevK (CC0, Nennung gewünscht), Hut-Icons (Autor, Quelle, Lizenz-Link,
+  Art der Änderung), ggf. Schrift; Nennung auch im README
 
 Tests:
 - [ ] Unit: für alle 60 Karten gültiges SVG (parsbar, `viewBox` gesetzt), Eckzeichen passen zu Rang und
-  Sprache (Z/N bzw. W/J), keine externen Verweise (`href` auf fremde Dateien, Webfonts)
+  Sprache (B/D/K bzw. J/Q/K, Z/N bzw. W/J), vier verschiedene Farbtöne, keine externen Verweise (`href` auf
+  fremde Dateien, Webfonts)
+- [ ] Unit: jede Datei unter `assets/` ist in `LICENSES.md` aufgeführt
 - [ ] E2E (nur `desktop`): Screenshot der Vorschauseite als Baseline, nach Durchsicht freigegeben
 
 Gate → Commit `Augur: Phase 7 – Karten`.
@@ -446,8 +453,9 @@ Wird in Phase 12 ausgefüllt.
 
 ## Risiken
 
-- **Bildkarten und Bilder für Zauberer/Narren** sind die aufwendigste Gestaltungsarbeit; früh Entwürfe
-  zeigen und freigeben lassen (Phase 7), notfalls zunächst schlichte Motive.
+- **Kartenstil:** Figuren von RevK (Stil um 1870) und moderne Hut-Icons müssen zusammenpassen; deshalb
+  Probebogen am Anfang von Phase 7. Sollte die RevK-Lizenz bei der Prüfung nicht wie beschrieben gelten,
+  ist Byron Knoll mit eigenem Pik-Ass die Ausweichlösung.
 - **Bot-Stärke auf dem iPad:** Rollout-Zahlen und `play.endgameCards` für Experte gegebenenfalls nach der
   Messung in Phase 12 senken; H1–H6 danach erneut prüfen.
 - **Aufwand der Varianten C und D:** Bleibt einer der beiden in Phase 5 deutlich hinter dem Zeitplan,
