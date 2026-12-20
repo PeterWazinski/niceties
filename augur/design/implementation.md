@@ -309,7 +309,12 @@ Ziel: PRD 3.3, 3.4, 3.7, 3.8, 5.1 – das Spiel ist vollständig bedienbar.
 - [ ] Einstellungsdialog: Rundenzahl 3/10/15 (Voreinstellung 10), Bot-Stärke (Voreinstellung
   Fortgeschritten), Geberregel (an), Zauberer zuerst (nächste Farbkarte bestimmt), Bot-Tempo (normal),
   Farbthema (Navy), Sprache (Gerätesprache); Stirnrunde erst in Phase 13
-- [ ] Regel-Dialog mit eigenem Regeltext (de/en), Stichübersicht, „Spiel läuft – fortsetzen oder neu?“
+- [ ] **Hilfe-Popup mit den Spielregeln** (PRD 5.6): Text aus `design/spielregeln.md` als
+  `js/rules-text.js` (zunächst Deutsch), Kasten „In diesem Spiel gilt“ mit den aktiven Einstellungen,
+  Markierung der aktiven Variante, Inhaltsverzeichnis mit Sprungmarken; öffnen über das ?-Symbol, Taste H
+  und die Info-Symbole neben „Zauberer zuerst“ und „Geberregel“ im Einstellungsdialog; schließen per
+  Schaltfläche, Tippen außerhalb, Escape; Bot-Zug pausiert während das Popup offen ist
+- [ ] Stichübersicht, „Spiel läuft – fortsetzen oder neu?“
 - [ ] Tastenkürzel am Desktop: N = neues Spiel, S = Einstellungen
 - [ ] Barrierefreiheit von Anfang an: Rollen und Beschriftungen für Karten und Dialoge, Fokusführung
 
@@ -321,6 +326,12 @@ Tests:
 - [ ] E2E: unerlaubte Karte lässt sich nicht spielen, beide Varianten von „Zauberer zuerst“
 - [ ] E2E: jede Einstellung wirkt (Regeln ab nächstem Spiel, Thema/Sprache/Tempo sofort)
 - [ ] E2E: Tastenkürzel
+- [ ] Unit: `rules-text.js` enthält alle Abschnitte aus `spielregeln.md` und beide Varianten mit ihren
+  Optionen; die eingesetzten Einstellungen entsprechen dem Spielzustand
+- [ ] E2E: Hilfe-Popup öffnet über ?-Symbol, Taste H und die Info-Symbole (Sprung zum richtigen Abschnitt);
+  „In diesem Spiel gilt“ zeigt nach Ändern der Einstellungen und neuem Spiel die neuen Werte; schließt per
+  Escape und Tippen außerhalb; während es offen ist, spielt kein Bot
+- [ ] E2E (Layout-Projekte): Popup ohne Zoomen lesbar, scrollt, nichts ragt aus dem Bildschirm
 
 Gate → Commit `Augur: Phase 9 – Bedienung und Dialoge`.
 
@@ -330,13 +341,16 @@ Ziel: PRD 5.5 und 6.
 
 - [ ] `i18n.js`: alle Texte in Deutsch und Englisch (Basis: Katalog aus `web_app/i18n.py`), Startsprache
   aus der Gerätesprache, Umschalten in den Einstellungen und über das Symbol
+- [ ] Englische Fassung der Spielregeln in `js/rules-text.js` (übersetzt aus `design/spielregeln.md`)
 - [ ] `storage.js`: Einstellungen und laufendes Spiel nach jedem Zug in `localStorage` (Präfix `augur.`);
   beim Öffnen „Spiel läuft – fortsetzen oder neu?“; robust, wenn `localStorage` fehlt oder wirft
 - [ ] Spielergebnisse so speichern, dass eine spätere Statistik (Release 2) sie auswerten kann
 
 Tests:
 - [ ] Unit: jeder verwendete Schlüssel existiert in beiden Sprachen; keine verwaisten Schlüssel
-- [ ] E2E: Sprachwechsel ändert alle sichtbaren Texte und die Buchstaben auf Zauberer/Narren
+- [ ] E2E: Sprachwechsel ändert alle sichtbaren Texte, das Hilfe-Popup und die Buchstaben auf
+  Zauberer/Narren
+- [ ] Unit: deutsche und englische Regeltexte haben dieselbe Abschnittsstruktur
 - [ ] E2E: Neuladen mitten im Stich, nach einer Runde und im Spielende-Dialog setzt korrekt fort
 - [ ] E2E: mit werfendem `localStorage` lädt und läuft das Spiel trotzdem
 
@@ -391,7 +405,8 @@ Ziel: PRD 3.6 – Variante für die erste Runde, Voreinstellung aus.
   Ansagen wird aufgedeckt
 - [ ] Anzeige der offenen Bot-Karten an ihren Plätzen, eigene Karte mit Rückseite
 - [ ] Bot-Ansage in der Stirnrunde per Simulation (eigene Karte unbekannt, fremde sichtbar)
-- [ ] Regeltext ergänzt (de/en)
+- [ ] Abschnitt „Stirnrunde“ in `design/spielregeln.md`, im Hilfe-Popup (de/en) und im Kasten „In diesem
+  Spiel gilt“ ergänzt
 
 Tests:
 - [ ] Unit: Bots sehen in der Stirnrunde fremde, aber nicht die eigene Karte; Ansage-Wahrscheinlichkeit

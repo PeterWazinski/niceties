@@ -1,6 +1,6 @@
 # Augur – Product Requirements Document
 
-Status: **Entwurf 5** · 2026-12-20 (Suchverfahren 4.6 ergänzt) (alle Fragen F1–F14 entschieden, Abschnitt 13) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
+Status: **Entwurf 6** · 2026-12-20 (Hilfe-Popup 5.6 ergänzt) (alle Fragen F1–F14 entschieden, Abschnitt 13) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
 
 Augur ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Es ist
 ein Re-Engineering der Python-App [PeterWazinski/Wizard](https://github.com/PeterWazinski/Wizard)
@@ -322,7 +322,7 @@ Nach den Screenshots der bisherigen Apps (`reference/`, sowie
   Stiche über der Ansage.
 - Rechts oben: Punktetabelle je Runde; die laufende Runde hervorgehoben.
 - Dialoge: Ansage, Trumpfwahl (neu), Rundenende (im oberen Bereich, damit der letzte Stich sichtbar
-  bleibt), Spielende, Einstellungen, Regeln, Stichübersicht, „Spiel läuft – fortsetzen oder neu?“.
+  bleibt), Spielende, Einstellungen, Regeln (Hilfe-Popup, 5.6), Stichübersicht, „Spiel läuft – fortsetzen oder neu?“.
 
 ### 5.2 Layout
 
@@ -372,8 +372,28 @@ nach WCAG AA geprüft (axe-core wie bei Sudoku).
 ### 5.5 Sprache
 
 Alle Texte in Englisch und Deutsch in einem Modul (`i18n.js`, wie Sudoku); Startsprache = Gerätesprache,
-umschaltbar. Basis ist der Katalog aus `web_app/i18n.py`. Der Regeltext im Hilfe-Dialog wird in eigenen
-Worten geschrieben, nicht aus der AMIGO-Anleitung übernommen.
+umschaltbar. Basis ist der Katalog aus `web_app/i18n.py`. Der Regeltext im Hilfe-Popup wird in eigenen
+Worten geschrieben, nicht aus der AMIGO-Anleitung übernommen (5.6).
+
+### 5.6 Hilfe-Popup mit den Spielregeln
+
+- **Inhalt:** die Spielregeln aus [spielregeln.md](spielregeln.md) (Abschnitte „Worum es geht“ bis
+  „Tipps“): Karten, Ablauf einer Runde, Bedienen, Stichgewinn, Wertung, Spielende und die **einstellbaren
+  Varianten** „Zauberer als erste Karte“ und „Geberregel“ sowie die Rundenzahl. Die Datei ist die
+  verbindliche Textvorlage; die englische Fassung wird daraus übersetzt.
+- **Bezug zum laufenden Spiel:** Oben im Popup ein Kasten „In diesem Spiel gilt“ mit den aktuell aktiven
+  Einstellungen (Rundenzahl, Zauberer zuerst, Geberregel; später Stirnrunde). Im Abschnitt „Einstellbare
+  Varianten“ ist die aktive Wahl jeweils markiert. Hinweis, dass Änderungen ab dem nächsten Spiel gelten.
+- **Öffnen:** über das Fragezeichen-Symbol in der Titelzeile, über die Taste H am Desktop und über ein
+  Info-Symbol neben den beiden Varianten im Einstellungsdialog, das direkt zum passenden Abschnitt springt.
+- **Bedienung:** modales Fenster, scrollbar, auf dem iPad quer und in Full HD ohne Zoomen lesbar;
+  Inhaltsverzeichnis mit Sprungmarken; Schließen per Schaltfläche, Tippen außerhalb und Escape. Ein
+  laufender Bot-Zug wird währenddessen angehalten und danach fortgesetzt.
+- **Darstellung der Karten:** Farbsymbole in den Kartenfarben des Themas, Z/N bzw. W/J je nach Sprache.
+- **Umsetzung:** Text in `js/rules-text.js` als strukturierte Daten (Abschnitte, Absätze, Listen) für
+  de und en, keine Markdown-Verarbeitung zur Laufzeit; aktive Einstellungen werden eingesetzt. Ändert sich
+  eine Regel oder Einstellung, werden `spielregeln.md`, `rules-text.js` und diese PRD gemeinsam
+  angepasst.
 
 ## 6. Persistenz
 
@@ -488,6 +508,8 @@ Entwicklungsphase von Release 1.
 - Alle Regeln aus 3 sind als Unit-Tests abgedeckt, jede Einstellung aus 3.8 mit mindestens einem Test in
   beiden Stellungen.
 - Ein aufgedeckter Zauberer mit dem Menschen als Geber öffnet die Trumpfwahl.
+- Das Hilfe-Popup enthält alle Regeln aus `spielregeln.md` in beiden Sprachen und zeigt die aktiven
+  Einstellungen an.
 - Die statistische Validierung (4.5) belegt H1–H6; H7 und H8 sind dokumentiert, die Wahl der Variante je Stufe ist begründet.
 - Sprache, Thema und laufendes Spiel bleiben nach Neustart der App erhalten.
 - Keine Netzwerkanfrage nach dem ersten Laden; keine Grafiken unklarer Herkunft im Repo.
@@ -514,6 +536,7 @@ Keine. Alle Fragen F1–F14 sind entschieden (13).
 | 2026-12-19 | F1a Bilder | Bube, Dame, König mit eigenen Bildern; Zauberer und Narren zusätzlich mit eigenen Bildern |
 | 2026-12-19 | F6 Name | „Augur“; Ordner `augur/`, Dokument `augur-prd.md` |
 | 2026-12-19 | F13 Zauberer zuerst | Voreinstellung: die nächste Farbkarte bestimmt die Bedienfarbe (Hausregel); Referenzregel abschaltbar |
+| 2026-12-20 | Hilfe-Popup | Regeln als Popup mit Hinweis auf die einstellbaren Varianten und die aktiven Einstellungen; Textvorlage `design/spielregeln.md` (5.6) |
 | 2026-12-20 | Suchverfahren | Monte-Carlo-Familie beibehalten; austauschbare Varianten A–D (4.6), Auswahl je Stufe durch Verfahrensvergleich H8; kein neuronales Netz in Release 1 |
 | 2026-12-19 | F14 Stile | Drei Spielstile je Stufe bei gleicher Stärke; statistische Validierung wie in der Python-Version (4.5) |
 

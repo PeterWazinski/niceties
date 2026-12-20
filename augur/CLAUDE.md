@@ -10,6 +10,8 @@ auch hier.
   passenden Abschnitt lesen und bei Änderungen mitpflegen. Alle Entscheidungen: PRD 13.
 - **Plan und Stand:** [design/implementation.md](design/implementation.md) – Phasen 0–13 mit Kästchen; die
   Datei zeigt immer den wahren Stand.
+- **Spielregeln:** [design/spielregeln.md](design/spielregeln.md) – Textvorlage für das Hilfe-Popup
+  (PRD 5.6), in eigenen Worten nach AMIGO 02454, mit den einstellbaren Varianten.
 - **Referenzmaterial:** [design/reference/](design/reference/) (Screenshots der alten App; in Phase 0
   ergänzt um vollständige Aufnahmen, Bot-Vergleichswerte und Spielverläufe).
 
