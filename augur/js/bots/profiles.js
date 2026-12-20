@@ -15,12 +15,13 @@ export const LEVELS = {
     },
     trump: { method: "count" },
   },
+  // The middle between beginner and expert (validation, phase 6): a search with a small budget.
   intermediate: {
     level: "intermediate",
-    bid: { method: "simulate", bias: SIMULATE_BIAS, noise: 0.2 },
+    bid: { method: "heuristic", bias: 0, noise: 0.2 },
     play: {
-      method: "montecarlo", algorithm: "D", rollouts: 500, exploration: 1.4, inference: "voids",
-      endgameCards: 3, mistakeRate: 0, style: "balanced", reward: "points", timeLimitMs: 2000,
+      method: "montecarlo", algorithm: "D", rollouts: 20, exploration: 1.4, inference: "voids",
+      endgameCards: 0, mistakeRate: 0, style: "balanced", reward: "points", timeLimitMs: 2000,
     },
     trump: { method: "count" },
   },

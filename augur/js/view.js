@@ -162,8 +162,8 @@ export function createView(onCard) {
   };
 }
 
-/** Black and red suits take turns in the hand: spades, hearts, clubs, diamonds. */
-const SUIT_PLACE = [0, 1, 3, 2];
+/** Left to right in the hand: clubs, spades, hearts, diamonds (indices of SUITS: spades, hearts, diamonds, clubs). */
+const SUIT_PLACE = [1, 2, 3, 0];
 
 /** Wizards first, then by suit from high to low, jesters last. @param {readonly CardId[]} cards */
 export function sortHand(cards) {

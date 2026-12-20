@@ -69,6 +69,9 @@ export function createController({ settings, seed, storage, instant = false, aut
     view.render(state, { t: t(), lang: lang(), status: status(), turn: currentPlayer(state) });
   }
 
+  /** Keys of the title bar buttons (see the keydown handler below). */
+  const SHORTCUTS = /** @type {Record<string, string>} */ ({ settings: "S", rules: "H" });
+
   /** Texts that are not redrawn with the state. */
   function applyLanguage() {
     const tr = t();
@@ -79,7 +82,9 @@ export function createController({ settings, seed, storage, instant = false, aut
     for (const element of document.querySelectorAll("[data-label]")) {
       const label = tr(/** @type {"round"} */ (element.getAttribute("data-label")));
       element.setAttribute("aria-label", label);
-      element.setAttribute("title", label);
+      const key = SHORTCUTS[/** @type {string} */ (element.getAttribute("data-label"))];
+      element.setAttribute("title", key ? `${label} (${key})` : label);
+      if (key) element.setAttribute("aria-keyshortcuts", key);
     }
     const toggle = document.getElementById("languageButton");
     if (toggle) {

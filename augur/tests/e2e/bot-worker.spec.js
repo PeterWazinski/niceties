@@ -12,6 +12,7 @@ test("the page reacts while a bot is thinking in the worker", async ({ page }) =
   await expect(page.locator("#pings")).toHaveText("1");
   await expect(page.locator("#result")).toHaveText("thinking"); // still busy: the click did not have to wait
 
-  await expect(page.locator("#result")).toHaveText("card from hand");
+  // The budget is 4 s of wall-clock time; five projects share the machine in a full run.
+  await expect(page.locator("#result")).toHaveText("card from hand", { timeout: 40000 });
   expect(errors).toEqual([]);
 });

@@ -262,26 +262,28 @@ Fortgeschritten und Experte sich unterscheiden.
 Zurückgestellt sind die Stile (H4–H6) und der Verfahrensvergleich mit Experten-Budget; die Stile bleiben
 im Spiel, gelten aber als nicht validiert. Bisherige Messungen: `reference/bot-profiling/`.
 
-- [ ] `tools/bot-eval.mjs`: N Partien mit festen Seeds, Sitzpositionen rotiert, Konfiguration
+- [x] `tools/bot-eval.mjs`: N Partien mit festen Seeds, Sitzpositionen rotiert, Konfiguration
   (Stufen/Stile/Varianten je Platz, Rundenzahl, Regelvarianten, Budget) per Kommandozeile; CSV je
   Partie/Runde/Spieler nach `tools/out/` (nicht eingecheckt)
-- [ ] `design/bot-eval.ipynb` (Python, pandas, scipy) nach dem Vorbild von Wizard `docs/bot_eval.ipynb`:
+- [x] `design/bot-eval.ipynb` (Python, pandas, scipy) nach dem Vorbild von Wizard `docs/bot_eval.ipynb`:
   Kennzahlen je Variante und Stufe, Tests für H1–H3 und H8, Diagramme; Ergebnisse im Notebook eingecheckt
-- [ ] Probelauf zur Bestimmung des nötigen Stichprobenumfangs
+- [x] Probelauf zur Bestimmung des nötigen Stichprobenumfangs
 - [x] **Verfahrensvergleich (H8) zuerst:** Varianten A–D bei gleichem Budget (Fortgeschritten) gegeneinander;
   Wahl der Variante für Fortgeschritten und Experte in `bots/profiles.js`, Begründung in dieser Datei
   (2026-12-20, 1000 Partien à 15 Runden, je Variante ein Sitz: **D** 294 Punkte, C 268, B 262, A 240;
   Siegquote 35 / 26 / 26 / 19 %; D gegen jede andere p < 10⁻⁷, C gegen B nicht unterscheidbar (p = 0,2).
   Daher `algorithm: "D"` für beide Stufen. Mit Experten-Budget nicht verglichen, zurückgestellt.)
-- [ ] Danach Hauptlauf für die Stufen (mindestens 500 Partien à 15 Runden je Vergleich)
-- [ ] Parameter in `bots/profiles.js` justieren, bis H1–H3 erfüllt sind; H7 dokumentieren
+- [x] Danach Hauptlauf für die Stufen (mindestens 500 Partien à 15 Runden je Vergleich)
+- [x] Parameter in `bots/profiles.js` justieren, bis H1–H3 erfüllt sind (Stufe „Fortgeschritten“ neu gebaut, siehe unten); H7 dokumentieren
   (Vergleich mit `reference/python-bot-baseline.md`)
-- [ ] Ergebnis-Zusammenfassung unten in dieser Datei (Abschnitt „Ergebnisse der Bot-Validierung“)
+- [x] Ergebnis-Zusammenfassung unten in dieser Datei (Abschnitt „Ergebnisse der Bot-Validierung“)
 
 Tests:
-- [ ] Unit: `bot-eval` mit 50 Partien à 3 Runden läuft, CSV hat die erwarteten Spalten, Experte erzielt
+- [x] Unit: `bot-eval` mit 50 Partien à 3 Runden läuft, CSV hat die erwarteten Spalten, Experte erzielt
   im Mittel mehr Punkte als Anfänger (fester Seed, deterministisch)
-- [ ] Hauptlauf und Notebook sind kein Teil des Gates, aber Voraussetzung für das Abhaken dieser Phase
+- [x] Hauptlauf und Notebook sind kein Teil des Gates, aber Voraussetzung für das Abhaken dieser Phase
+
+Gate grün am 2026-12-20: Unit-Tests, `typecheck`, E2E in allen fünf Projekten.
 
 Gate → Commit `Augur: Phase 6 – Statistische Bot-Validierung`.
 
@@ -527,7 +529,47 @@ Gate → Commit `Augur: Phase 13 – Stirnrunde und Hochformat`; danach Release 
 
 ## Ergebnisse der Bot-Validierung
 
-Wird in Phase 6 ausgefüllt.
+Stand 2026-12-20. Alle Läufe: 15 Runden, Geberregel an, feste Seeds, Sitze rotiert (jeder spielt jede Hand);
+Rohdaten und Auswertung in `design/bot-eval.ipynb` und `design/reference/bot-profiling/`.
+
+**Entscheidung des Nutzers:** Zwei Stufen, die sich kaum unterscheiden, werden nicht beide behalten. Eine
+Stufe wird so umgebaut, dass sie in der Mitte zwischen schwächster und stärkster liegt.
+
+**Erste Fassung (1000 Partien):** Anfänger 20, Fortgeschritten 301 und 299, Experte 319 Punkte. Experte
+gegen Fortgeschritten nur +19 Punkte (rund 6 %), Siegquote 41 gegen 33 %: zu nah beieinander, und der
+Abstand zum Anfänger (280 Punkte) war 15-mal so groß wie der zwischen den oberen beiden.
+
+**Umbau:** „Fortgeschritten“ ist jetzt eine Suche mit nur 20 Rollouts (Variante D, Fehlfarben, keine
+Endspielsuche) und heuristischer Ansage mit Rauschen 0,2. Eichung gegen drei Anfänger (Punkte des
+Kandidaten): reine Heuristik 0 (auch ohne Fehler und Rauschen), 3 Rollouts 86, 10 Rollouts 142, 14 Rollouts
+182, 20 Rollouts 202; Vergleichswerte alte Fortgeschrittene 306, Experte 326. Eine Heuristik allein reicht
+nicht für die Mitte, weil ihre Ansagen nur in 30 % der Fälle stimmen. Mit 12 Rollouts lag die Stufe am
+echten Tisch noch zu tief (140), mit 20 trifft sie die Mitte.
+
+**Ergebnis am Tisch Anfänger / Fortgeschritten / Experte / Fortgeschritten (400 Partien):**
+
+| Stufe | Punkte | Streuung | Siegquote | Trefferquote |
+|---|---|---|---|---|
+| Anfänger | 72 | 108 | 3 % | 36 % |
+| Fortgeschritten | 191 (zwei Sitze) | 111 | 19 % | 50 % |
+| Experte | 310 | 103 | 63 % | 67 % |
+
+- **H1** erfüllt: Experte − Fortgeschritten +120 Punkte (Welch p = 2·10⁻⁶⁴), Fortgeschritten − Anfänger
+  +119 (p = 5·10⁻⁶⁰); die Mitte liegt genau zwischen den Enden (191 gegen 191 als Mittelwert von 72 und 310).
+- **H2** erfüllt: Siegquote (Chi-Quadrat p < 10⁻¹³) und Trefferquote (p < 10⁻⁶⁸) trennen alle drei Paare.
+- **H3** erfüllt: Anfänger gegen drei Fortgeschrittene (600 Partien) gewinnt in 10,3 % der Partien
+  (99-%-Intervall 7,4–13,9 %, Grenze 15 %); 103 Punkte gegen 190.
+- **H7:** Die Python-Bots (12.600 Partien, ohne Geberregel) unterscheiden sich kaum: Siegquote
+  Fortgeschritten 36,2 %, Intermediate 34,5 %, Experte 34,2 % (Punkte 156 / 152 / 151); nur Anfänger
+  (22 %, 94 Punkte) und die Stile „vorsichtig“ und „angriffslustig“ fallen ab. Augurs Experte schlägt
+  die Fortgeschrittenen mit 63 % Siegquote deutlich; die Stufen trennen also besser als in der
+  Python-Version. Die Zahlen sind nur grob vergleichbar (Geberregel, Seeds, Besetzung).
+- **H8** (500 Rollouts, erste Fassung der Stufe): D 294 Punkte, C 268, B 262, A 240; D gewählt.
+- **Nicht geprüft:** Stile (H4–H6) und der Verfahrensvergleich mit Experten-Budget; die drei Stile sind im
+  Spiel, gelten aber als nicht validiert.
+- **Rechenzeit:** Fortgeschritten rund 5 ms je Entscheidung, Experte rund 1 s je Zug und Runde (Laptop);
+  Zeiten auf dem iPad folgen in Phase 12.
+
 
 ## Nach dem Release
 

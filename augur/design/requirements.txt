@@ -1,0 +1,7 @@
+# Python packages for design/bot-eval.ipynb (PRD 4.5); the game itself needs none.
+pandas
+scipy
+matplotlib
+nbformat
+nbconvert
+ipykernel

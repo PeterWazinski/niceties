@@ -34,3 +34,55 @@ when everything is green then commit and push.
 also always commit and push my scribble.txt file, it contains my notes with no relevance for you.
 
 if no questions then start
+
+
+
+**What to test locally**
+
+The dev server is running at http://localhost:4175/. Start it with `node tests/e2e/server.js` if it has stopped. Because of the offline cache, you may need to reload **twice** after a change. For a clean start, add `?seed=7`, which always deals the same game.
+
+1. **Table look:** open it in Chrome at full-screen size and in a narrower window.
+   - Do the player boxes, the trick in the middle, the hand at the bottom, and the info and scores on the side look right?
+   - Compare the Navy and Dark green themes (in the settings, or with `?theme=darkgreen`).
+   - Do the 15-card hands fit?
+   - This approves the screenshot baselines, the one phase 8 item still open.
+
+--> ok
+
+2. **A complete game:** play one with 3 rounds. It's the quickest way to find rule or flow errors.
+   - Is the bidding right, including the blocked number for the last bidder?
+   - Does a wizard turned up as trump with you dealing open the trump choice?
+   - Is the "must follow suit" hint correct?
+--> OK
+
+3. **Tie at the end:** all joint winners should be named. Your 220/220 case is fixed and covered by a test.
+--> didnt occur yet lets assume it is right
+
+4. **Settings and rules:** change each one (rounds, bot strength, dealer rule, "wizard leads", theme, language, speed).
+   - Do the rule changes apply from the next game, and theme, language and speed immediately?
+   - The "?" help should show the rules in both languages and mark the active variants.
+- Keys N, S and H should work.
+--> where are the keys explained, this is not part of the rules popup.
+
+5. **Resuming:** close the tab mid-game and reopen http://localhost:4175/ without `?seed`. 
+You should get "Fortsetzen / Neues Spiel", with your language and theme kept.
+6. **Bot strength:** play against beginner and expert. Does expert feel noticeably better, and is the thinking time acceptable on your laptop?
+7. **Offline:** in Chrome DevTools (Network → Offline), reload and play a few tricks.
+
+8. **Card art:** look at the two-colour deck, the dark-blue court cards and your drawn hats.
+--> beautiful
+
+**Needs the iPad**
+- Open `http://192.168.178.70:4175/` on the iPad in Safari. Play a game and check the layout in landscape.
+- Installing to the Home Screen and flight-mode offline only work over HTTPS, so they need GitHub Pages, i.e. after a push.
+- Whether the bot worker works offline on a real iPad is exactly what the Phase 12 checklist is meant to settle.
+
+**Push decision:** once your local test is OK, tell me to push the phase 7–11 commit.
+
+
+--------------
+
+If you actually want "the first suit card played decides trump" when a wizard is turned up, 
+that is a different rule. I'd add it as a setting (for example 
+"Trump after a wizard: dealer chooses / first suit card decides") with 
+the current rule as the default, plus PRD, rules text and tests. Tell me if you want that.

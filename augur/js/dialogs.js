@@ -252,6 +252,7 @@ export function createDialogs({ t, lang, onResume }) {
         (v) => ({ theme: /** @type {Settings["theme"]} */ (v) })),
       select("language", tr("language"), ["de", "en"], (v) => (v === "de" ? "Deutsch" : "English"), lang(),
         (v) => ({ language: /** @type {Language} */ (v) })),
+      el("p", { class: "note" }, tr("keys")),
       el("section", { class: "credits" }, el("h3", {}, tr("credits")),
         el("p", {}, `${tr("creditsCards")} `,
           el("a", { href: "https://creativecommons.org/publicdomain/zero/1.0/", target: "_blank", rel: "noopener" }, "CC0 1.0"), ": ",

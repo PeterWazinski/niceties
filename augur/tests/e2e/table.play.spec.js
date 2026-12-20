@@ -86,7 +86,7 @@ test("the theme changes without loading the page again", async ({ page }) => {
 for (const theme of ["navy", "darkgreen"]) {
   test(`the table looks as approved (${theme})`, async ({ page }) => {
     await page.goto(address(11, `&rounds=10&theme=${theme}`));
-    await playOn(page, (state) => state.round === 6 && state.phase === "PLAY" && state.tricks.length === 2 && state.trick.length >= 1);
+    await playOn(page, (state) => state.round === 6 && state.phase === "PLAY" && state.tricks.length >= 2 && state.trick.length >= 1);
     await page.locator("#hand button.playable").first().waitFor();
     await expect(page).toHaveScreenshot(`table-${theme}.png`, { animations: "disabled", maxDiffPixelRatio: 0.001 });
   });

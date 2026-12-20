@@ -184,3 +184,11 @@ test("a new bot speed applies to the running game", async ({ page }) => {
   await expect(page.locator("#bidDialog")).toBeVisible();
   expect(Date.now() - start).toBeLessThan(4500);
 });
+
+test("the keyboard shortcuts are explained in the settings and on the buttons", async ({ page }) => {
+  await page.goto(address(1, "&lang=de"));
+  await expect(page.locator("#settingsButton")).toHaveAttribute("title", "Einstellungen (S)");
+  await expect(page.locator("#helpButton")).toHaveAttribute("title", "Regeln (H)");
+  await page.keyboard.press("s");
+  await expect(page.locator("#settingsDialog")).toContainText("N neues Spiel · S Einstellungen · H Regeln");
+});
