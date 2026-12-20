@@ -74,12 +74,13 @@ entsteht. Die Python-App läuft dafür lokal auf dem Laptop.
   JSON mit Geber, Deal, Trumpfkarte und gewähltem Trumpf, Ansagen, gespielten Karten in Reihenfolge,
   Stichgewinnern, Punkten → `augur/tests/fixtures/traces/`. Karten in einem neutralen Format
   (`{suit, rank}` bzw. `wizard`/`jester`), damit Augur sie ohne Python liest
-- [ ] Bot-Vergleichswerte: Import in `docs/bot_eval.ipynb` korrigieren (`tests.core.test_bot_performance`
+- [x] Bot-Vergleichswerte: Import in `docs/bot_eval.ipynb` korrigieren (`tests.core.test_bot_performance`
   statt `tests.test_bot_performance`), `scripts/evaluate_bots.py --round-robin --games 100 --rounds 15`
   laufen lassen; Ergebnis (Siegquote, Durchschnittspunkte, Ansagen je Profil, Rechner, Zeitbudget) in
   `augur/design/reference/python-bot-baseline.md`. Die Änderungen am Wizard-Repo werden dort committet,
   nicht in `niceties`
-  (Offen: der Lauf mit `tools/reference/run_baseline.py` läuft noch; Import im Wizard-Repo korrigiert, Commit `181a341`)
+  (2026-12-20: 12 600 Spiele in 2,3 h mit `tools/reference/run_baseline.py`; Import im Wizard-Repo korrigiert,
+  Commit `181a341`)
 
 Tests:
 - [x] Die Trace-Dateien sind gültiges JSON und vollständig (ein kleines Prüfskript, Teil von Phase 2 als
