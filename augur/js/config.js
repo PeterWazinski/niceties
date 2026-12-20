@@ -14,6 +14,8 @@ export const LEVEL_OPTIONS = Object.freeze(["beginner", "intermediate", "expert"
 export const WIZARD_LEAD_OPTIONS = Object.freeze(["nextSuit", "free"]);
 /** @type {readonly BotSpeed[]} */
 export const SPEED_OPTIONS = Object.freeze(["slow", "normal", "fast"]);
+/** Least time a bot move takes, in ms. Tests may use 0 ("instant"). @type {Readonly<Record<BotSpeed, number>>} */
+export const BOT_DELAYS = Object.freeze({ slow: 2000, normal: 1000, fast: 400 });
 /** @type {readonly Theme[]} */
 export const THEME_OPTIONS = Object.freeze(["navy", "darkgreen"]);
 

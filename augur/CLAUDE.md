@@ -17,8 +17,10 @@ auch hier.
 
 ## Stand (2026-12-20)
 
-Phasen 0–3 sind umgesetzt (Referenzen, Gerüst, Kernlogik, Spielablauf); den genauen Stand zeigt
-[design/implementation.md](design/implementation.md). **Nächster Schritt: Phase 4** – heuristische Bots.
+Phasen 0–5 sind umgesetzt (Referenzen, Gerüst, Kernlogik, Spielablauf, heuristische Bots,
+Suchverfahren A–D mit Web Worker); den genauen Stand zeigt
+[design/implementation.md](design/implementation.md). **Nächster Schritt: Phase 6** – Bot-Simulator und
+Validierung.
 Gearbeitet wird auf dem Windows-Laptop in VS Code (`augur.code-workspace` öffnen).
 
 ## Verbindliche Vorgaben des Nutzers

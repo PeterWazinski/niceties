@@ -204,41 +204,51 @@ Gate → Commit `Augur: Phase 4 – Heuristische Bots`.
 
 Ziel: PRD 4.2, 4.4 und 4.6 – austauschbare Suchverfahren für Fortgeschritten und Experte.
 
-- [ ] Gemeinsame Bausteine in `bots/search/`: `determinize.js` (eindeutige Karten-IDs, Fehlfarben),
+- [x] Gemeinsame Bausteine in `bots/search/`: `determinize.js` (eindeutige Karten-IDs, Fehlfarben),
   `inference.js` (Gewichtung der Welten nach Ansagen, `none` / `voids` / `voids+bids`), `rollout.js`
   (ansagebewusste Rollout-Politik für alle Spieler), `evaluate.js` (Belohnung binär oder punktebasiert;
   Rundenende über die Zahl gespielter Stiche)
-- [ ] Schnittstelle `chooseCard(view, profile, rng)` mit Auswahl über `play.algorithm`; Budget als
+- [x] Schnittstelle `chooseCard(view, profile, rng)` mit Auswahl über `play.algorithm`; Budget als
   Rollout-Anzahl, harte Zeitgrenze nur als Schutz
-- [ ] **Variante A** (`bots/search/pimc.js`): Port des Python-Verfahrens – UCB über die eigenen Karten,
+- [x] **Variante A** (`bots/search/pimc.js`): Port des Python-Verfahrens – UCB über die eigenen Karten,
   heuristische Rollouts
-- [ ] **Variante B**: A mit Inferenz; **Ansage per Simulation** (`bid.method = simulate`): für jeden
+- [x] **Variante B**: A mit Inferenz; **Ansage per Simulation** (`bid.method = simulate`): für jeden
   Ansagewert Welten durchspielen, beste erwartete Punktzahl wählen
-- [ ] **Variante C** (`bots/search/endgame.js`): exakte Mehrspieler-Suche je Welt ab
+- [x] **Variante C** (`bots/search/endgame.js`): exakte Mehrspieler-Suche je Welt ab
   `play.endgameCards` Karten je Hand (jeder Spieler maximiert seine Rundenpunkte; Zugsortierung,
   Transpositionstabelle), darüber Rollouts wie B
-- [ ] **Variante D** (`bots/search/ismcts.js`): Single-Observer-IS-MCTS mit echtem mehrstufigen Baum,
+- [x] **Variante D** (`bots/search/ismcts.js`): Single-Observer-IS-MCTS mit echtem mehrstufigen Baum,
   gleiche Inferenz- und Ansage-Bausteine wie B
-- [ ] Kompakte Datenstrukturen (Karten als Integer, Hände als Bitmasken oder Typed Arrays)
-- [ ] `bots/bot.worker.js` + `bots/bot-client.js`: Berechnung im Worker; im Testmodus synchron im
+- [x] Kompakte Datenstrukturen (Karten als Integer, Hände als Bitmasken oder Typed Arrays)
+  (umgesetzt: Karten als Integer, Nachschlagetabellen als Typed Arrays, Hände als Integer-Arrays – das
+  genügt für das Budget, siehe Messwerte; keine Bitmasken)
+- [x] `bots/bot.worker.js` + `bots/bot-client.js`: Berechnung im Worker; im Testmodus synchron im
   Hauptthread aufrufbar
-- [ ] Bot-Tempo: Pause zwischen Bot-Zügen (langsam/normal/schnell; „sofort“ nur als Testhaken)
+- [x] Bot-Tempo: Pause zwischen Bot-Zügen (langsam/normal/schnell; „sofort“ nur als Testhaken)
 
 Tests:
-- [ ] Unit: Determinisierung verteilt alle unbekannten Karten, gibt jedem Gegner die richtige Anzahl und
+- [x] Unit: Determinisierung verteilt alle unbekannten Karten, gibt jedem Gegner die richtige Anzahl und
   beachtet Fehlfarben (Gegner ohne Herz erhält kein Herz)
-- [ ] Unit: Zauberer/Narren werden in der Determinisierung an Gegner verteilt, auch wenn der Bot einen hält
+- [x] Unit: Zauberer/Narren werden in der Determinisierung an Gegner verteilt, auch wenn der Bot einen hält
   (Regressionstest zum Python-Fehler)
-- [ ] Unit: Inferenz gewichtet Welten nach Ansagen (Spieler mit Ansage 0 hält seltener Zauberer)
-- [ ] Unit: Endspielsuche liefert in kleinen, von Hand nachgerechneten Stellungen den richtigen Wert und Zug
-- [ ] Unit: alle vier Varianten wählen in eindeutigen Endspiel-Stellungen den einzig richtigen Zug und
+- [x] Unit: Inferenz gewichtet Welten nach Ansagen (Spieler mit Ansage 0 hält seltener Zauberer)
+- [x] Unit: Endspielsuche liefert in kleinen, von Hand nachgerechneten Stellungen den richtigen Wert und Zug
+- [x] Unit: alle vier Varianten wählen in eindeutigen Endspiel-Stellungen den einzig richtigen Zug und
   spielen nur erlaubte Karten
-- [ ] Unit: Ansage per Simulation sagt mit einer Hand aus vier Zauberern in Runde 4 „4“ an, mit vier
+- [x] Unit: Ansage per Simulation sagt mit einer Hand aus vier Zauberern in Runde 4 „4“ an, mit vier
   Narren „0“
-- [ ] Unit: gleicher Seed und gleiches Budget → gleiche Entscheidung (jede Variante)
-- [ ] Unit (Leistung): je Variante ein Experte-Zug in der 15. Runde unter einer großzügigen Zeitgrenze
+- [x] Unit: gleicher Seed und gleiches Budget → gleiche Entscheidung (jede Variante)
+- [x] Unit (Leistung): je Variante ein Experte-Zug in der 15. Runde unter einer großzügigen Zeitgrenze
   auf dem Laptop; Werte festgehalten, iPad-Werte in Phase 12; daraus Startwert für `play.endgameCards`
-- [ ] E2E: während ein Bot rechnet, reagiert die Seite (Einstellungsdialog öffnet sich)
+- [x] E2E: während ein Bot rechnet, reagiert die Seite (geprüft mit der Testseite
+  `tests/e2e/bot-harness.html`; es gibt noch keinen Einstellungsdialog – diese Prüfung folgt in Phase 9)
+
+Messwerte (Laptop, 2026-12-20, während nebenher der Vergleichslauf der Python-Bots lief, also eher zu
+hoch): Experte-Zug in Runde 15 mit 4000 Rollouts A 273 ms, B 293 ms, C 319 ms, D 339 ms. Exakte Suche
+in Runde 8 mit 200 Welten, Median/Maximum: 2 Karten 51/102 ms, 3 Karten 0,7/1,2 s, 4 Karten 34/45 s.
+Daraus `play.endgameCards = 3`.
+
+Gate grün am 2026-12-20: Unit-Tests, `typecheck`, E2E in allen fünf Projekten.
 
 Gate → Commit `Augur: Phase 5 – Suchverfahren`.
 
@@ -350,6 +360,7 @@ Ziel: PRD 3.3, 3.4, 3.7, 3.8, 5.1 – das Spiel ist vollständig bedienbar.
 - [ ] Stichübersicht, „Spiel läuft – fortsetzen oder neu?“
 - [ ] Tastenkürzel am Desktop: N = neues Spiel, S = Einstellungen
 - [ ] Barrierefreiheit von Anfang an: Rollen und Beschriftungen für Karten und Dialoge, Fokusführung
+- [ ] E2E (aus Phase 5): während ein Bot rechnet, öffnet sich der Einstellungsdialog
 
 Tests:
 - [ ] E2E: ein Spiel mit 3 Runden komplett von Hand gespielt (Ansage, Karten, Rundenende, Spielende,

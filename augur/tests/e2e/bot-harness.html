@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bot worker harness (tests only)</title>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <button id="think">think</button>
+  <button id="ping">ping</button>
+  <p id="pings">0</p>
+  <p id="result"></p>
+  <script type="module">
+    import { createBotClient } from "../../js/bots/bot-client.js";
+    import { botSeed } from "../../js/bots/bot.js";
+    import { profileFor } from "../../js/bots/profiles.js";
+    import { playerView } from "../../js/bots/view.js";
+    import { placeholderAction } from "../../js/bots/placeholder.js";
+    import { apply, createGame, currentPlayer } from "../../js/state.js";
+    import { DEFAULT_SETTINGS } from "../../js/config.js";
+
+    // The first card decision of round 8, with a budget that takes a while on every device.
+    let state = createGame(DEFAULT_SETTINGS, 1);
+    while (!(state.round === 8 && state.phase === "PLAY")) state = apply(state, placeholderAction(state));
+    const player = currentPlayer(state);
+    const profile = profileFor("expert", "balanced");
+    profile.play.rollouts = 1e9;
+    profile.play.timeLimitMs = 4000;
+
+    const client = createBotClient();
+    const result = document.getElementById("result");
+    document.getElementById("think").addEventListener("click", async () => {
+      result.textContent = "thinking";
+      const card = await client.decide("card", playerView(state, player), profile, botSeed(state, player, "card"));
+      result.textContent = state.hands[player].includes(card) ? "card from hand" : "wrong " + card;
+    });
+    let pings = 0;
+    document.getElementById("ping").addEventListener("click", () => {
+      document.getElementById("pings").textContent = String(++pings);
+    });
+  </script>
+</body>
+</html>
