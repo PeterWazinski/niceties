@@ -1,0 +1,173 @@
+/** Draws the table from the game state (PRD 5.1). No rules and no decisions here. */
+/** @import { CardId, GameState, Language, PlayerId, Theme } from "./types" */
+import { cardSvg } from "./cardart.js";
+import { isJester, isWizard, rankOf, suitOf } from "./cards.js";
+import { HUMAN, PLAYERS } from "./config.js";
+import { legalCards, leadSuit } from "./rules.js";
+import { SEAT_STYLES } from "./bots/profiles.js";
+
+/** @typedef {ReturnType<typeof import("./i18n.js").translator>} Translate */
+
+export const SUIT_SIGNS = Object.freeze({ spades: "♠", hearts: "♥", diamonds: "♦", clubs: "♣" });
+
+/** @param {string} tag @param {Record<string, string>} [attributes] @param {(Node | string)[]} children */
+export function el(tag, attributes = {}, ...children) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  element.append(...children);
+  return element;
+}
+
+const pictures = new Map();
+/** @param {CardId} card @param {Language} lang */
+function picture(card, lang) {
+  const key = `${lang}${card}`;
+  if (!pictures.has(key)) pictures.set(key, "data:image/svg+xml," + encodeURIComponent(cardSvg(card, { lang })));
+  return el("img", { src: pictures.get(key), alt: "", draggable: "false" });
+}
+
+/** @param {CardId} card @param {Translate} t */
+export function cardName(card, t) {
+  if (isWizard(card)) return t("wizard");
+  if (isJester(card)) return t("jester");
+  const rank = /** @type {number} */ (rankOf(card));
+  const rankName = rank > 10 ? t(/** @type {"rank11"} */ (`rank${rank}`)) : String(rank);
+  return t("suitCard", { suit: t(/** @type {"spades"} */ (suitOf(card))), rank: rankName });
+}
+
+/** @param {CardId} card @param {Language} lang @param {Translate} t */
+export const cardElement = (card, lang, t) =>
+  el("span", { class: "card", role: "img", "aria-label": cardName(card, t), "data-card": String(card) }, picture(card, lang));
+
+/** @param {PlayerId} player @param {Translate} t */
+export const playerName = (player, t) => (player === HUMAN ? t("you") : t("bot", { n: player }));
+
+/** @param {string} id */
+const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
+
+/** @param {(card: CardId) => void} onCard called when a card of the own hand is tapped */
+export function createView(onCard) {
+  /** Keeps the card elements of the hand, so that focus survives a redraw. */
+  let handKey = "";
+  const slots = Array.from({ length: PLAYERS }, (_, player) => byId(`slot${player}`));
+
+  byId("hand").addEventListener("click", (event) => {
+    const button = /** @type {HTMLElement} */ (event.target).closest("button[data-card]");
+    if (button) onCard(Number(button.getAttribute("data-card")));
+  });
+
+  /** @param {GameState} state @param {Translate} t @param {Language} lang */
+  function hand(state, t, lang) {
+    const cards = sortHand(state.hands[HUMAN]);
+    const container = byId("hand");
+    const key = lang + cards.join();
+    if (key !== handKey) {
+      handKey = key;
+      container.replaceChildren(...cards.map((card) =>
+        el("button", { type: "button", class: "card", "data-card": String(card), "aria-label": cardName(card, t) }, picture(card, lang))));
+    }
+    const choosing = state.phase === "PLAY" && (state.leader + state.trick.length) % PLAYERS === HUMAN;
+    const legal = choosing ? legalCards(state, HUMAN, state.settings) : [];
+    for (const button of container.children) {
+      const playable = choosing && legal.includes(Number(button.getAttribute("data-card")));
+      button.classList.toggle("playable", playable);
+      button.classList.toggle("dim", choosing && !playable);
+      button.setAttribute("aria-disabled", String(!playable));
+    }
+  }
+
+  /** @param {GameState} state @param {Translate} t @param {Language} lang */
+  function trick(state, t, lang) {
+    // After the last trick of a round it stays visible behind the result.
+    const over = state.phase === "ROUND_DONE" || state.phase === "GAME_OVER";
+    const plays = over ? state.tricks.at(-1)?.plays ?? [] : state.trick;
+    byId("trick").className = "trick";
+    slots.forEach((slot, player) => {
+      const card = plays.find((play) => play.player === player)?.card;
+      const key = card === undefined ? "" : `${lang}${card}`;
+      if (slot.dataset.key === key) return; // no second animation for a card that is already there
+      slot.dataset.key = key;
+      slot.replaceChildren(...(card === undefined ? [] : [cardElement(card, lang, t)]));
+    });
+  }
+
+  /** @param {GameState} state @param {PlayerId} player @param {Translate} t */
+  function seat(state, player, t) {
+    const bid = state.bids[player];
+    const won = state.tricksWon[player];
+    const boxes = Array.from({ length: Math.max(state.round, won) }, (_, i) => {
+      const beyond = bid !== null && i >= bid;
+      const mark = i < won ? (beyond ? "✗" : "✓") : "";
+      return el("span", { class: ["box", beyond ? "beyond" : "", i < won ? "taken" : ""].join(" ").trim() }, mark);
+    });
+    const style = player === HUMAN ? "" : ` · ${t(SEAT_STYLES[player])}`;
+    const name = el("div", { class: "name" }, playerName(player, t) + style);
+    if (state.dealer === player) name.append(el("span", { class: "dealer", title: t("dealer") }, t("dealer")));
+    byId(`seat${player}`).replaceChildren(
+      name,
+      el("div", { class: "boxes", "aria-hidden": "true" }, ...boxes),
+      el("div", { class: "count", "aria-label": bid === null ? t("wonNoBid") : t("won", { won, bid }) },
+        `${won} / ${bid ?? t("none")}`),
+    );
+  }
+
+  /** @param {GameState} state @param {Translate} t @param {Language} lang */
+  function info(state, t, lang) {
+    byId("round").textContent = t("round", { n: state.round, of: state.settings.rounds });
+    const trumpName = state.trump ? `${SUIT_SIGNS[state.trump]} ${t(state.trump)}` : t("noTrump");
+    const trumpCard = state.trumpCard === null ? [] : [cardElement(state.trumpCard, lang, t)];
+    byId("trump").replaceChildren(...trumpCard, el("div", { class: "suit-name" }, state.phase === "CHOOSE_TRUMP" ? t("none") : trumpName));
+    const led = leadSuit(state.trick, state.settings);
+    byId("led").textContent = led ? `${SUIT_SIGNS[led]} ${t(led)}` : t("none");
+    const sum = state.bids.reduce((/** @type {number} */ total, bid) => total + (bid ?? 0), 0);
+    byId("bidSum").textContent = t("bidSumValue", { sum, round: state.round });
+  }
+
+  /** @param {GameState} state @param {Translate} t */
+  function scores(state, t) {
+    const head = el("tr", {}, el("th", {}, "#"), ...[0, 1, 2, 3].map((p) => el("th", {}, playerName(p, t))));
+    const running = [0, 0, 0, 0];
+    const rows = Array.from({ length: state.settings.rounds }, (_, i) => {
+      const result = state.history[i];
+      const cells = [0, 1, 2, 3].map((p) => {
+        if (result) running[p] += result.points[p];
+        return el("td", {}, result ? String(running[p]) : "");
+      });
+      const current = i + 1 === state.round && state.phase !== "GAME_OVER";
+      return el("tr", current ? { class: "now" } : {}, el("td", {}, String(i + 1)), ...cells);
+    });
+    const foot = el("tr", {}, el("td", {}, "Σ"), ...state.totals.map((total) => el("td", {}, String(total))));
+    byId("score").replaceChildren(el("thead", {}, head), el("tbody", {}, ...rows), el("tfoot", {}, foot));
+  }
+
+  return {
+    /** @param {GameState} state @param {{ t: Translate, lang: Language, status: string, turn: PlayerId | null }} options */
+    render(state, { t, lang, status, turn }) {
+      info(state, t, lang);
+      byId("status").textContent = status;
+      for (let player = 0; player < PLAYERS; player++) {
+        seat(state, player, t);
+        byId(`seat${player}`).classList.toggle("turn", turn === player);
+      }
+      trick(state, t, lang);
+      hand(state, t, lang);
+      scores(state, t);
+    },
+    /** Lets the finished trick move to its winner. @param {PlayerId} winner */
+    sweep: (winner) => byId("trick").classList.add(`to${winner}`),
+    /** @param {Theme} theme */
+    setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+    },
+  };
+}
+
+/** Black and red suits take turns in the hand: spades, hearts, clubs, diamonds. */
+const SUIT_PLACE = [0, 1, 3, 2];
+
+/** Wizards first, then by suit from high to low, jesters last. @param {readonly CardId[]} cards */
+export function sortHand(cards) {
+  const key = (/** @type {CardId} */ card) =>
+    (isWizard(card) ? -1 : isJester(card) ? 99 : SUIT_PLACE[Math.floor(card / 13)] * 20 + 14 - card % 13);
+  return [...cards].sort((a, b) => key(a) - key(b));
+}

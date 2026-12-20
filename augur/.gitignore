@@ -4,3 +4,4 @@ playwright-report/
 .ipynb_checkpoints/
 __pycache__/
 tools/out/*.csv
+.venv/

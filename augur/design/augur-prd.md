@@ -61,7 +61,7 @@ Einstellungen umschaltbar.
 
 | Regelpunkt | Referenzregel (AMIGO 02454) | Bisherige Wizard-App | Augur |
 |---|---|---|---|
-| Kartensatz | 52 Zahlenkarten 1–13 in vier Farben (Gelb, Rot, Grün, Blau), 4 Zauberer, 4 Narren | französisches Blatt 2–A (♣♦♥♠), 4 Zauberer, 4 Narren | vierfarbiges französisches Blatt 2–10, B, D, K, Ass; 4 Zauberer, 4 Narren (5.4, Entscheidung F1) |
+| Kartensatz | 52 Zahlenkarten 1–13 in vier Farben (Gelb, Rot, Grün, Blau), 4 Zauberer, 4 Narren | französisches Blatt 2–A (♣♦♥♠), 4 Zauberer, 4 Narren | zweifarbiges französisches Blatt 2–10, B, D, K, Ass; 4 Zauberer, 4 Narren (5.4, Entscheidung F1) |
 | Rundenzahl | 3 Spieler 20, 4 Spieler 15, 5 Spieler 12, 6 Spieler 10 | einstellbar 3/10/15, Standard 10 bei 4 Spielern | Einstellung 3 / 10 / 15 Runden, Standard 10 |
 | Austeilen | Runde n: n Karten je Spieler; Geber wechselt im Uhrzeigersinn | wie Referenz; erster Geber zufällig | wie Referenz |
 | Trumpf | oberste Restkarte: Zahlenkarte → ihre Farbe; Narr → kein Trumpf; letzte Runde → kein Trumpf | letzte Runde des Spiels immer ohne Trumpf, auch bei 3 oder 10 Runden | wie bisher: die letzte Runde des Spiels ist immer ohne Trumpf, auch bei 3 oder 10 Runden (Entscheidung F12); bei 15 Runden deckt sich das mit der Referenz |
@@ -262,6 +262,8 @@ Python-Version die Suche über Zeit (im Notebook 10 ms je Zug), die Ergebnisse h
 2. **Auswertung** in einem Jupyter-Notebook `augur/design/bot-eval.ipynb` (Python, pandas, scipy), nach
    dem Vorbild von `bot_eval.ipynb`. Läuft auf dem Laptop; Ergebnisse (Tabellen, Diagramme) werden im
    Notebook mit eingecheckt. Der Simulator selbst bleibt ohne Python-Abhängigkeit.
+**Umfang für Release 1 (2026-12-20):** validiert werden die drei Stufen (H1–H3, dazu H7 und für die
+   Verfahrenswahl H8). H4–H6 zu den Stilen sind zurückgestellt.
 3. **Zu belegende Hypothesen** (Signifikanzniveau 1 %, Mindestumfang je Vergleich 500 Partien à
    15 Runden; der genaue Umfang wird nach einem Probelauf über die Streuung festgelegt):
 
@@ -370,7 +372,7 @@ nach WCAG AA geprüft (axe-core wie bei Sudoku).
   Bildkarten stammen aus den SVG-Karten von Adrian Kennard („RevK“), <https://www.me.uk/cards/>, Lizenz
   CC0. Die Bildkarten sind laut Autor von einem gemeinfreien Piquet-Blatt von Goodall & Son (um 1870)
   nachgezeichnet. Verwendet wird die Variante mit **einfachem Pik-Ass**. Angepasst werden: Umfärbung auf das
-  vierfarbige Blatt, Eckzeichen B/D/K/A im deutschen bzw. J/Q/K/A im englischen Spiel (Buchstaben als
+  zweifarbige Blatt, Eckzeichen B/D/K/A im deutschen bzw. J/Q/K/A im englischen Spiel (Buchstaben als
   eigene Pfade), Kartenmaße und Rahmen passend zum Layout. Nennung freiwillig, aber gewünscht vom Autor:
   unter „Credits“ (9.2).
 - Vor der Übernahme prüfen: Lizenzangabe auf der Download-Seite und in den Dateien (der Eintrag beruht auf
@@ -381,26 +383,21 @@ nach WCAG AA geprüft (axe-core wie bei Sudoku).
   eindeutig zu lesen. Augur übernimmt die Idee: Jede der vier Zauberer- und Narrenkarten trägt die Farbe bzw. das
   Symbol einer der vier Farben, rein als Gestaltung. Zusätzlich zu den Bildkarten bekommen auch
   Zauberer und Narren ein Bild (Entscheidung F1a), ohne Anlehnung an die AMIGO-Illustrationen:
-  - **Hut-Symbole (Entscheidung 2026-12-20):** Zauberer zeigen einen Zaubererhut, Narren eine
-    Narrenkappe als zentrales Motiv. Dazu kommen Gestaltungsfarbe und Farbsymbol der jeweiligen Karte.
-  - **Quelle:** bevorzugt [game-icons.net](https://game-icons.net) (SVG, Lizenz CC BY 3.0, Weitergabe
-    erlaubt, Namensnennung des Autors nötig). Es gibt viele Hut-Icons; ausgewählt wird nach
-    **Stilverträglichkeit mit den RevK-Karten** (Linienstärke, Detailgrad, Wirkung neben den Figuren von
-    1870) auf einem Probebogen. Beide Hüte möglichst aus derselben Quelle und vom selben Autor. Andere
-    Quellen nur mit einer Lizenz, die Bearbeitung und Weitergabe erlaubt (CC0, CC BY). Passt nichts,
-    werden die Hüte selbst gezeichnet. Flaticon ist **nicht** vorgesehen:
-    Dessen Bedingungen untersagen die Weitergabe der Inhalte, und der Quellcode von Augur liegt in einem
-    öffentlichen Repo (9.2).
+  - **Hut-Symbole (Entscheidung 2026-12-20, F19):** Zauberer zeigen einen Zaubererhut, Narren eine
+    Narrenkappe als zentrales Motiv, dazu das Farbsymbol der jeweiligen Karte. Beide sind **eigene
+    Zeichnungen** im Stil der Bildkarten (schwarze Kontur, goldene Verzierung, Kartenfarbe). Die
+    ebenfalls vorgelegten Symbole von game-icons.net wurden auf dem Kartenbogen verworfen.
   - Buchstabe in den Ecken und gut sichtbar im Bild: **Z / N** im deutschen, **W / J** im englischen
     Spiel. Alles als SVG.
 - Kartenrückseite: eigenes Motiv (für den verdeckten Stapel und die Stirnrunde), im Stil passend zu den
   RevK-Karten.
 - **Alle Figuren- und Sonderkarten haben ein Bild** (Vorgabe des Nutzers, 2026-12-20): Bube, Dame, König
   (RevK) sowie Zauberer und Narren (Hut-Symbole). Keine Karte besteht nur aus Text.
-- **Blatt (Entscheidung F1):** vierfarbiges französisches Blatt – Pik schwarz, Herz rot, Karo blau,
-  Kreuz grün (übliche Zuordnung im Turnier-Bridge; die genauen Farbtöne legt das Redesign fest). Werte 2–10,
-  Bube, Dame, König, Ass; Ass ist die höchste Karte. Bildkarten von RevK (siehe oben).
-  Die vier Farben passen auch zu den vier farbigen Zauberer- und Narrenkarten.
+- **Blatt (Entscheidung F1, geändert durch F20):** französisches Blatt in zwei Farben – Pik und Kreuz
+  schwarz, Herz und Karo rot. Werte 2–10, Bube, Dame, König, Ass; Ass ist die höchste Karte. Bildkarten
+  von RevK (siehe oben); ihre Gewänder behalten die klassischen Farben Rot, Blau und Gold, das Blau jedoch dunkler
+  (`#17377A` statt `#4444FF`, das lila wirkte; Wahl des Nutzers aus zwei Proben). Zauberer und
+  Narren tragen je eines der vier Farbsymbole.
 
 ### 5.5 Sprache
 
@@ -522,10 +519,9 @@ traditionelle Name dieser Spielfamilie). Die Belege dazu stammen aus der Websuch
 - Geprüfte Alternativen (Stand 2026-12-20): Byron Knoll (CC0, aber Pik-Ass unklarer Herkunft), David
   Bellot „SVG-cards“ (LGPL 2.1, Pariser Bild), Heratexx „Classic 4-Color Poker Deck“ (CC0, vierfarbig,
   nach Seitenbeschreibung vermutlich ohne Figuren), Kenney „Playing Cards Pack“ (CC0, Pixel-Stil).
-- **Fremde Icons (Hut-Symbole):** nur unter einer Lizenz, die Bearbeitung und Weitergabe erlaubt;
-  bevorzugt game-icons.net (CC BY 3.0). Pflichten: Autor und Quelle nennen, Lizenz verlinken, Änderungen
-  kenntlich machen (z. B. „verändert: Farbe, Farbsymbol, Buchstabe ergänzt“). Die Nennung erscheint in den
-  Einstellungen unter **„Credits“**, in `augur/assets/LICENSES.md` und im `augur/README.md`.
+- **Fremde Icons:** werden nicht verwendet (F19). Falls später doch: nur unter einer Lizenz, die
+  Bearbeitung und Weitergabe erlaubt, mit Nennung unter „Credits“, in `augur/assets/LICENSES.md` und im
+  `augur/README.md`.
 - Flaticon wurde geprüft und verworfen: Die kostenlose Lizenz verlangt Namensnennung, erlaubt Bearbeitung,
   untersagt aber die Weitergabe der Inhalte (Nutzungsbedingungen Abschnitt 8.3, gelesen am 2026-12-20);
   das verträgt sich schlecht mit einem öffentlichen Repo. Laut Preisseite gibt es SVG zudem nur mit
@@ -562,7 +558,7 @@ Hochformat auf dem iPad (5.2) bilden die letzte Entwicklungsphase von Release 1.
 
 ## 12. Offene Fragen
 
-Keine. Alle Fragen F1–F18 sind entschieden (13).
+Keine. Alle Fragen F1–F20 sind entschieden (13).
 
 ## 13. Entscheidungen
 
@@ -590,6 +586,8 @@ Keine. Alle Fragen F1–F18 sind entschieden (13).
 | 2026-12-20 | F16 Stichanzeige | Querformat: Kästchen, Runden 1–10 gleich groß, 11–15 schmaler, keine Info-Blase. Hochformat: Info-Blase statt Kästchen |
 | 2026-12-20 | F18 Hochformat | Spielbares Hochformat auf dem iPad in Phase 13 (Release 1), nicht erst in Release 2 |
 | 2026-12-20 | F17 Grundaufteilung | Tisch in der Mitte, Hand unten, Rundeninfo links, Punkte rechts |
+| 2026-12-20 | F19 Hüte | Selbst gezeichnete Hüte für Zauberer und Narren; game-icons.net verworfen |
+| 2026-12-20 | F20 Kartenfarben | Zweifarbig: Kreuz schwarz wie Pik, Karo rot wie Herz; ersetzt das vierfarbige Blatt aus F1 |
 | 2026-12-19 | F14 Stile | Drei Spielstile je Stufe bei gleicher Stärke; statistische Validierung wie in der Python-Version (4.5) |
 
 ## 14. Quellen

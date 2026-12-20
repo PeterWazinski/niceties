@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Augur – Kartenbogen</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { margin: 0; padding: 20px; font: 15px system-ui, sans-serif; background: #0f1d38; color: #fff; }
+    body.darkgreen { background: #0e2e20; }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    h2 { margin: 22px 0 8px; font-size: 16px; }
+    label { margin-right: 18px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .row img { width: var(--card, 96px); height: auto; }
+  </style>
+</head>
+<body>
+  <h1>Augur – Kartenbogen</h1>
+  <form id="options">
+    <label>Sprache <select name="lang"><option value="de">Deutsch</option><option value="en">English</option></select></label>
+    <label>Thema <select name="theme"><option value="navy">Navy</option><option value="darkgreen">Dunkelgrün</option></select></label>
+    <label>Größe <input type="range" name="size" min="50" max="240" value="96"></label>
+  </form>
+  <main id="sheet"></main>
+  <script type="module">
+    import { backSvg, cardSvg } from "../js/cardart.js";
+
+    // Choices can be preset in the address: ?lang=en&theme=darkgreen&part=special
+    const query = new URLSearchParams(location.search);
+    const form = document.getElementById("options");
+    for (const [name, value] of query) if (form.elements[name]) form.elements[name].value = value;
+
+    const img = (svg, alt) => {
+      const image = new Image();
+      image.src = "data:image/svg+xml," + encodeURIComponent(svg);
+      image.alt = alt;
+      image.width = 240;
+      image.height = 336;
+      return image;
+    };
+    const section = (title, images) => {
+      const heading = document.createElement("h2");
+      heading.textContent = title;
+      const row = document.createElement("div");
+      row.className = "row";
+      row.append(...images);
+      return [heading, row];
+    };
+    const cards = (from, count, options) =>
+      Array.from({ length: count }, (_, i) => img(cardSvg(from + i, options), `card ${from + i}`));
+
+    function draw() {
+      const { lang, theme, size } = Object.fromEntries(new FormData(form));
+      const options = { lang };
+      document.body.className = theme;
+      document.body.style.setProperty("--card", size + "px");
+      const parts = [
+        ...section("Zauberer und Narren", cards(52, 8, options)),
+        ...section("Rückseite", [img(backSvg(theme), "back")]),
+      ];
+      if (query.get("part") !== "special") {
+        for (const [i, name] of ["Pik", "Herz", "Karo", "Kreuz"].entries()) parts.push(...section(name, cards(i * 13, 13, options)));
+      }
+      document.getElementById("sheet").replaceChildren(...parts);
+    }
+    form.addEventListener("input", draw);
+    draw();
+  </script>
+</body>
+</html>

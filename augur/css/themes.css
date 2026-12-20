@@ -12,3 +12,9 @@
   --panel: #253f37;
   --dialog: #183f34;
 }
+
+/* Buttons that confirm or continue; darker than in the old app, for contrast with white text. */
+:root {
+  --confirm: #147a55;
+  --continue: #1d63d8;
+}

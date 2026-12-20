@@ -255,19 +255,26 @@ Gate → Commit `Augur: Phase 5 – Suchverfahren`.
 
 ## Phase 6 – Statistische Validierung der Bots
 
-Ziel: PRD 4.5 und 4.6 – Verfahren je Stufe auswählen und belegen, dass Stufen und Stile die beabsichtigten
-Eigenschaften haben.
+Ziel: PRD 4.5 und 4.6 – Verfahren auswählen und belegen, dass die **drei Stufen** Anfänger,
+Fortgeschritten und Experte sich unterscheiden.
+
+**Umfang (Entscheidung des Nutzers, 2026-12-20):** Die langen Läufe prüfen nur die drei Stufen (H1–H3).
+Zurückgestellt sind die Stile (H4–H6) und der Verfahrensvergleich mit Experten-Budget; die Stile bleiben
+im Spiel, gelten aber als nicht validiert. Bisherige Messungen: `reference/bot-profiling/`.
 
 - [ ] `tools/bot-eval.mjs`: N Partien mit festen Seeds, Sitzpositionen rotiert, Konfiguration
   (Stufen/Stile/Varianten je Platz, Rundenzahl, Regelvarianten, Budget) per Kommandozeile; CSV je
   Partie/Runde/Spieler nach `tools/out/` (nicht eingecheckt)
 - [ ] `design/bot-eval.ipynb` (Python, pandas, scipy) nach dem Vorbild von Wizard `docs/bot_eval.ipynb`:
-  Kennzahlen je Variante, Stufe und Stil, Tests für H1–H8, Diagramme; Ergebnisse im Notebook eingecheckt
+  Kennzahlen je Variante und Stufe, Tests für H1–H3 und H8, Diagramme; Ergebnisse im Notebook eingecheckt
 - [ ] Probelauf zur Bestimmung des nötigen Stichprobenumfangs
-- [ ] **Verfahrensvergleich (H8) zuerst:** Varianten A–D bei gleichem Budget gegeneinander; Wahl der
-  Variante für Fortgeschritten und Experte in `bots/profiles.js`, Begründung in dieser Datei
-- [ ] Danach Hauptlauf für die Stufen und Stile (mindestens 500 Partien à 15 Runden je Vergleich)
-- [ ] Parameter in `bots/profiles.js` justieren, bis H1–H6 erfüllt sind; H7 dokumentieren
+- [x] **Verfahrensvergleich (H8) zuerst:** Varianten A–D bei gleichem Budget (Fortgeschritten) gegeneinander;
+  Wahl der Variante für Fortgeschritten und Experte in `bots/profiles.js`, Begründung in dieser Datei
+  (2026-12-20, 1000 Partien à 15 Runden, je Variante ein Sitz: **D** 294 Punkte, C 268, B 262, A 240;
+  Siegquote 35 / 26 / 26 / 19 %; D gegen jede andere p < 10⁻⁷, C gegen B nicht unterscheidbar (p = 0,2).
+  Daher `algorithm: "D"` für beide Stufen. Mit Experten-Budget nicht verglichen, zurückgestellt.)
+- [ ] Danach Hauptlauf für die Stufen (mindestens 500 Partien à 15 Runden je Vergleich)
+- [ ] Parameter in `bots/profiles.js` justieren, bis H1–H3 erfüllt sind; H7 dokumentieren
   (Vergleich mit `reference/python-bot-baseline.md`)
 - [ ] Ergebnis-Zusammenfassung unten in dieser Datei (Abschnitt „Ergebnisse der Bot-Validierung“)
 
@@ -283,32 +290,32 @@ Gate → Commit `Augur: Phase 6 – Statistische Bot-Validierung`.
 Ziel: PRD 5.4 und 9.2 – 52 Farbkarten von RevK angepasst, Zauberer und Narren mit Hut-Symbol, eigene
 Rückseite.
 
-- [ ] **RevK-Karten beschaffen:** Download-Seite <https://www.me.uk/cards/> und Lizenzangabe in den Dateien
+- [x] **RevK-Karten beschaffen:** Download-Seite <https://www.me.uk/cards/> und Lizenzangabe in den Dateien
   prüfen (CC0); Variante mit einfachem Pik-Ass; Originaldateien und Herkunftsnotiz unter
   `augur/assets/cards/revk/` ablegen
-- [ ] Jede Figuren- und Sonderkarte hat ein Bild (Bube, Dame, König, Zauberer, Narr; PRD 5.4)
-- [ ] **Probebogen zuerst** (`tools/card-sheet.html`): einige RevK-Karten neben mehreren Kandidaten für
-  Zaubererhut und Narrenkappe von game-icons.net (und ggf. weiteren CC0-/CC-BY-Quellen); Auswahl nach
-  Stilverträglichkeit, vom Nutzer freigegeben, bevor weitergebaut wird
-- [ ] `js/cardart.js` (reine Funktion, ohne DOM): `cardSvg(card, {lang, theme})` liefert einen SVG-String
+  (CC0 steht auf der Download-Seite; die SVG-Dateien selbst enthalten keine Lizenzangabe)
+- [x] Jede Figuren- und Sonderkarte hat ein Bild (Bube, Dame, König, Zauberer, Narr; PRD 5.4)
+- [x] **Probebogen zuerst** (`tools/card-sheet.html`, Bilder in `reference/cards/`): Kandidaten von
+  game-icons.net und eigene Zeichnungen; der Nutzer hat am 2026-12-20 die **eigenen Zeichnungen** gewählt
+- [x] `js/cardart.js` (reine Funktion, ohne DOM): `cardSvg(card, {lang, theme})` liefert einen SVG-String
   auf Basis der RevK-Pfade
-- [ ] Umfärbung auf das vierfarbige Blatt (Pik schwarz, Herz rot, Karo blau, Kreuz grün; Farbtöne mit
-  ausreichendem Kontrast), auch in den Bildkarten
-- [ ] Eckzeichen je Sprache: B/D/K/A (de) bzw. J/Q/K/A (en), Ziffern 2–10; Buchstaben als eigene Pfade
-- [ ] Zauberer und Narren mit dem ausgewählten **Hut-Symbol**, Gestaltungsfarbe und Farbsymbol;
-  Buchstaben Z/N (de) bzw. W/J (en); SVG-Pfade mit Herkunftskommentar im Code
-- [ ] Rückseite mit eigenem Motiv, im Stil passend zu RevK
-- [ ] Größe optimieren (gemeinsame Pfade für Farbsymbole wiederverwenden, unnötige Präzision kürzen),
+- [x] Zweifarbiges Blatt (Pik und Kreuz schwarz, Herz und Karo rot; Vorgabe des Nutzers vom 2026-12-20,
+  ersetzt das vierfarbige Blatt); die Gewänder der Bildkarten behalten die Farben von RevK,
+  das Blau ist dunkler (`#17377A`, Wahl des Nutzers)
+- [x] Eckzeichen je Sprache: B/D/K/A (de) bzw. J/Q/K/A (en), Ziffern 2–10; Buchstaben als eigene Pfade
+- [x] Zauberer und Narren mit dem selbst gezeichneten **Hut-Symbol** und Farbsymbol; Buchstaben Z/N
+  (de) bzw. W/J (en)
+- [x] Rückseite mit eigenem Motiv, im Stil passend zu RevK
+- [x] Größe optimieren (gemeinsame Pfade für Farbsymbole wiederverwenden, unnötige Präzision kürzen),
   damit der Precache der PWA klein bleibt
-- [ ] `augur/assets/LICENSES.md`: RevK (CC0, Nennung gewünscht), Hut-Icons (Autor, Quelle, Lizenz-Link,
-  Art der Änderung), ggf. Schrift; Nennung auch im README
+- [x] `augur/assets/LICENSES.md`: RevK (CC0, Nennung gewünscht), ggf. Schrift; Nennung auch im README
 
 Tests:
-- [ ] Unit: für alle 60 Karten gültiges SVG (parsbar, `viewBox` gesetzt), Eckzeichen passen zu Rang und
-  Sprache (B/D/K bzw. J/Q/K, Z/N bzw. W/J), vier verschiedene Farbtöne, keine externen Verweise (`href` auf
+- [x] Unit: für alle 60 Karten gültiges SVG (parsbar, `viewBox` gesetzt), Eckzeichen passen zu Rang und
+  Sprache (B/D/K bzw. J/Q/K, Z/N bzw. W/J), zwei Farbtöne, keine externen Verweise (`href` auf
   fremde Dateien, Webfonts)
-- [ ] Unit: jede Datei unter `assets/` ist in `LICENSES.md` aufgeführt
-- [ ] E2E (nur `desktop`): Screenshot der Vorschauseite als Baseline, nach Durchsicht freigegeben
+- [x] Unit: jede Datei unter `assets/` ist in `LICENSES.md` aufgeführt
+- [x] E2E (nur `desktop`): Screenshot der Vorschauseite als Baseline, nach Durchsicht freigegeben
 
 Gate → Commit `Augur: Phase 7 – Karten`.
 
@@ -316,26 +323,29 @@ Gate → Commit `Augur: Phase 7 – Karten`.
 
 Ziel: PRD 5.1–5.3 – der Tisch zeigt den Spielzustand; noch ohne Dialoge.
 
-- [ ] Vorlage ist der besprochene Layout-Entwurf [mockups/table-layout.html](mockups/table-layout.html);
+- [x] Vorlage ist der besprochene Layout-Entwurf [mockups/table-layout.html](mockups/table-layout.html);
   Stichanzeige nach PRD 5.1 (Kästchen, Runden 1–10 gleich groß, 11–15 schmaler)
-- [ ] `view.js`: Titelzeile mit Symbolen, Rundenzähler und Status, Trumpf und angespielte Farbe,
+- [x] `view.js`: Titelzeile mit Symbolen, Rundenzähler und Status, Trumpf und angespielte Farbe,
   drei Bots (links, oben, rechts) mit Namen, Stil und Stichanzeige (PRD 5.1),
   Stich in der Mitte, eigene Hand unten (bis 15 Karten, bei Bedarf überlappend), Punktetabelle rechts oben
-- [ ] Layout mit CSS Grid für iPad quer (1080–1194 × 810–834) und Full HD; Größen relativ zur Höhe;
+- [x] Layout mit CSS Grid für iPad quer (1080–1194 × 810–834) und Full HD; Größen relativ zur Höhe;
   Sicherheitsabstände (`env(safe-area-inset-*)`); Drehhinweis im Hochformat
-- [ ] `css/themes.css`: Navy (Voreinstellung) und Dunkelgrün mit den Werten aus PRD 5.3 als
+- [x] `css/themes.css`: Navy (Voreinstellung) und Dunkelgrün mit den Werten aus PRD 5.3 als
   CSS-Variablen
-- [ ] Animationen: Karte in den Stich, Stich zum Gewinner; `prefers-reduced-motion` beachtet
-- [ ] Hervorhebung des Spielers am Zug
+- [x] Animationen: Karte in den Stich, Stich zum Gewinner; `prefers-reduced-motion` beachtet
+- [x] Hervorhebung des Spielers am Zug
 
 Tests:
-- [ ] E2E (Layout-Projekte): ein Stichkästchen ist in Runde 1 und 10 gleich breit; die Reihe in Runde 15
+- [x] E2E (Layout-Projekte): ein Stichkästchen ist in Runde 1 und 10 gleich breit; die Reihe in Runde 15
   ist nicht breiter als in Runde 10
-- [ ] E2E: ein geseedetes Spiel mit „sofort“-Bots läuft bis zum Ende, Punktetabelle und Stichanzeigen stimmen
+- [x] E2E: ein geseedetes Spiel mit „sofort“-Bots läuft bis zum Ende, Punktetabelle und Stichanzeigen stimmen
   mit dem Zustand überein
-- [ ] E2E (Layout-Projekte): nichts überlappt oder ragt aus dem Bildschirm, Hand mit 15 Karten passt
+- [x] E2E (Layout-Projekte): nichts überlappt oder ragt aus dem Bildschirm, Hand mit 15 Karten passt
 - [ ] E2E (Layout-Projekte): Screenshot-Baselines je Thema, nach Durchsicht freigegeben
-- [ ] E2E: Themenwechsel ändert die CSS-Variablen ohne Neuladen
+  (Tests und Baselines sind da und grün; die Durchsicht durch den Nutzer steht aus)
+- [x] E2E: Themenwechsel ändert die CSS-Variablen ohne Neuladen
+
+Gate grün am 2026-12-20: 52 Unit-Tests, `typecheck`, 70 E2E-Tests in allen fünf Projekten.
 
 Gate → Commit `Augur: Phase 8 – Spieltisch und Layout`.
 
@@ -343,41 +353,43 @@ Gate → Commit `Augur: Phase 8 – Spieltisch und Layout`.
 
 Ziel: PRD 3.3, 3.4, 3.7, 3.8, 5.1 – das Spiel ist vollständig bedienbar.
 
-- [ ] Karte spielen per Tippen/Klick; erlaubte Karten hervorgehoben, unerlaubte gedimmt, Hinweis bei
+- [x] Karte spielen per Tippen/Klick; erlaubte Karten hervorgehoben, unerlaubte gedimmt, Hinweis bei
   unerlaubtem Tipp
-- [ ] Ansagedialog: bisherige Ansagen, eigene Position, Summe, gesperrter Wert bei Geberregel
-- [ ] Trumpfwahl-Dialog, wenn der Mensch Geber ist und ein Zauberer aufgedeckt wird
-- [ ] Rundenende-Dialog (oben, letzter Stich bleibt sichtbar), Spielende-Dialog mit Rangliste
-- [ ] Abschnitt **„Credits“** im Einstellungsdialog: fremde Ressourcen mit Autor, Quelle und Lizenz-Link
+- [x] Ansagedialog: bisherige Ansagen, eigene Position, Summe, gesperrter Wert bei Geberregel
+- [x] Trumpfwahl-Dialog, wenn der Mensch Geber ist und ein Zauberer aufgedeckt wird
+- [x] Rundenende-Dialog (oben, letzter Stich bleibt sichtbar), Spielende-Dialog mit Rangliste
+- [x] Abschnitt **„Credits“** im Einstellungsdialog: fremde Ressourcen mit Autor, Quelle und Lizenz-Link
   (PRD 9.2), Text aus `i18n.js`
-- [ ] Einstellungsdialog: Rundenzahl 3/10/15 (Voreinstellung 10), Bot-Stärke (Voreinstellung
+- [x] Einstellungsdialog: Rundenzahl 3/10/15 (Voreinstellung 10), Bot-Stärke (Voreinstellung
   Fortgeschritten), Geberregel (an), Zauberer zuerst (nächste Farbkarte bestimmt), Bot-Tempo (normal),
   Farbthema (Navy), Sprache (Gerätesprache); Stirnrunde erst in Phase 13
-- [ ] **Hilfe-Popup mit den Spielregeln** (PRD 5.6): Text aus `design/spielregeln.md` als
+- [x] **Hilfe-Popup mit den Spielregeln** (PRD 5.6): Text aus `design/spielregeln.md` als
   `js/rules-text.js` (zunächst Deutsch), Kasten „In diesem Spiel gilt“ mit den aktiven Einstellungen,
   Markierung der aktiven Variante, Inhaltsverzeichnis mit Sprungmarken; öffnen über das ?-Symbol, Taste H
   und die Info-Symbole neben „Zauberer zuerst“ und „Geberregel“ im Einstellungsdialog; schließen per
   Schaltfläche, Tippen außerhalb, Escape; Bot-Zug pausiert während das Popup offen ist
-- [ ] Stichübersicht, „Spiel läuft – fortsetzen oder neu?“
-- [ ] Tastenkürzel am Desktop: N = neues Spiel, S = Einstellungen
-- [ ] Barrierefreiheit von Anfang an: Rollen und Beschriftungen für Karten und Dialoge, Fokusführung
-- [ ] E2E (aus Phase 5): während ein Bot rechnet, öffnet sich der Einstellungsdialog
+- [x] Stichübersicht, „Spiel läuft – fortsetzen oder neu?“
+- [x] Tastenkürzel am Desktop: N = neues Spiel, S = Einstellungen
+- [x] Barrierefreiheit von Anfang an: Rollen und Beschriftungen für Karten und Dialoge, Fokusführung
+- [x] E2E (aus Phase 5): während ein Bot rechnet, öffnet sich der Einstellungsdialog
 
 Tests:
-- [ ] E2E: ein Spiel mit 3 Runden komplett von Hand gespielt (Ansage, Karten, Rundenende, Spielende,
+- [x] E2E: ein Spiel mit 3 Runden komplett von Hand gespielt (Ansage, Karten, Rundenende, Spielende,
   neues Spiel)
-- [ ] E2E: gesperrter Ansagewert bei Geberregel an, frei bei aus
-- [ ] E2E: Trumpfwahl erscheint mit einem Seed, bei dem der Mensch Geber ist und ein Zauberer kommt
-- [ ] E2E: unerlaubte Karte lässt sich nicht spielen, beide Varianten von „Zauberer zuerst“
-- [ ] E2E: jede Einstellung wirkt (Regeln ab nächstem Spiel, Thema/Sprache/Tempo sofort)
-- [ ] E2E: Tastenkürzel
-- [ ] E2E: Credits im Einstellungsdialog nennen jede Ressource aus `assets/LICENSES.md`
-- [ ] Unit: `rules-text.js` enthält alle Abschnitte aus `spielregeln.md` und beide Varianten mit ihren
+- [x] E2E: gesperrter Ansagewert bei Geberregel an, frei bei aus
+- [x] E2E: Trumpfwahl erscheint mit einem Seed, bei dem der Mensch Geber ist und ein Zauberer kommt
+- [x] E2E: unerlaubte Karte lässt sich nicht spielen, beide Varianten von „Zauberer zuerst“
+- [x] E2E: jede Einstellung wirkt (Regeln ab nächstem Spiel, Thema/Sprache/Tempo sofort)
+- [x] E2E: Tastenkürzel
+- [x] E2E: Credits im Einstellungsdialog nennen jede Ressource aus `assets/LICENSES.md`
+- [x] Unit: `rules-text.js` enthält alle Abschnitte aus `spielregeln.md` und beide Varianten mit ihren
   Optionen; die eingesetzten Einstellungen entsprechen dem Spielzustand
-- [ ] E2E: Hilfe-Popup öffnet über ?-Symbol, Taste H und die Info-Symbole (Sprung zum richtigen Abschnitt);
+- [x] E2E: Hilfe-Popup öffnet über ?-Symbol, Taste H und die Info-Symbole (Sprung zum richtigen Abschnitt);
   „In diesem Spiel gilt“ zeigt nach Ändern der Einstellungen und neuem Spiel die neuen Werte; schließt per
   Escape und Tippen außerhalb; während es offen ist, spielt kein Bot
-- [ ] E2E (Layout-Projekte): Popup ohne Zoomen lesbar, scrollt, nichts ragt aus dem Bildschirm
+- [x] E2E (Layout-Projekte): Popup ohne Zoomen lesbar, scrollt, nichts ragt aus dem Bildschirm
+
+Gate grün am 2026-12-20: 52 Unit-Tests, `typecheck`, 70 E2E-Tests in allen fünf Projekten.
 
 Gate → Commit `Augur: Phase 9 – Bedienung und Dialoge`.
 
@@ -385,20 +397,23 @@ Gate → Commit `Augur: Phase 9 – Bedienung und Dialoge`.
 
 Ziel: PRD 5.5 und 6.
 
-- [ ] `i18n.js`: alle Texte in Deutsch und Englisch (Basis: Katalog aus `web_app/i18n.py`), Startsprache
+- [x] `i18n.js`: alle Texte in Deutsch und Englisch (Basis: Katalog aus `web_app/i18n.py`), Startsprache
   aus der Gerätesprache, Umschalten in den Einstellungen und über das Symbol
-- [ ] Englische Fassung der Spielregeln in `js/rules-text.js` (übersetzt aus `design/spielregeln.md`)
-- [ ] `storage.js`: Einstellungen und laufendes Spiel nach jedem Zug in `localStorage` (Präfix `augur.`);
+- [x] Englische Fassung der Spielregeln in `js/rules-text.js` (übersetzt aus `design/spielregeln.md`,
+  Quelle der Übersetzung: `design/rules-en.md`)
+- [x] `storage.js`: Einstellungen und laufendes Spiel nach jedem Zug in `localStorage` (Präfix `augur.`);
   beim Öffnen „Spiel läuft – fortsetzen oder neu?“; robust, wenn `localStorage` fehlt oder wirft
-- [ ] Spielergebnisse so speichern, dass eine spätere Statistik (Release 2) sie auswerten kann
+- [x] Spielergebnisse so speichern, dass eine spätere Statistik (Release 2) sie auswerten kann
 
 Tests:
-- [ ] Unit: jeder verwendete Schlüssel existiert in beiden Sprachen; keine verwaisten Schlüssel
-- [ ] E2E: Sprachwechsel ändert alle sichtbaren Texte, das Hilfe-Popup und die Buchstaben auf
+- [x] Unit: jeder verwendete Schlüssel existiert in beiden Sprachen; keine verwaisten Schlüssel
+- [x] E2E: Sprachwechsel ändert alle sichtbaren Texte, das Hilfe-Popup und die Buchstaben auf
   Zauberer/Narren
-- [ ] Unit: deutsche und englische Regeltexte haben dieselbe Abschnittsstruktur
-- [ ] E2E: Neuladen mitten im Stich, nach einer Runde und im Spielende-Dialog setzt korrekt fort
-- [ ] E2E: mit werfendem `localStorage` lädt und läuft das Spiel trotzdem
+- [x] Unit: deutsche und englische Regeltexte haben dieselbe Abschnittsstruktur
+- [x] E2E: Neuladen mitten im Stich, nach einer Runde und im Spielende-Dialog setzt korrekt fort
+- [x] E2E: mit werfendem `localStorage` lädt und läuft das Spiel trotzdem
+
+Gate grün am 2026-12-20: 60 Unit-Tests, `typecheck`, 88 E2E-Tests in allen fünf Projekten.
 
 Gate → Commit `Augur: Phase 10 – Sprache und Persistenz`.
 
@@ -406,21 +421,27 @@ Gate → Commit `Augur: Phase 10 – Sprache und Persistenz`.
 
 Ziel: PRD 7 – nach dem ersten Laden offline spielbar, installierbar auf dem iPad.
 
-- [ ] `manifest.webmanifest` (Name „Augur“, `start_url`/`scope` `./`, `standalone`, Themenfarben), Icons
+- [x] `manifest.webmanifest` (Name „Augur“, `start_url`/`scope` `./`, `standalone`, Themenfarben), Icons
   192/512/maskable, `apple-touch-icon`, `apple-mobile-web-app-*`-Meta-Tags
-- [ ] `sw.js` mit Precache aller Dateien, `VERSION`-Konstante, Löschen alter Caches, Übernahme und
+- [x] `sw.js` mit Precache aller Dateien, `VERSION`-Konstante, Löschen alter Caches, Übernahme und
   einmaliges Neuladen wie Sudoku
-- [ ] Registrierung nur unter `https` oder `localhost`; alle URLs relativ; keine fremden Anfragen
-- [ ] Läuft unter dem Unterpfad `/niceties/augur/`
-- [ ] Eintrag im Repo-`README.md` (Tabelle der Projekte) und Hinweis in `../CLAUDE.md` des Repos
+- [x] Registrierung nur unter `https` oder `localhost`; alle URLs relativ; keine fremden Anfragen
+- [x] Läuft unter dem Unterpfad `/niceties/augur/`
+- [x] Eintrag im Repo-`README.md` (Tabelle der Projekte) und Hinweis in `../CLAUDE.md` des Repos
 
 Tests:
-- [ ] Unit: Precache-Liste in `sw.js` entspricht den tatsächlich genutzten Dateien
-- [ ] E2E: Offline-Test (einmal online laden, offline schalten, neu laden, Spiel starten und mehrere Stiche
+- [x] Unit: Precache-Liste in `sw.js` entspricht den tatsächlich genutzten Dateien
+- [x] E2E: Offline-Test (einmal online laden, offline schalten, neu laden, Spiel starten und mehrere Stiche
   spielen, Bot-Worker arbeitet)
-- [ ] E2E: keine Anfrage an fremde Herkunft während eines ganzen Spiels
-- [ ] E2E: Unterpfad und Update (neue `VERSION` ersetzt alten Cache)
-- [ ] E2E: Manifest gültig, Icons laden
+- [x] E2E: keine Anfrage an fremde Herkunft während eines ganzen Spiels
+- [x] E2E: Unterpfad und Update (neue `VERSION` ersetzt alten Cache)
+- [x] E2E: Manifest gültig, Icons laden
+
+Befund (2026-12-20): In Playwright-WebKit lädt der Modul-Worker der Bots offline nicht. `bot-client.js`
+rechnet dann im Seiten-Thread weiter (getestet). Ob das auf dem echten iPad vorkommt, klärt die Prüfliste
+in Phase 12.
+
+Gate grün am 2026-12-20: 63 Unit-Tests, `typecheck`, 125 E2E in allen fünf Projekten.
 
 Gate → Commit `Augur: Phase 11 – PWA und Offline`.
 
@@ -428,8 +449,10 @@ Gate → Commit `Augur: Phase 11 – PWA und Offline`.
 
 Ziel: PRD 11 – Release-Reife ohne Stirnrunde.
 
-- [ ] axe-Prüfung auf Tisch und allen Dialogen in allen Themen; Kontrast WCAG AA
-- [ ] Farbe ist nie das einzige Unterscheidungsmerkmal (Haken/Kreuz, Kartenfarben mit Symbolen)
+- [x] axe-Prüfung auf Tisch und allen Dialogen in allen Themen; Kontrast WCAG AA
+- [x] Farbe ist nie das einzige Unterscheidungsmerkmal (Haken/Kreuz, Kartenfarben mit Symbolen)
+  (geprüft 2026-12-20: die roten Kästchen wiederholt die Zahl „gemacht / angesagt“, spielbare Karten
+  sind angehoben, die anderen abgedunkelt)
 - [ ] Leistung auf dem echten iPad: Experte-Zug höchstens etwa 1 s, Oberfläche flüssig
 - [ ] Manuelle Prüfliste auf dem iPad (Safari und Homescreen-App): Layout, Bedienung, Offline im
   Flugmodus, Fortsetzen nach Beenden, kein Zoomen/Scrollen
@@ -437,7 +460,7 @@ Ziel: PRD 11 – Release-Reife ohne Stirnrunde.
 - [ ] GitHub Pages: Live-URL prüfen (Pages ist für das Repo bereits aktiv), Link in den README-Dateien
 
 Tests:
-- [ ] E2E: axe-Prüfungen grün
+- [x] E2E: axe-Prüfungen grün
 - [ ] Vollständige Regression aller Unit- und E2E-Tests in allen Projekten
 
 Gate → Commit `Augur: Phase 12 – Feinschliff und Abnahme`.
@@ -477,16 +500,15 @@ Gate → Commit `Augur: Phase 13 – Stirnrunde und Hochformat`; danach Release 
 
 ## Zuordnung der Akzeptanzkriterien
 
-Wird in Phase 12 ausgefüllt.
-
 | PRD 11 | Test(s) |
 |---|---|
-| Volles Spiel mit 3/10/15 Runden offline auf iPad und Desktop | |
-| Alle Regeln aus PRD 3 als Unit-Tests, jede Einstellung in beiden Stellungen | |
-| Trumpfwahl bei aufgedecktem Zauberer mit Mensch als Geber | |
-| Statistische Validierung H1–H6 belegt, H7 dokumentiert | |
-| Sprache, Thema, laufendes Spiel bleiben nach Neustart erhalten | |
-| Keine Netzwerkanfrage nach dem ersten Laden; keine Grafiken unklarer Herkunft | |
+| Volles Spiel mit 3/10/15 Runden offline auf iPad und Desktop | `pwa.play.spec.js` (offline), `game.play.spec.js` (3 Runden); 10/15 Runden: Unit `controller`/`state`; echtes iPad offen |
+| Alle Regeln aus PRD 3 als Unit-Tests, jede Einstellung in beiden Stellungen | `tests/unit/` (Regeln, Zustand), `game.play.spec.js` |
+| Trumpfwahl bei aufgedecktem Zauberer mit Mensch als Geber | `game.play.spec.js` |
+| Hilfe-Popup: alle Regeln in beiden Sprachen, aktive Einstellungen | `rules-text.test.js`, `game.play.spec.js` |
+| Statistische Validierung H1–H6 belegt, H7 dokumentiert | Phase 6 (H4–H6 zurückgestellt), `design/bot-eval.ipynb` |
+| Sprache, Thema, laufendes Spiel bleiben nach Neustart erhalten | `storage.play.spec.js`, `storage.test.js` |
+| Keine Netzwerkanfrage nach dem ersten Laden; keine Grafiken unklarer Herkunft | `pwa.play.spec.js`, `assets/LICENSES.md` |
 
 ## Risiken
 

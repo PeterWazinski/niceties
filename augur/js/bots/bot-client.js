@@ -10,29 +10,60 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  *   the calling thread (tests); `delay` is the least time per decision in ms
  */
 export function createBotClient({ useWorker = typeof Worker !== "undefined", delay = () => 0 } = {}) {
-  const worker = useWorker ? new Worker(new URL("./bot.worker.js", import.meta.url), { type: "module" }) : null;
-  /** @type {Map<number, { resolve: (value: any) => void, reject: (error: Error) => void }>} */
+  /** Started with the first question, not before. @type {Worker | null} */
+  let worker = null;
+  let broken = !useWorker;
+  /** @type {Map<number, { args: Parameters<typeof decide>, resolve: (value: any) => void, reject: (error: Error) => void }>} */
   const waiting = new Map();
   let lastId = 0;
 
-  worker?.addEventListener("message", ({ data }) => {
-    const request = waiting.get(data.id);
-    waiting.delete(data.id);
-    if (data.error) request?.reject(new Error(data.error));
-    else request?.resolve(data.value);
-  });
-  worker?.addEventListener("error", (event) => {
-    for (const request of waiting.values()) request.reject(new Error(event.message || "bot worker failed"));
-    waiting.clear();
-  });
+  function stop() {
+    worker?.terminate();
+    worker = null;
+  }
 
-  /** @param {Decision} decision @param {BotView} view @param {Profile} profile @param {number} seed */
-  function compute(decision, view, profile, seed) {
-    if (!worker) return Promise.resolve().then(() => decide(decision, view, profile, seed));
+  /** If the worker cannot run, the bots think in the page instead: slower to react, but the game goes on. */
+  function fallBack() {
+    broken = true;
+    stop();
+    for (const { args, resolve, reject } of waiting.values()) {
+      try {
+        resolve(decide(...args));
+      } catch (error) {
+        reject(/** @type {Error} */ (error));
+      }
+    }
+    waiting.clear();
+  }
+
+  function start() {
+    const started = new Worker(new URL("./bot.worker.js", import.meta.url), { type: "module" });
+    started.addEventListener("message", ({ data }) => {
+      const request = waiting.get(data.id);
+      waiting.delete(data.id);
+      if (data.error) request?.reject(new Error(data.error));
+      else request?.resolve(data.value);
+    });
+    started.addEventListener("error", (event) => {
+      event.preventDefault();
+      if (worker === started) fallBack();
+    });
+    return started;
+  }
+
+  /** @param {Parameters<typeof decide>} args */
+  function compute(...args) {
+    if (broken) return Promise.resolve().then(() => decide(...args));
     return new Promise((resolve, reject) => {
+      const [decision, view, profile, seed] = args;
       const id = ++lastId;
-      waiting.set(id, { resolve, reject });
-      worker.postMessage({ id, decision, view, profile, seed });
+      waiting.set(id, { args, resolve, reject });
+      try {
+        worker ??= start();
+        worker.postMessage({ id, decision, view, profile, seed });
+      } catch {
+        fallBack();
+      }
     });
   }
 
@@ -46,6 +77,12 @@ export function createBotClient({ useWorker = typeof Worker !== "undefined", del
       const [value] = await Promise.all([compute(decision, view, profile, seed), sleep(delay())]);
       return value;
     },
-    close: () => worker?.terminate(),
+    /** Drops questions of a game that is over; their answers never come. */
+    reset() {
+      if (!waiting.size) return;
+      waiting.clear();
+      stop();
+    },
+    close: stop,
   };
 }

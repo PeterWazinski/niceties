@@ -4,13 +4,544 @@
   padding: 0;
 }
 
+/* 1rem is 16px on an iPad in landscape (1180 × 820); everything grows with the window. */
+html {
+  font-size: min(1.356vw, 2vh);
+}
+
 body {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   font-family: system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  border: 0;
+  background: none;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--highlight);
+  outline-offset: 2px;
 }
 
 #app {
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  height: 100%;
+  display: grid;
+  gap: .75rem;
+  padding: max(.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  grid-template-columns: 12rem minmax(0, 1fr) 15.5rem;
+  grid-template-rows: 2.4rem minmax(0, 1fr) auto;
+  grid-template-areas: "title title title" "info table scores" "hand hand hand";
+}
+
+.titlebar {
+  grid-area: title;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.titlebar h1 {
+  font-size: 1.5rem;
+}
+
+.titlebar nav {
+  position: absolute;
+  right: 0;
+  display: flex;
+  gap: .5rem;
+}
+
+.titlebar button {
+  width: 2.75rem;
+  height: 2.4rem;
+  border-radius: 1.2rem;
+  background: var(--panel);
+  font-size: 1.1rem;
+}
+
+.info, .scores {
+  background: color-mix(in srgb, var(--panel) 45%, transparent);
+  border-radius: .75rem;
+  padding: .9rem;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  gap: .8rem;
+}
+
+.info h2 {
+  font-size: 1.5rem;
+}
+
+.info small {
+  display: block;
+  opacity: .8;
+  margin-bottom: .3rem;
+}
+
+.status {
+  color: var(--highlight);
+  font-weight: 600;
+  min-height: 2.6em;
+}
+
+.suit-name {
+  font-size: 1.2rem;
+  margin-top: .2rem;
+}
+
+.led {
+  font-size: 1.6rem;
+}
+
+.scores {
+  grid-area: scores;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th, td {
+  text-align: right;
+  padding: .06rem .3rem;
+}
+
+#score {
+  font-size: .85rem;
+}
+
+#score tr.now td {
+  background: var(--panel);
+  color: var(--highlight);
+}
+
+#score tfoot td {
+  border-top: 2px solid var(--text);
+  font-weight: 700;
+  font-size: 1rem;
+  padding-top: .2rem;
+}
+
+.table {
+  grid-area: table;
+  position: relative;
+  min-height: 0;
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  border-radius: 3rem;
+  padding: .6rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: ". top ." "left trick right" ". me .";
+  place-items: center;
+}
+
+.seat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .25rem;
+  padding: .35rem .5rem;
+  border-radius: .6rem;
+  border: 2px solid transparent;
+}
+
+.seat.turn {
+  border-color: var(--highlight);
+  background: color-mix(in srgb, var(--highlight) 14%, transparent);
+}
+
+.seat-top { grid-area: top; }
+.seat-left { grid-area: left; }
+.seat-right { grid-area: right; }
+.seat-me { grid-area: me; }
+
+.name {
+  font-weight: 700;
+  font-size: .95rem;
+  white-space: nowrap;
+}
+
+.dealer {
+  margin-left: .4rem;
+  padding: 0 .4rem;
+  border-radius: 1rem;
+  border: 1px solid var(--highlight);
+  /* Its own backdrop: a seat whose turn it is gets lighter. */
+  background: var(--dialog);
+  color: var(--highlight);
+  font-size: .75rem;
+}
+
+/* One width for every box up to 10 of them; from 11 on they shrink so the row stays as wide as 10. */
+.boxes {
+  display: flex;
+  justify-content: center;
+  gap: .2rem;
+  width: 11.65rem;
+}
+
+.box {
+  flex: 0 1 1rem;
+  min-width: 0;
+  overflow: hidden;
+  height: 1.25rem;
+  background: #fff;
+  border: 2px solid #000;
+  border-radius: .15rem;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: .8rem;
+  line-height: 1;
+  color: #0a6b25;
+}
+
+.box.beyond {
+  border-color: #d11;
+  color: #d11;
+}
+
+.count {
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.trick {
+  grid-area: trick;
+  display: grid;
+  grid-template-areas: ". t ." "l . r" ". b .";
+  gap: .1rem .4rem;
+}
+
+.slot {
+  width: 4.4rem;
+  height: 6.16rem;
+}
+
+.slot-top { grid-area: t; --from-x: 0; --from-y: -140%; }
+.slot-left { grid-area: l; --from-x: -200%; --from-y: 0; }
+.slot-right { grid-area: r; --from-x: 200%; --from-y: 0; }
+.slot-bottom { grid-area: b; --from-x: 0; --from-y: 160%; }
+
+.slot .card {
+  animation: enter .25s ease-out;
+}
+
+@keyframes enter {
+  from { transform: translate(var(--from-x), var(--from-y)); opacity: .3; }
+}
+
+.trick .card {
+  transition: transform .3s ease-in, opacity .3s ease-in;
+}
+
+.trick.to0 .card { transform: translateY(5rem); opacity: 0; }
+.trick.to1 .card { transform: translateX(-9rem); opacity: 0; }
+.trick.to2 .card { transform: translateY(-5rem); opacity: 0; }
+.trick.to3 .card { transform: translateX(9rem); opacity: 0; }
+
+.card {
+  display: block;
+  width: 4.4rem;
+  height: 6.16rem;
+  flex: none;
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hand {
+  grid-area: hand;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  min-height: 8rem;
+  padding-top: .5rem;
+}
+
+.hand .card {
+  width: 5rem;
+  height: 7rem;
+  border-radius: .4rem;
+  box-shadow: 0 2px 6px #0006;
+  transition: transform .12s;
+}
+
+.hand .card + .card {
+  margin-left: -.6rem;
+}
+
+.hand .card.playable {
+  transform: translateY(-.5rem);
+}
+
+@media (hover: hover) {
+  .hand .card.playable:hover {
+    transform: translateY(-1rem);
+  }
+}
+
+.hand .card.dim {
+  cursor: default;
+}
+
+.hand .card.dim img {
+  filter: brightness(.55);
+}
+
+#toast:not(:empty) {
+  position: absolute;
+  bottom: .5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #000d;
+  color: #fff;
+  border-radius: 2rem;
+  padding: .5rem 1.2rem;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+dialog {
+  color: var(--text);
+  background: var(--dialog);
+  border: 2px solid var(--highlight);
+  border-radius: 1rem;
+}
+
+dialog h2 {
+  font-size: 1.3rem;
+}
+
+dialog p {
+  margin: .4rem 0;
+}
+
+/* Dialogs of the game sit at the top of the table, so that the hand stays visible. */
+dialog.game {
+  position: absolute;
+  inset: .5rem auto auto 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  max-height: calc(100% - 1rem);
+  overflow: auto;
+  padding: .8rem 1.2rem;
+  text-align: center;
+  z-index: 2;
+}
+
+#roundDialog {
+  font-size: .9rem;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem;
+  margin: .5rem auto;
+  max-width: 30rem;
+}
+
+.action {
+  min-width: 2.9rem;
+  min-height: 2.75rem;
+  padding: .3rem 1rem;
+  border-radius: .6rem;
+  background: var(--panel);
+}
+
+.action.confirm {
+  background: var(--confirm);
+  color: #fff;
+  margin-top: .6rem;
+}
+
+.action.choice:disabled {
+  opacity: .35;
+  text-decoration: line-through;
+}
+
+.action.icon {
+  min-width: 2.75rem;
+  padding: 0;
+}
+
+.note {
+  font-size: .85rem;
+  opacity: .85;
+}
+
+dialog.modal {
+  margin: auto;
+  width: min(46rem, 94vw);
+  max-height: 92vh;
+}
+
+dialog.modal::backdrop {
+  background: #0009;
+}
+
+.sheet {
+  padding: 1rem 1.4rem 1.4rem;
+  line-height: 1.45;
+}
+
+.sheet > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: .6rem;
+}
+
+.sheet h3 {
+  margin: .9rem 0 .3rem;
+  font-size: 1.1rem;
+}
+
+.sheet h4 {
+  margin: .6rem 0 .2rem;
+}
+
+.sheet ul, .sheet ol {
+  padding-left: 1.4rem;
+}
+
+.sheet li.active {
+  color: var(--highlight);
+}
+
+.badge {
+  margin-left: .4rem;
+  padding: 0 .4rem;
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+  font-size: .75rem;
+}
+
+.summary {
+  border: 1px solid var(--highlight);
+  border-radius: .6rem;
+  padding: 0 .9rem .3rem;
+}
+
+.sheet nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin: .8rem 0;
+}
+
+.action.link {
+  min-height: 2.2rem;
+  font-size: .9rem;
+}
+
+.setting {
+  display: grid;
+  grid-template-columns: 1fr 18rem 2.75rem;
+  align-items: center;
+  gap: .6rem;
+  margin: .4rem 0;
+}
+
+.setting select {
+  min-height: 2.75rem;
+  padding: 0 .5rem;
+  border-radius: .5rem;
+  border: 1px solid var(--highlight);
+  background: var(--panel);
+}
+
+.credits a {
+  color: var(--highlight);
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: .6rem;
+  align-items: flex-end;
+}
+
+.sheet ol.history {
+  list-style: none;
+  padding: 0;
+}
+
+.history-trick {
+  display: flex;
+  gap: .6rem;
+  margin: .3rem 0 .8rem;
+}
+
+.history-trick figcaption {
+  font-size: .8rem;
+  text-align: center;
+}
+
+.rotate {
+  display: none;
+}
+
+/* Portrait becomes playable in phase 13. */
+@media (orientation: portrait) {
+  .rotate {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: var(--bg);
+    font-size: 1.3rem;
+    text-align: center;
+    padding: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The last trick of a round moves down a little, out from under the result (PRD 5.1). */
+.table:has(#roundDialog) .trick {
+  transform: translateY(6rem);
 }

@@ -7,10 +7,13 @@ for (const path of ["./", "niceties/augur/"]) {
     page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
     page.on("pageerror", (error) => errors.push(error.message));
 
-    await page.goto(path);
+    await page.goto(path + "?seed=1&level=beginner");
 
     await expect(page).toHaveTitle("Augur");
-    await expect(page.locator("#app")).toHaveText("Augur");
+    await expect(page.locator("#hand button")).toHaveCount(1);
+    const size = page.viewportSize();
+    const portrait = !!size && size.height > size.width;
+    await expect(page.locator(".rotate")).toBeVisible({ visible: portrait });
     expect(errors).toEqual([]);
   });
 }

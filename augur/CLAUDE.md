@@ -17,10 +17,10 @@ auch hier.
 
 ## Stand (2026-12-20)
 
-Phasen 0–5 sind umgesetzt (Referenzen, Gerüst, Kernlogik, Spielablauf, heuristische Bots,
-Suchverfahren A–D mit Web Worker); den genauen Stand zeigt
-[design/implementation.md](design/implementation.md). **Nächster Schritt: Phase 6** – Bot-Simulator und
-Validierung.
+Phasen 0–5, 7 und 9–11 sind umgesetzt (Kernlogik, Bots, Karten, Spieltisch, Dialoge, offline-fähige PWA);
+in Phase 8 fehlt die Abnahme der Screenshots durch den Nutzer. Den genauen Stand zeigt
+[design/implementation.md](design/implementation.md). **Offen:** Phase 6 (Validierung der drei Stufen, lange
+Läufe), Rest von Phase 12 (iPad-Prüfungen, GitHub Pages), Phase 13 (Stirnrunde, Hochformat).
 Gearbeitet wird auf dem Windows-Laptop in VS Code (`augur.code-workspace` öffnen).
 
 ## Verbindliche Vorgaben des Nutzers
@@ -36,12 +36,11 @@ Gearbeitet wird auf dem Windows-Laptop in VS Code (`augur.code-workspace` öffne
 - **Name:** „Augur“. Verworfen: „Lizard“ (gleichnamiges Online-Spiel mit demselben Prinzip existiert),
   „Blizzard“ (bekannte Spielemarke). Nicht „Wizard“, keine AMIGO-Begriffe oder -Grafiken.
 - **Karten:** 52 Farbkarten von **RevK** (Adrian Kennard, <https://www.me.uk/cards/>, CC0; Bildkarten nach
-  einem gemeinfreien Blatt um 1870), Variante mit einfachem Pik-Ass, umgefärbt auf das vierfarbige Blatt
-  (Pik schwarz, Herz rot, Karo blau, Kreuz grün), Eckzeichen B/D/K/A (de) bzw. J/Q/K/A (en); Ass höchste.
-  Zauberer und Narren mit **Hut-Symbol** (Zaubererhut bzw. Narrenkappe) plus Gestaltungsfarbe und
-  Farbsymbol, Buchstaben Z/N (de) bzw. W/J (en). Hut-Icons bevorzugt von game-icons.net (CC BY 3.0),
-  ausgewählt nach Stilverträglichkeit mit RevK auf einem Probebogen. Rückseite selbst gestaltet. Alle
-  fremden Ressourcen in `assets/LICENSES.md` und unter „Credits“ in den Einstellungen. Flaticon verworfen
+  einem gemeinfreien Blatt um 1870), Variante mit einfachem Pik-Ass, **zweifarbig** (Pik und Kreuz
+  schwarz, Herz und Karo rot; Vorgabe des Nutzers, das vierfarbige Blatt irritierte), Eckzeichen B/D/K/A
+  (de) bzw. J/Q/K/A (en); Ass höchste. Zauberer und Narren mit **selbst gezeichnetem Hut** (Zaubererhut
+  bzw. Narrenkappe, vom Nutzer ausgewählt) plus Farbsymbol, Buchstaben Z/N (de) bzw. W/J (en). Rückseite
+  selbst gestaltet. Alle fremden Ressourcen in `assets/LICENSES.md` und unter „Credits“ in den Einstellungen. Flaticon verworfen
   (Weitergabeverbot, öffentliches Repo); die PNGs der Python-App (Byron Knoll) werden nicht übernommen.
 
 ## Spielregeln und Voreinstellungen in Kürze

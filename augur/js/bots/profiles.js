@@ -1,6 +1,9 @@
 /** Strength levels and styles of the bots (PRD 4.2, 4.3). Adjusted by the validation in phase 6. */
 /** @import { BotLevel, PlayerId, Profile, Style } from "../types" */
 
+/** Without this tilt simulated bids are too low: hit just as often, but worth fewer points. */
+export const SIMULATE_BIAS = 0.5;
+
 /** @type {Record<BotLevel, Profile>} */
 export const LEVELS = {
   beginner: {
@@ -14,18 +17,18 @@ export const LEVELS = {
   },
   intermediate: {
     level: "intermediate",
-    bid: { method: "simulate", bias: 0, noise: 0.2 },
+    bid: { method: "simulate", bias: SIMULATE_BIAS, noise: 0.2 },
     play: {
-      method: "montecarlo", algorithm: "B", rollouts: 500, exploration: 1.4, inference: "voids",
+      method: "montecarlo", algorithm: "D", rollouts: 500, exploration: 1.4, inference: "voids",
       endgameCards: 3, mistakeRate: 0, style: "balanced", reward: "points", timeLimitMs: 2000,
     },
     trump: { method: "count" },
   },
   expert: {
     level: "expert",
-    bid: { method: "simulate", bias: 0, noise: 0 },
+    bid: { method: "simulate", bias: SIMULATE_BIAS, noise: 0 },
     play: {
-      method: "montecarlo", algorithm: "B", rollouts: 4000, exploration: 1.4, inference: "voids+bids",
+      method: "montecarlo", algorithm: "D", rollouts: 4000, exploration: 1.4, inference: "voids+bids",
       endgameCards: 3, mistakeRate: 0, style: "balanced", reward: "points", timeLimitMs: 2000,
     },
     trump: { method: "count" },
