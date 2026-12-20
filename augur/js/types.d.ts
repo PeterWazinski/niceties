@@ -87,3 +87,48 @@ export interface GameState {
   history: RoundResult[];
   totals: number[];
 }
+
+/** What one player knows; bots get nothing else, so they cannot cheat. */
+export interface BotView {
+  player: PlayerId;
+  settings: GameSettings;
+  round: number;
+  dealer: PlayerId;
+  hand: CardId[];
+  handSizes: number[];
+  trumpCard: CardId | null;
+  trump: Suit | null;
+  bids: (number | null)[];
+  leader: PlayerId;
+  trick: Play[];
+  tricksWon: number[];
+  tricks: { plays: Play[]; winner: PlayerId }[];
+}
+
+export type Style = "cautious" | "balanced" | "aggressive";
+export type Algorithm = "A" | "B" | "C" | "D";
+export type Inference = "none" | "voids" | "voids+bids";
+
+/** The parameter model of PRD 4.2. */
+export interface Profile {
+  level: BotLevel;
+  bid: { method: "heuristic" | "simulate"; bias: number; noise: number };
+  play: {
+    method: "heuristic" | "montecarlo";
+    algorithm: Algorithm;
+    /** Simulations per decision; a count, so the strength does not depend on the device. */
+    rollouts: number;
+    exploration: number;
+    inference: Inference;
+    /** Variant C solves exactly from this many cards per hand on. */
+    endgameCards: number;
+    mistakeRate: number;
+    style: Style;
+    reward: "binary" | "points";
+    /** Only a guard against outliers on slow devices. */
+    timeLimitMs: number;
+  };
+  trump: { method: "count" };
+}
+
+export type Decision = "trump" | "bid" | "card";

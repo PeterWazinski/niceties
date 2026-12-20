@@ -178,21 +178,25 @@ Gate → Commit `Augur: Phase 3 – Spielablauf`.
 
 Ziel: PRD 4.2–4.3 ohne Suche; Stufe „Anfänger“ vollständig.
 
-- [ ] `bots/heuristics.js`: Handbewertung für die Ansage (Port von `estimate_hand_strength` /
+- [x] `bots/heuristics.js`: Handbewertung für die Ansage (Port von `estimate_hand_strength` /
   `heuristic_bid`), Spielen zum Gewinnen/Verlieren (Port von `heuristic_play`, Fehler „Hand von
   Spieler 0“ behoben)
-- [ ] Trumpfwahl als Geber: meiste Karten, dann höhere Wertsumme, dann feste Reihenfolge
-- [ ] `bots/profiles.js`: Parametermodell aus PRD 4.2 (`bid.*`, `play.*`, `trump.*`), drei Stufen,
+- [x] Trumpfwahl als Geber: meiste Karten, dann höhere Wertsumme, dann feste Reihenfolge
+- [x] `bots/profiles.js`: Parametermodell aus PRD 4.2 (`bid.*`, `play.*`, `trump.*`), drei Stufen,
   drei Stile je Stufe (vorsichtig/ausgewogen/angriffslustig), Zuordnung der Stile zu den Plätzen
-- [ ] `mistakeRate` und `bid.noise` über den Spiel-RNG
-- [ ] `bots/bot.js`: einheitliche Schnittstelle `decideBid`, `decideCard`, `decideTrump`
+- [x] `mistakeRate` und `bid.noise` über den Spiel-RNG
+- [x] `bots/bot.js`: einheitliche Schnittstelle `decideBid`, `decideCard`, `decideTrump`
 
 Tests (Unit):
-- [ ] Bots machen nur erlaubte Züge und Ansagen (1000 geseedete Runden, alle Stufen und Stile,
+- [x] Bots machen nur erlaubte Züge und Ansagen (1000 geseedete Runden, alle Stufen und Stile,
   beide Regelvarianten)
-- [ ] Geberregel wird von Bots eingehalten
-- [ ] Gleicher Seed → gleiche Entscheidungen
-- [ ] Stil „vorsichtig“ sagt bei gleicher Hand nicht mehr an als „angriffslustig“
+- [x] Geberregel wird von Bots eingehalten
+- [x] Gleicher Seed → gleiche Entscheidungen
+- [x] Stil „vorsichtig“ sagt bei gleicher Hand nicht mehr an als „angriffslustig“
+
+Gate grün am 2026-12-20: 31 Unit-Tests, Typprüfung, 10 E2E-Tests. Bots bekommen nur ihre Sicht
+(`bots/view.js`). Ihr Zufall stammt nicht aus dem Austeil-Generator, sondern wird je Entscheidung aus dem
+Spiel-Seed und der Stellung abgeleitet: nach dem Laden gleich, und Denken verändert die Karten nicht.
 
 Gate → Commit `Augur: Phase 4 – Heuristische Bots`.
 

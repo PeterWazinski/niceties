@@ -21,16 +21,25 @@ export function leadSuit(trick, settings) {
 }
 
 /**
+ * @param {readonly CardId[]} hand
+ * @param {readonly Play[]} trick
+ * @param {Pick<GameSettings, "wizardLead">} settings
+ * @returns {CardId[]}
+ */
+export function legalFromHand(hand, trick, settings) {
+  const suit = leadSuit(trick, settings);
+  if (!suit || !hand.some((card) => suitOf(card) === suit)) return [...hand];
+  return hand.filter((card) => suitOf(card) === suit || suitOf(card) === null);
+}
+
+/**
  * @param {{ hands: readonly (readonly CardId[])[], trick: readonly Play[] }} state
  * @param {PlayerId} player
  * @param {Pick<GameSettings, "wizardLead">} settings
  * @returns {CardId[]}
  */
 export function legalCards(state, player, settings) {
-  const hand = state.hands[player];
-  const suit = leadSuit(state.trick, settings);
-  if (!suit || !hand.some((card) => suitOf(card) === suit)) return [...hand];
-  return hand.filter((card) => suitOf(card) === suit || suitOf(card) === null);
+  return legalFromHand(state.hands[player], state.trick, settings);
 }
 
 /**
