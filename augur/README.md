@@ -7,6 +7,8 @@ Stiche er gewinnt; nur wer genau trifft, bekommt Pluspunkte. Die Regeln stehen i
 Das Spiel ist spielbar und läuft nach dem ersten Laden auch offline (auf dem iPad: „Zum Home-Bildschirm“),
 ist aber noch in Arbeit; den Stand zeigt [design/implementation.md](design/implementation.md).
 
+**Spielen:** <https://peterwazinski.github.io/niceties/augur/>
+
 ## Lokal starten
 
 ```

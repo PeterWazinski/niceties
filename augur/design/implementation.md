@@ -460,6 +460,9 @@ Ziel: PRD 11 – Release-Reife ohne Stirnrunde.
   Flugmodus, Fortsetzen nach Beenden, kein Zoomen/Scrollen
 - [ ] PRD-Akzeptanzkriterien (PRD 11) einzeln auf Tests abgebildet (Tabelle unten)
 - [ ] GitHub Pages: Live-URL prüfen (Pages ist für das Repo bereits aktiv), Link in den README-Dateien
+  (2026-12-20: <https://peterwazinski.github.io/niceties/augur/> ausgeliefert; `tools/live-check.mjs` prüft die
+  Live-Seite in Chromium und WebKit: Service Worker, 41 Dateien im Cache, offline spielbar, keine Fehler;
+  Link im Repo-README; offen: Prüfung auf dem echten iPad)
 
 Tests:
 - [x] E2E: axe-Prüfungen grün
