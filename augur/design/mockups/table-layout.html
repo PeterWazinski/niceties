@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Augur – Layout-Entwurf Spieltisch</title>
+<!-- Design mockup for discussion (implementation.md, phase 8). Not part of the game.
+     All data is made up; the cards are placeholders, not the RevK cards. -->
+<style>
+  :root { --bg:#0A2846; --panel:#2B5275; --dialog:#0C2F52; --hi:#EAC55F; --fg:#F0EAD6; --bar:44px; }
+  :root[data-theme="darkgreen"] { --bg:#1F5D48; --panel:#253F37; --dialog:#183F34; }
+  /* 1rem = 16px on an iPad (1180x820); everything grows with the window. */
+  html { font-size: min(1.356vw, calc((100vh - var(--bar)) * 0.0206)); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:system-ui,sans-serif; background:var(--bg); color:var(--fg); height:100vh; overflow:hidden; }
+
+  .tools { height:var(--bar); background:#111; color:#eee; font:14px system-ui,sans-serif; display:flex; gap:24px; align-items:center; padding:0 12px; white-space:nowrap; overflow-x:auto; }
+  .tools b { color:#EAC55F; }
+  .tools input[type=range] { vertical-align:middle; width:110px; }
+
+  .stage { height:calc(100vh - var(--bar)); display:grid; gap:.75rem; padding:.75rem 1rem;
+    grid-template-columns:13rem minmax(0,1fr) 17rem; grid-template-rows:2.2rem 1fr auto;
+    grid-template-areas:"title title title" "info table score" "hand hand hand"; }
+  header { grid-area:title; display:flex; justify-content:center; align-items:center; position:relative; font-size:1.4rem; font-weight:700; }
+  header nav { position:absolute; right:0; display:flex; gap:.5rem; font-size:1rem; }
+  header nav span { width:2.2rem; height:2.2rem; border-radius:50%; background:var(--panel); display:grid; place-items:center; }
+
+  aside { background:color-mix(in srgb, var(--panel) 45%, transparent); border-radius:.75rem; padding:.9rem; }
+  .info { grid-area:info; display:flex; flex-direction:column; gap:.9rem; }
+  .info h2 { font-size:1.5rem; }
+  .info small { display:block; opacity:.75; margin-bottom:.3rem; }
+  .status { color:var(--hi); font-weight:600; }
+  .score { grid-area:score; overflow:hidden; }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; font-variant-numeric:tabular-nums; }
+  th,td { text-align:right; padding:.08rem .25rem; }
+  tr.now td { background:var(--panel); color:var(--hi); }
+  tfoot td { border-top:2px solid var(--fg); font-weight:700; font-size:1rem; padding-top:.2rem; }
+
+  .table { grid-area:table; background:color-mix(in srgb, var(--panel) 80%, transparent); border-radius:3rem; display:grid; padding:.8rem;
+    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); grid-template-rows:auto 1fr auto; grid-template-areas:". top ." "left trick right" ". me ."; place-items:center; min-height:0; }
+  .player { display:flex; flex-direction:column; align-items:center; gap:.3rem; padding:.45rem .6rem; border-radius:.6rem; border:2px solid transparent; }
+  .player.turn { border-color:var(--hi); }
+  .player .name { font-weight:700; font-size:.95rem; }
+  .p-top { grid-area:top; } .p-left { grid-area:left; } .p-right { grid-area:right; } .p-me { grid-area:me; }
+  .trick { grid-area:trick; display:grid; grid-template-areas:". t ." "l . r" ". b ."; gap:.2rem .6rem; }
+  .slot { width:4.2rem; height:5.9rem; border:2px dashed #fff5; border-radius:.45rem; }
+
+  .hand { grid-area:hand; display:flex; justify-content:center; min-height:7.6rem; align-items:center; }
+  .hand .card + .card { margin-left:-.35rem; }
+  .card { width:4.6rem; height:6.5rem; flex:none; background:#fdfcf7; color:#111; border-radius:.45rem; box-shadow:0 2px 6px #0006; position:relative; display:grid; place-items:center; font-size:2.4rem; }
+  .card i { position:absolute; top:.2rem; left:.3rem; font:700 1.15rem/1 system-ui,sans-serif; text-align:center; }
+  .card.s { color:#111; } .card.h { color:#c5161d; } .card.d { color:#1459c7; } .card.c { color:#157a2f; }
+  .card.z { background:#3d2a7a; color:#fff; } .card.n { background:#a8560c; color:#fff; }
+  .hand .card.dim { filter:brightness(.55); }
+  .trick .card, .info .card { width:4.2rem; height:5.9rem; }
+
+  /* Fixed box width up to 10 boxes; from 11 on they shrink so the row is never wider than 10 boxes. */
+  .boxes { display:flex; justify-content:center; gap:.2rem; width:12.8rem; }
+  .boxes span { flex:0 1 1.1rem; min-width:0; height:1.25rem; background:#fff; border:2px solid #000; border-radius:.15rem; display:grid; place-items:center; font-weight:900; font-size:.85rem; color:#0a6b25; }
+  .boxes span.beyond { border-color:#d11; }
+  .boxes span.over { color:#d11; }
+  /* number (landscape); number + verdict bubble (portrait) */
+  .count { display:flex; align-items:baseline; gap:.5rem; justify-content:center; width:11rem; white-space:nowrap; }
+  .count b { font-size:1.5rem; font-variant-numeric:tabular-nums; }
+  .count em { font-style:normal; font-size:.85rem; padding:.05rem .45rem; border-radius:1rem; background:#000a; color:#fff; }
+  .count em.hit { background:#14803a; } .count em.over { background:#c01818; }
+</style>
+</head>
+<body>
+<div class="tools">
+  <b>Entwurf</b>
+  <span>Stichanzeige:
+    <label><input type="radio" name="variant" value="landscape" checked> Querformat (Kästchen)</label>
+    <label><input type="radio" name="variant" value="portrait"> Hochformat (Info-Blase)</label>
+  </span>
+  <label>Runde <input type="range" id="round" min="1" max="15" value="15"> <output id="roundOut"></output></label>
+  <label>gespielt <input type="range" id="played" min="0" max="15" value="7"> <output id="playedOut"></output></label>
+  <label>Thema <select id="theme"><option value="navy">Navy</option><option value="darkgreen">Dunkelgrün</option></select></label>
+</div>
+<div class="stage">
+  <header>Augur
+    <nav><span title="Stichübersicht">↺</span><span title="Sprache">de</span><span title="Regeln">?</span><span title="Einstellungen">⚙</span></nav>
+  </header>
+  <aside class="info">
+    <h2 id="roundTitle"></h2>
+    <div class="status">Du bist am Zug</div>
+    <div><small>Trumpf</small><div id="trump"></div></div>
+    <div><small>Angespielte Farbe</small><div style="font-size:2rem">♥ Herz</div></div>
+    <div><small>Ansagen zusammen</small><div id="bidSum" style="font-size:1.3rem"></div></div>
+  </aside>
+  <main class="table">
+    <div class="player p-top" id="p2"></div>
+    <div class="player p-left" id="p1"></div>
+    <div class="trick" id="trick"></div>
+    <div class="player p-right" id="p3"></div>
+    <div class="player p-me turn" id="p0"></div>
+  </main>
+  <aside class="score">
+    <table><thead><tr><th>Rd</th><th>Du</th><th>Bot 1</th><th>Bot 2</th><th>Bot 3</th></tr></thead><tbody id="rows"></tbody><tfoot id="total"></tfoot></table>
+  </aside>
+  <div class="hand" id="hand"></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const NAMES = ['Du', 'Bot 1 · vorsichtig', 'Bot 2 · ausgewogen', 'Bot 3 · angriffslustig'];
+const HAND = [['z'],['z'],['s','A'],['s','9'],['h','K'],['h','7'],['h','3'],['d','D'],['d','10'],['d','4'],['c','A'],['c','B'],['c','6'],['c','2'],['n']];
+const PIP = { s:'♠', h:'♥', d:'♦', c:'♣', z:'★', n:'☺' };
+const card = (suit, rank, dim) => `<div class="card ${suit}${dim ? ' dim' : ''}"><i>${rank ?? suit.toUpperCase()}<br>${PIP[suit]}</i>${PIP[suit]}</div>`;
+
+function tracker(variant, round, bid, won) {
+  const boxes = Array.from({ length: round }, (_, i) => {
+    const cls = [i >= bid ? 'beyond' : '', i < won ? (i >= bid ? 'over' : 'won') : ''].join(' ');
+    return `<span class="${cls}">${i < won ? (i >= bid ? '✗' : '✓') : ''}</span>`;
+  }).join('');
+  if (variant === 'landscape') return `<div class="boxes">${boxes}</div><div class="count"><b>${won} / ${bid}</b></div>`;
+  const diff = bid - won;
+  const verdict = diff > 0 ? `<em>noch ${diff}</em>` : diff === 0 ? '<em class="hit">✓ genau</em>' : `<em class="over">✗ ${-diff} zu viel</em>`;
+  return `<div class="count"><b>${won} / ${bid}</b>${verdict}</div>`;
+}
+
+/** Hands out `played` tricks so that the example shows all three states. */
+function example(round, played) {
+  const bids = [0.34, 0.27, 0.2, 0.13].map((share) => Math.round(share * round));
+  const won = [0, 0, 0, 0];
+  const order = [0, 1, 3, 0, 1, 2, 3, 3, 0, 3, 1, 2, 3, 0, 2];
+  for (let i = 0; i < played; i++) won[order[i]]++;
+  return { bids, won };
+}
+
+function render() {
+  const variant = document.querySelector('[name=variant]:checked').value;
+  const round = Number($('round').value);
+  $('played').max = round - 1;
+  const played = Math.min(Number($('played').value), round - 1);
+  const { bids, won } = example(round, played);
+  $('roundOut').textContent = round;
+  $('playedOut').textContent = played;
+  $('roundTitle').textContent = `Runde ${round} / 15`;
+  $('bidSum').textContent = `${bids.reduce((a, b) => a + b)} bei ${round} Stichen`;
+  $('trump').innerHTML = round === 15 ? '<div style="font-size:1.3rem">ohne Trumpf</div>' : card('s', '8');
+  NAMES.forEach((name, p) => {
+    $(`p${p}`).innerHTML = `<div class="name">${name}</div>${tracker(variant, round, bids[p], won[p])}`;
+  });
+  const slot = (area, content) => `<div style="grid-area:${area}">${content}</div>`;
+  $('trick').innerHTML = slot('l', card('h', '9')) + slot('t', card('h', 'B')) + slot('r', card('z')) + slot('b', '<div class="slot"></div>');
+  const hand = HAND.slice(0, round - played);
+  const hasHearts = hand.some(([s]) => s === 'h');
+  $('hand').innerHTML = hand.map(([s, r]) => card(s, r, hasHearts && !['h', 'z', 'n'].includes(s))).join('');
+
+  const totals = [0, 0, 0, 0];
+  const points = [[20,30,-10,20],[30,20,10,-10],[-10,40,20,30],[20,-20,30,20]];
+  $('rows').innerHTML = Array.from({ length: 15 }, (_, i) => {
+    const cells = points[i % 4].map((v, p) => {
+      if (i >= round - 1) return '<td></td>';
+      totals[p] += v;
+      return `<td>${totals[p]}</td>`;
+    }).join('');
+    return `<tr class="${i === round - 1 ? 'now' : ''}"><td>${i + 1}</td>${cells}</tr>`;
+  }).join('');
+  $('total').innerHTML = `<tr><td>Σ</td>${totals.map((v) => `<td>${v}</td>`).join('')}</tr>`;
+  document.documentElement.dataset.theme = $('theme').value;
+}
+
+// ?variant=portrait&round=10&played=4&theme=darkgreen
+const query = new URLSearchParams(location.search);
+for (const id of ['round', 'played', 'theme']) if (query.has(id)) $(id).value = query.get(id);
+if (query.has('variant')) document.querySelector(`[value="${query.get('variant')}"]`).checked = true;
+document.querySelector('.tools').addEventListener('input', render);
+render();
+</script>
+</body>
+</html>

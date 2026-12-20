@@ -26,7 +26,6 @@
     "files.insertFinalNewline": true,
     "[markdown]": { "editor.wordWrap": "on" },
     "[python]": { "editor.tabSize": 4 },
-    "python.defaultInterpreterPath": "${workspaceFolder:Wizard (Python-Referenz)}/.venv/Scripts/python.exe",
     "git.openRepositoryInParentFolders": "always"
   },
   "extensions": {

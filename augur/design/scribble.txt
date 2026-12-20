@@ -1,0 +1,36 @@
+comments on your screenshots:
+- i find green color theme to bright. only migrate navy and dark green.
+- design\reference\web\ipad-de-trick-history.jpg :  trick history can be best observed when a couple of rounds have been played
+- I liked the idea of having the trick boxes marked black and red visualizing how many tricks to go for win and how many tricks 
+already over estimate. for 15 tricks the line gets quite long, even in landscape orientation. 
+for portrait orientation you have come up with an idea how to visualize the tricks. 
+Maybe you have to switch to a simple counter that has a constant width
+
+I dont mind if you slightly adjust the layout. But I found it useful if
+- player and table are in the center of the screenshots
+- my deck is in the lower portrait
+- round info is in the left screen part
+- points/statistics is in the right screen part
+This general layout should be kept.
+
+Can you generate an mockup html page with your layout suggestions, so that we can discuss changes?
+It is ok for me if we postpone this discussion to phase 8. but update documents accordingly
+
+The mockup is quite good: here are my comments
+- when creating the card deck, please keep in mind to generate pictures for the trumps, king, queen, ...
+-it is irritating when the width of the boxes decrease from round to round! suggestion:  
+-- fixed width from round 1 - 10. 
+-- only decrease width dynamically for round 11-15
+
+- the black info bubble "noch 2", "genau" works fine, but not together with the boxes. 
+-- drop the info bubble for landscape
+-- drop the boxes for portrait and use the info bubble instead.
+-- move the portrait mode implementation from release 2 to phase 13
+
+add my evaluation to the documents.
+
+now go on with phase 0. when done, also implement phase 1. 
+when everything is green then commit and push. 
+also always commit and push my scribble.txt file, it contains my notes with no relevance for you.
+
+if no questions then start

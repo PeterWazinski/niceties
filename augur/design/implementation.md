@@ -39,7 +39,7 @@ von Augur:
 - `playwright.config.js` nach dem Muster von Sudoku (`retries: 0`, `workers: 2`, statischer Server
   `tests/e2e/server.js` auf eigenem Port, z. B. 4175), Projekte:
   - `iphone` (iPhone 13, WebKit) – nur Laden, Drehhinweis, keine Layoutprüfung (iPhone ist Release 2)
-  - `ipad-portrait` (iPad gen 7, WebKit) – spielbar, Drehhinweis
+  - `ipad-portrait` (iPad gen 7, WebKit) – bis Phase 12 nur Laden und Drehhinweis; spielbar ab Phase 13
   - `ipad-landscape` (iPad gen 7 landscape, WebKit) – **Hauptziel**
   - `desktop` (Desktop Chrome, 1280 × 800)
   - `desktop-fullhd` (Chromium, 1920 × 1080) – **Hauptziel**
@@ -57,18 +57,20 @@ von Augur:
 Ziel: Vorlagen und Vergleichswerte aus der bestehenden App als Dateien im Repo, bevor Augur-Code
 entsteht. Die Python-App läuft dafür lokal auf dem Laptop.
 
-- [ ] Wizard-Repo neben `niceties` klonen (`PeterWazinski/Wizard`, Commit `3f34050` oder neuer), venv,
+- [x] Wizard-Repo neben `niceties` klonen (`PeterWazinski/Wizard`, Commit `3f34050` oder neuer), venv,
   `pip install -r requirements.txt`; Web-App mit `python -m web_app.main` starten
   (<http://localhost:8080>), Desktop-Version mit `python main_arcade.py` prüfen
-- [ ] Playwright-Skript `augur/tools/reference/capture-wizard.mjs` (kein Teil der Augur-Tests): öffnet die
+  (Erledigt 2026-12-20; Desktop-Version: Start und Darstellung geprüft, keine Partie gespielt)
+- [x] Playwright-Skript `augur/tools/reference/capture-wizard.mjs` (kein Teil der Augur-Tests): öffnet die
   lokale Web-App bei 1180 × 820 und 1920 × 1080 und speichert nach `augur/design/reference/`:
   Spieltisch, Ansagedialog (auch letzter Bieter mit gesperrtem Wert), laufender Stich, Rundenende,
   Spielende, Einstellungen, Regeln, Stichübersicht, „Spiel läuft – fortsetzen?“; jeweils in den drei
-  Farbthemen und in beiden Sprachen, soweit sinnvoll
-- [ ] Bot-Befunde aus PRD 4.4 am laufenden Code prüfen (kleines Python-Skript
+  Farbthemen und in beiden Sprachen, soweit sinnvoll. Ablage in `reference/web/`; „fortsetzen?“ fehlt, weil die
+  alte App den Dialog nie anzeigt (siehe `reference/web/README.md`)
+- [x] Bot-Befunde aus PRD 4.4 am laufenden Code prüfen (kleines Python-Skript
   `augur/tools/reference/probe_bots.py`): (a) erhalten Gegner in der Determinisierung noch Zauberer/Narren,
   wenn der Bot einen hält; (b) wächst der Suchbaum über eine Ebene hinaus. Ergebnis in PRD 4.4 vermerken
-- [ ] Exporter `augur/tools/reference/export_traces.py`: 300 Spiele mit festen Seeds, 4 Bots, je Partie
+- [x] Exporter `augur/tools/reference/export_traces.py`: 300 Spiele mit festen Seeds, 4 Bots, je Partie
   JSON mit Geber, Deal, Trumpfkarte und gewähltem Trumpf, Ansagen, gespielten Karten in Reihenfolge,
   Stichgewinnern, Punkten → `augur/tests/fixtures/traces/`. Karten in einem neutralen Format
   (`{suit, rank}` bzw. `wizard`/`jester`), damit Augur sie ohne Python liest
@@ -77,11 +79,12 @@ entsteht. Die Python-App läuft dafür lokal auf dem Laptop.
   laufen lassen; Ergebnis (Siegquote, Durchschnittspunkte, Ansagen je Profil, Rechner, Zeitbudget) in
   `augur/design/reference/python-bot-baseline.md`. Die Änderungen am Wizard-Repo werden dort committet,
   nicht in `niceties`
+  (Offen: der Lauf mit `tools/reference/run_baseline.py` läuft noch; Import im Wizard-Repo korrigiert, Commit `181a341`)
 
 Tests:
-- [ ] Die Trace-Dateien sind gültiges JSON und vollständig (ein kleines Prüfskript, Teil von Phase 2 als
-  Unit-Test)
-- [ ] Kein Augur-Test nötig; Gate dieser Phase: Dateien vorhanden, Skripte dokumentiert
+- [x] Die Trace-Dateien sind gültiges JSON und vollständig (ein kleines Prüfskript, Teil von Phase 2 als
+  Unit-Test) – vorab `tools/reference/check-traces.mjs`
+- [x] Kein Augur-Test nötig; Gate dieser Phase: Dateien vorhanden, Skripte dokumentiert
 
 Commit → `Augur: Phase 0 – Referenz aus der Python-App`.
 
@@ -260,6 +263,7 @@ Rückseite.
 - [ ] **RevK-Karten beschaffen:** Download-Seite <https://www.me.uk/cards/> und Lizenzangabe in den Dateien
   prüfen (CC0); Variante mit einfachem Pik-Ass; Originaldateien und Herkunftsnotiz unter
   `augur/assets/cards/revk/` ablegen
+- [ ] Jede Figuren- und Sonderkarte hat ein Bild (Bube, Dame, König, Zauberer, Narr; PRD 5.4)
 - [ ] **Probebogen zuerst** (`tools/card-sheet.html`): einige RevK-Karten neben mehreren Kandidaten für
   Zaubererhut und Narrenkappe von game-icons.net (und ggf. weiteren CC0-/CC-BY-Quellen); Auswahl nach
   Stilverträglichkeit, vom Nutzer freigegeben, bevor weitergebaut wird
@@ -289,18 +293,22 @@ Gate → Commit `Augur: Phase 7 – Karten`.
 
 Ziel: PRD 5.1–5.3 – der Tisch zeigt den Spielzustand; noch ohne Dialoge.
 
+- [ ] Vorlage ist der besprochene Layout-Entwurf [mockups/table-layout.html](mockups/table-layout.html);
+  Stichanzeige nach PRD 5.1 (Kästchen, Runden 1–10 gleich groß, 11–15 schmaler)
 - [ ] `view.js`: Titelzeile mit Symbolen, Rundenzähler und Status, Trumpf und angespielte Farbe,
-  drei Bots (links, oben, rechts) mit Namen, Stil und Kästchen für die Ansage (Haken, rotes Kreuz),
+  drei Bots (links, oben, rechts) mit Namen, Stil und Stichanzeige (PRD 5.1),
   Stich in der Mitte, eigene Hand unten (bis 15 Karten, bei Bedarf überlappend), Punktetabelle rechts oben
 - [ ] Layout mit CSS Grid für iPad quer (1080–1194 × 810–834) und Full HD; Größen relativ zur Höhe;
   Sicherheitsabstände (`env(safe-area-inset-*)`); Drehhinweis im Hochformat
-- [ ] `css/themes.css`: Navy (Voreinstellung), Dunkelgrün, Grün mit den Werten aus PRD 5.3 als
+- [ ] `css/themes.css`: Navy (Voreinstellung) und Dunkelgrün mit den Werten aus PRD 5.3 als
   CSS-Variablen
 - [ ] Animationen: Karte in den Stich, Stich zum Gewinner; `prefers-reduced-motion` beachtet
 - [ ] Hervorhebung des Spielers am Zug
 
 Tests:
-- [ ] E2E: ein geseedetes Spiel mit „sofort“-Bots läuft bis zum Ende, Punktetabelle und Kästchen stimmen
+- [ ] E2E (Layout-Projekte): ein Stichkästchen ist in Runde 1 und 10 gleich breit; die Reihe in Runde 15
+  ist nicht breiter als in Runde 10
+- [ ] E2E: ein geseedetes Spiel mit „sofort“-Bots läuft bis zum Ende, Punktetabelle und Stichanzeigen stimmen
   mit dem Zustand überein
 - [ ] E2E (Layout-Projekte): nichts überlappt oder ragt aus dem Bildschirm, Hand mit 15 Karten passt
 - [ ] E2E (Layout-Projekte): Screenshot-Baselines je Thema, nach Durchsicht freigegeben
@@ -410,9 +418,10 @@ Tests:
 
 Gate → Commit `Augur: Phase 12 – Feinschliff und Abnahme`.
 
-## Phase 13 – Stirnrunde (letzte Entwicklungsphase von Release 1)
+## Phase 13 – Stirnrunde und Hochformat (letzte Entwicklungsphase von Release 1)
 
-Ziel: PRD 3.6 – Variante für die erste Runde, Voreinstellung aus.
+Ziel: PRD 3.6 – Variante für die erste Runde, Voreinstellung aus; PRD 5.2 – spielbares Hochformat auf dem
+iPad.
 
 - [ ] Einstellung „Stirnrunde“ (an/aus, aus) im Einstellungsdialog und in `config.js`
 - [ ] Zustandsmaschine: in Runde 1 bei „an“ ist die eigene Karte verdeckt, die der Bots offen; nach allen
@@ -421,15 +430,19 @@ Ziel: PRD 3.6 – Variante für die erste Runde, Voreinstellung aus.
 - [ ] Bot-Ansage in der Stirnrunde per Simulation (eigene Karte unbekannt, fremde sichtbar)
 - [ ] Abschnitt „Stirnrunde“ in `design/spielregeln.md`, im Hilfe-Popup (de/en) und im Kasten „In diesem
   Spiel gilt“ ergänzt
+- [ ] Hochformat auf dem iPad spielbar: eigenes Grid-Layout statt Drehhinweis; Stichanzeige als Info-Blase
+  statt Kästchen (PRD 5.1)
 
 Tests:
 - [ ] Unit: Bots sehen in der Stirnrunde fremde, aber nicht die eigene Karte; Ansage-Wahrscheinlichkeit
   in eindeutigen Fällen (eigener Zauberer sichtbar für andere) plausibel
 - [ ] Unit: bei „aus“ ist Runde 1 unverändert (Regression)
 - [ ] E2E: Stirnrunde an – eigene Karte verdeckt, Bot-Karten offen, nach der Ansage aufgedeckt
+- [ ] E2E (`ipad-portrait`): ein Spiel mit 3 Runden ist bedienbar, nichts ragt aus dem Bildschirm, Info-Blase
+  statt Kästchen; Screenshot-Baseline
 - [ ] Vollständige Regression
 
-Gate → Commit `Augur: Phase 13 – Stirnrunde`; danach Release 1.0 (`sw.js`-`VERSION` erhöhen, README).
+Gate → Commit `Augur: Phase 13 – Stirnrunde und Hochformat`; danach Release 1.0 (`sw.js`-`VERSION` erhöhen, README).
 
 ---
 

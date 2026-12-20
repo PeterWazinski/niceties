@@ -33,7 +33,7 @@ einer späteren `design/implementation.md`, Test-Gate pro Phase, Commit nach gr�
   einstellen lassen, auch so schwach, dass Einsteiger eine Chance haben.
 - Läuft vollständig im Browser, nach dem ersten Laden offline; installierbar auf dem iPad-Homescreen.
 - Optimiert für iPad im Querformat und Laptop-Browser mit Full HD.
-- Zwei Sprachen (Englisch, Deutsch), drei Farbthemen.
+- Zwei Sprachen (Englisch, Deutsch), zwei Farbthemen.
 
 **Nicht-Ziele**
 
@@ -164,7 +164,7 @@ letzten Runde ein Spielende-Dialog mit Rangliste (gleiche Punkte = gleicher Plat
 | Zauberer zuerst | nächste Farbkarte bestimmt / frei | nächste Farbkarte bestimmt |
 | Stirnrunde (ab letzter Phase, 3.6) | an / aus | aus |
 | Bot-Tempo | langsam / normal / schnell (Pause zwischen Bot-Zügen) | normal (ca. 1 s wie bisher) |
-| Farbthema | Navy / Dunkelgrün / Grün | Navy |
+| Farbthema | Navy / Dunkelgrün | Navy |
 | Credits (nur Anzeige) | Nennung der verwendeten fremden Ressourcen und ihrer Lizenzen (9.2) | – |
 | Sprache | Deutsch / English | Gerätesprache |
 
@@ -232,6 +232,10 @@ Der Port baut die Logik aus `bots/` nach und korrigiert dabei bekannte Schwäche
 5. Rundenende über die Anzahl gespielter Stiche, nicht über den bisherigen fehlerhaften Vergleich.
 6. Alle Zufallszahlen über einen geseedeten Zufallsgenerator (auch die Ansage-Risikokomponente, bisher
    ungeseedet), damit Tests reproduzierbar sind.
+
+**Am laufenden Code geprüft** (2026-12-20, [probe_bots.py](../tools/reference/probe_bots.py), Wizard
+`3f34050`): Punkt 1 bestätigt – hält der Bot einen Zauberer bzw. Narren, bekommen die Gegner in 2000
+Stichprobenwelten keinen einzigen. Punkt 3 bestätigt – nach 2000 Simulationen ist der Baum eine Ebene tief.
 
 **Messbarkeit:** siehe 4.5.
 
@@ -319,33 +323,43 @@ Nach den Screenshots der bisherigen Apps (`reference/`, sowie
   angespielte Farbe.
 - Mitte: Spieltisch mit dem Stich in der Mitte, die drei Bots links, oben und rechts, der Mensch unten
   mit seiner Hand.
-- Je Spieler eine Reihe Kästchen für die angesagten Stiche: Haken für gewonnene Stiche, rotes Kreuz für
-  Stiche über der Ansage.
+- Je Spieler eine Stichanzeige (F16), Prinzip der bisherigen App: schwarz umrandetes Kästchen = gehört zur
+  Ansage, rot = über der Ansage; Haken für gewonnene Stiche, Kreuz für zu viele. Dazu gewonnen/angesagt
+  als Zahl.
+  - **Querformat:** Kästchen. Jedes Kästchen ist in den Runden 1–10 **gleich groß** (die Reihe wird mit der
+    Runde länger). Nur in den Runden 11–15 werden die Kästchen schmaler, so dass die Reihe nicht breiter als
+    bei Runde 10 wird. Keine Info-Blase.
+  - **Hochformat** (Phase 13): keine Kästchen, stattdessen die dunkle Info-Blase („noch 2“, „genau“,
+    „1 zu viel“).
 - Rechts oben: Punktetabelle je Runde; die laufende Runde hervorgehoben.
 - Dialoge: Ansage, Trumpfwahl (neu), Rundenende (im oberen Bereich, damit der letzte Stich sichtbar
   bleibt), Spielende, Einstellungen, Regeln (Hilfe-Popup, 5.6), Stichübersicht, „Spiel läuft – fortsetzen oder neu?“.
 
 ### 5.2 Layout
 
+- **Grundaufteilung (F17), auch bei Änderungen im Detail beizubehalten:** Spieler und Tisch in der Mitte,
+  die eigene Hand unten, Rundeninformationen links, Punkte und Statistik rechts.
+  Besprechungsgrundlage: [mockups/table-layout.html](mockups/table-layout.html).
 - **iPad Querformat** (Bezugsgröße 1180 × 820 und 1194 × 834 CSS-Pixel, Safari und Homescreen-App mit
   Sicherheitsabständen) und **Full HD im Browser** (ca. 1920 × 950 sichtbare Fläche) sind Pflicht.
 - Das Layout skaliert flüssig zwischen diesen Größen (CSS Grid, Größen in Abhängigkeit von der Höhe), nicht
   als fest skalierte Leinwand wie bisher (1200 × 800).
 - Die Hand des Menschen passt bis 15 Karten (letzte Runde) in eine Reihe; die Karten überlappen bei
   Bedarf.
-- Hochformat auf dem iPad: spielbar, aber nicht optimiert (Hinweis „Gerät drehen“ ist ausreichend).
+- Hochformat auf dem iPad: spielbar ab der letzten Entwicklungsphase von Release 1 (Phase 13, F18); bis
+  dahin nur der Hinweis „Gerät drehen“.
 - Redesign: gleiche Anordnung wie bisher, aber aufgeräumter (Spieltisch als Fläche statt einzelner Kästen,
   klarere Hervorhebung des Spielers am Zug, Animation des Kartenwegs in den Stich und zum Gewinner).
 
 ### 5.3 Farbthemen
 
-Drei Themen aus der bisherigen App (`arcade_ui/color_constants.py`), umgesetzt als CSS-Variablen:
+Zwei Themen aus der bisherigen App (`arcade_ui/color_constants.py`), umgesetzt als CSS-Variablen. Das dritte
+Thema „Grün“ wird nicht übernommen, es ist zu hell (F15):
 
 | Thema | Hintergrund | Tisch/Hand | Dialog | Hervorhebung | Text |
 |---|---|---|---|---|---|
 | Navy (Standard) | `#0A2846` | `#2B5275` | `#0C2F52` | `#EAC55F` | `#F0EAD6` |
 | Dunkelgrün | `#1F5D48` | `#253F37` | `#183F34` | `#EAC55F` | `#F0EAD6` |
-| Grün | `#33A155` | Dark Olive Green, transparent | `#258944` | Gelb | Weiß |
 
 Akzentfarben der Web-App: Bestätigen `#1BA674`, Schließen/Weiter `#2D7DFF`. Kontraste werden im Redesign
 nach WCAG AA geprüft (axe-core wie bei Sudoku).
@@ -381,6 +395,8 @@ nach WCAG AA geprüft (axe-core wie bei Sudoku).
     Spiel. Alles als SVG.
 - Kartenrückseite: eigenes Motiv (für den verdeckten Stapel und die Stirnrunde), im Stil passend zu den
   RevK-Karten.
+- **Alle Figuren- und Sonderkarten haben ein Bild** (Vorgabe des Nutzers, 2026-12-20): Bube, Dame, König
+  (RevK) sowie Zauberer und Narren (Hut-Symbole). Keine Karte besteht nur aus Text.
 - **Blatt (Entscheidung F1):** vierfarbiges französisches Blatt – Pik schwarz, Herz rot, Karo blau,
   Kreuz grün (übliche Zuordnung im Turnier-Bridge; die genauen Farbtöne legt das Redesign fest). Werte 2–10,
   Bube, Dame, König, Ass; Ass ist die höchste Karte. Bildkarten von RevK (siehe oben).
@@ -432,7 +448,7 @@ Worten geschrieben, nicht aus der AMIGO-Anleitung übernommen (5.6).
   - DOM: `view.js`, `controller.js`, `dialogs.js`, `settings.js`, `storage.js`, `main.js`;
   - Worker: `bots/bot.worker.js` + `bots/bot-client.js`;
   - Werkzeuge: `tools/bot-eval.mjs` (Simulator, 4.5), Auswertung in `design/bot-eval.ipynb`;
-  - `css/base.css` (Layout), `css/themes.css` (drei Themen), `cards/` (SVG), `sw.js`,
+  - `css/base.css` (Layout), `css/themes.css` (zwei Themen), `cards/` (SVG), `sw.js`,
     `manifest.webmanifest`, `icons/`.
 - **PWA:** Manifest mit `display: standalone`, Icons 192/512 und maskable, `apple-touch-icon`; Service
   Worker mit Precache aller Dateien und `VERSION`-Konstante wie Sudoku.
@@ -452,7 +468,7 @@ Worten geschrieben, nicht aus der AMIGO-Anleitung übernommen (5.6).
 | `bots/` | portiert und erweitert (4) |
 | Ablaufsteuerung (`sync_controller`, `phase_orchestrator`, `round_manager`, `trick_manager`) | als Zustandsmaschine in `state.js`/`controller.js` neu |
 | i18n-Katalog | übernommen und ergänzt |
-| Farbthemen | übernommen (5.3) |
+| Farbthemen | Navy und Dunkelgrün übernommen (5.3) |
 | WebSocket-, Session-, Logging-Schicht, NiceGUI, Arcade, PyInstaller, Render-Deployment | entfällt |
 | Kartengrafiken | ersetzt oder geprüft (9.2) |
 
@@ -523,8 +539,8 @@ aber schon. Augur formuliert die Regeln selbst, nutzt keine AMIGO-Grafiken und k
 
 ## 10. Releases
 
-**Release 1:** alles aus diesem Dokument außer den Punkten unten. Die Stirnrunde (3.6) bildet die letzte
-Entwicklungsphase von Release 1.
+**Release 1:** alles aus diesem Dokument außer den Punkten unten. Die Stirnrunde (3.6) und das spielbare
+Hochformat auf dem iPad (5.2) bilden die letzte Entwicklungsphase von Release 1.
 
 **Release 2:**
 
@@ -546,7 +562,7 @@ Entwicklungsphase von Release 1.
 
 ## 12. Offene Fragen
 
-Keine. Alle Fragen F1–F14 sind entschieden (13).
+Keine. Alle Fragen F1–F18 sind entschieden (13).
 
 ## 13. Entscheidungen
 
@@ -570,6 +586,10 @@ Keine. Alle Fragen F1–F14 sind entschieden (13).
 | 2026-12-20 | Zauberer/Narren-Motiv | Hut-Symbole: Zaubererhut und Narrenkappe plus Gestaltungsfarbe und Farbsymbol; Quelle bevorzugt game-icons.net (CC BY 3.0), Credits in den Einstellungen; Flaticon verworfen (5.4, 9.2) |
 | 2026-12-20 | Hilfe-Popup | Regeln als Popup mit Hinweis auf die einstellbaren Varianten und die aktiven Einstellungen; Textvorlage `design/spielregeln.md` (5.6) |
 | 2026-12-20 | Suchverfahren | Monte-Carlo-Familie beibehalten; austauschbare Varianten A–D (4.6), Auswahl je Stufe durch Verfahrensvergleich H8; kein neuronales Netz in Release 1 |
+| 2026-12-20 | F15 Farbthemen | Nur Navy und Dunkelgrün; „Grün“ ist zu hell und wird nicht übernommen |
+| 2026-12-20 | F16 Stichanzeige | Querformat: Kästchen, Runden 1–10 gleich groß, 11–15 schmaler, keine Info-Blase. Hochformat: Info-Blase statt Kästchen |
+| 2026-12-20 | F18 Hochformat | Spielbares Hochformat auf dem iPad in Phase 13 (Release 1), nicht erst in Release 2 |
+| 2026-12-20 | F17 Grundaufteilung | Tisch in der Mitte, Hand unten, Rundeninfo links, Punkte rechts |
 | 2026-12-19 | F14 Stile | Drei Spielstile je Stufe bei gleicher Stärke; statistische Validierung wie in der Python-Version (4.5) |
 
 ## 14. Quellen
