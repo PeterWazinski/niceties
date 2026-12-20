@@ -1,6 +1,6 @@
 # Augur – Product Requirements Document
 
-Status: **Entwurf 6** · 2026-12-20 (Hilfe-Popup 5.6 ergänzt) (alle Fragen F1–F14 entschieden, Abschnitt 13) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
+Status: **Entwurf 7** · 2026-12-20 (Hut-Symbole und Credits ergänzt) (alle Fragen F1–F14 entschieden, Abschnitt 13) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
 
 Augur ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Es ist
 ein Re-Engineering der Python-App [PeterWazinski/Wizard](https://github.com/PeterWazinski/Wizard)
@@ -165,6 +165,7 @@ letzten Runde ein Spielende-Dialog mit Rangliste (gleiche Punkte = gleicher Plat
 | Stirnrunde (ab letzter Phase, 3.6) | an / aus | aus |
 | Bot-Tempo | langsam / normal / schnell (Pause zwischen Bot-Zügen) | normal (ca. 1 s wie bisher) |
 | Farbthema | Navy / Dunkelgrün / Grün | Navy |
+| Credits (nur Anzeige) | Nennung der verwendeten fremden Ressourcen und ihrer Lizenzen (9.2) | – |
 | Sprache | Deutsch / English | Gerätesprache |
 
 Regeländerungen gelten ab dem nächsten Spiel; Thema, Sprache und Tempo sofort.
@@ -360,9 +361,16 @@ nach WCAG AA geprüft (axe-core wie bei Sudoku).
   Rot, Grün und Blau; für die Zauberer ist das wahrscheinlich ebenso, aus dem PDF-Text aber nicht
   eindeutig zu lesen. Augur übernimmt die Idee: Jede der vier Zauberer- und Narrenkarten trägt die Farbe bzw. das
   Symbol einer der vier Farben, rein als Gestaltung. Zusätzlich zu den Bildkarten bekommen auch
-  Zauberer und Narren **eigene Bilder** (Entscheidung F1a), ohne Anlehnung an die AMIGO-Illustrationen.
-  Buchstabe in den Ecken und gut sichtbar im Bild: **Z / N** im deutschen, **W / J** im englischen Spiel.
-  Alles als SVG.
+  Zauberer und Narren ein Bild (Entscheidung F1a), ohne Anlehnung an die AMIGO-Illustrationen:
+  - **Hut-Symbole (Entscheidung 2026-12-20):** Zauberer zeigen einen Zaubererhut, Narren eine
+    Narrenkappe als zentrales Motiv. Dazu kommen Gestaltungsfarbe und Farbsymbol der jeweiligen Karte.
+  - **Quelle:** bevorzugt [game-icons.net](https://game-icons.net) (SVG, Lizenz CC BY 3.0, Weitergabe
+    erlaubt, Namensnennung des Autors nötig). Beide Hüte aus derselben Quelle, möglichst vom selben Autor.
+    Gibt es dort keine passenden, werden die Hüte selbst gezeichnet. Flaticon ist **nicht** vorgesehen:
+    Dessen Bedingungen untersagen die Weitergabe der Inhalte, und der Quellcode von Augur liegt in einem
+    öffentlichen Repo (9.2).
+  - Buchstabe in den Ecken und gut sichtbar im Bild: **Z / N** im deutschen, **W / J** im englischen
+    Spiel. Alles als SVG.
 - Kartenrückseite: eigenes Motiv (für den verdeckten Stapel und die Stirnrunde).
 - **Blatt (Entscheidung F1):** vierfarbiges französisches Blatt – Pik schwarz, Herz rot, Karo blau,
   Kreuz grün (übliche Zuordnung im Turnier-Bridge; die genauen Farbtöne legt das Redesign fest). Werte 2–10,
@@ -484,6 +492,14 @@ traditionelle Name dieser Spielfamilie). Die Belege dazu stammen aus der Websuch
   Urheberin, ohne Nachweis der Gemeinfreiheit. Das `ace_of_spades.png` der Python-App zeigt genau so ein
   verziertes Pik.
 - Entscheidung: Alle Karten werden als eigene SVGs gestaltet (5.4); die PNGs werden nicht übernommen.
+- **Fremde Icons (Hut-Symbole):** nur unter einer Lizenz, die Bearbeitung und Weitergabe erlaubt;
+  bevorzugt game-icons.net (CC BY 3.0). Pflichten: Autor und Quelle nennen, Lizenz verlinken, Änderungen
+  kenntlich machen (z. B. „verändert: Farbe, Farbsymbol, Buchstabe ergänzt“). Die Nennung erscheint in den
+  Einstellungen unter **„Credits“**, in `augur/assets/LICENSES.md` und im `augur/README.md`.
+- Flaticon wurde geprüft und verworfen: Die kostenlose Lizenz verlangt Namensnennung, erlaubt Bearbeitung,
+  untersagt aber die Weitergabe der Inhalte (Nutzungsbedingungen Abschnitt 8.3, gelesen am 2026-12-20);
+  das verträgt sich schlecht mit einem öffentlichen Repo. Laut Preisseite gibt es SVG zudem nur mit
+  Premium.
 
 ### 9.3 Regeltext und Gestaltung
 
@@ -536,6 +552,7 @@ Keine. Alle Fragen F1–F14 sind entschieden (13).
 | 2026-12-19 | F1a Bilder | Bube, Dame, König mit eigenen Bildern; Zauberer und Narren zusätzlich mit eigenen Bildern |
 | 2026-12-19 | F6 Name | „Augur“; Ordner `augur/`, Dokument `augur-prd.md` |
 | 2026-12-19 | F13 Zauberer zuerst | Voreinstellung: die nächste Farbkarte bestimmt die Bedienfarbe (Hausregel); Referenzregel abschaltbar |
+| 2026-12-20 | Zauberer/Narren-Motiv | Hut-Symbole: Zaubererhut und Narrenkappe plus Gestaltungsfarbe und Farbsymbol; Quelle bevorzugt game-icons.net (CC BY 3.0), Credits in den Einstellungen; Flaticon verworfen (5.4, 9.2) |
 | 2026-12-20 | Hilfe-Popup | Regeln als Popup mit Hinweis auf die einstellbaren Varianten und die aktiven Einstellungen; Textvorlage `design/spielregeln.md` (5.6) |
 | 2026-12-20 | Suchverfahren | Monte-Carlo-Familie beibehalten; austauschbare Varianten A–D (4.6), Auswahl je Stufe durch Verfahrensvergleich H8; kein neuronales Netz in Release 1 |
 | 2026-12-19 | F14 Stile | Drei Spielstile je Stufe bei gleicher Stärke; statistische Validierung wie in der Python-Version (4.5) |
@@ -566,3 +583,7 @@ Keine. Alle Fragen F1–F14 sind entschieden (13).
     using Deep Q-Networks“, IEEE CoG 2022, <https://arxiv.org/abs/2205.13834>.
 - Python-App PeterWazinski/Wizard, Commit 3f34050, und die deployte Version
   <https://wizard-zyxj.onrender.com/> (angesehen am 2026-12-19).
+- game-icons.net: „About“, Lizenz CC BY 3.0 und Vorschlag für die Namensnennung,
+  <https://game-icons.net/about.html>, gelesen am 2026-12-20.
+- Flaticon: Nutzungsbedingungen <https://www.flaticon.com/legal> (Abschnitte 8.1, 8.3) und Preisseite
+  <https://www.flaticon.com/pricing>, gelesen am 2026-12-20.

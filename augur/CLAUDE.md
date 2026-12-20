@@ -37,8 +37,9 @@ erfassen (implementation.md). Gearbeitet wird ab jetzt nur noch auf dem Windows-
 - **Karten:** alle 60 Karten und die Rückseite als **eigene SVG-Grafiken**, per JavaScript aus Daten
   erzeugt, nichts abgezeichnet (Urheberrecht). Vierfarbiges französisches Blatt (Pik schwarz, Herz rot,
   Karo blau, Kreuz grün), Werte 2–10, B, D, K, Ass (Ass höchste). Bube, Dame, König mit eigenen Bildern;
-  Zauberer und Narren zusätzlich mit eigenen Bildern, je eine Gestaltungsfarbe, Buchstaben Z/N (de) bzw.
-  W/J (en). Die PNG-Karten der Python-App (Byron Knoll, CC0, aber Pik-Ass unklarer Herkunft) werden nicht
+  Zauberer und Narren mit **Hut-Symbol** (Zaubererhut bzw. Narrenkappe) plus Gestaltungsfarbe und
+  Farbsymbol, Buchstaben Z/N (de) bzw. W/J (en). Hut-Icons bevorzugt von game-icons.net (CC BY 3.0), Nennung
+  unter „Credits“ in den Einstellungen; Flaticon verworfen (Weitergabeverbot, öffentliches Repo). Die PNG-Karten der Python-App (Byron Knoll, CC0, aber Pik-Ass unklarer Herkunft) werden nicht
   übernommen.
 
 ## Spielregeln und Voreinstellungen in Kürze

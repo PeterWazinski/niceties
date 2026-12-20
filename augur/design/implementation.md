@@ -261,7 +261,11 @@ Ziel: PRD 5.4 und 9.2 – alle 60 Karten und die Rückseite als eigene SVG-Grafi
   Kontrast), Farbsymbole als eigene Pfade, Eckzeichen, übliche Symbolanordnung für 2–10
 - [ ] Eigene Bilder für Bube, Dame, König (je Rang ein Motiv, Farbe über die Kartenfarbe); nichts
   abgezeichnet
-- [ ] Eigene Bilder für Zauberer und Narren, je eine Gestaltungsfarbe; Buchstaben Z/N (de) bzw. W/J (en)
+- [ ] Zauberer und Narren mit **Hut-Symbol** (PRD 5.4): Zaubererhut bzw. Narrenkappe von game-icons.net
+  (CC BY 3.0; beide aus derselben Quelle, möglichst gleicher Autor; vorher auf der Seite prüfen, dass
+  passende Icons existieren, sonst selbst zeichnen), dazu Gestaltungsfarbe und Farbsymbol; Buchstaben Z/N
+  (de) bzw. W/J (en); SVG-Pfade mit Herkunftskommentar im Code
+- [ ] Nennung in `augur/assets/LICENSES.md` (Autor, Quelle, Lizenz-Link, Art der Änderung) und im README
 - [ ] Rückseite mit eigenem Motiv
 - [ ] Schrift: Systemschrift-Stapel oder eine OFL-Schrift als Pfade; Herkunft und Lizenz jeder
   verwendeten Ressource in `augur/assets/LICENSES.md`
@@ -306,6 +310,8 @@ Ziel: PRD 3.3, 3.4, 3.7, 3.8, 5.1 – das Spiel ist vollständig bedienbar.
 - [ ] Ansagedialog: bisherige Ansagen, eigene Position, Summe, gesperrter Wert bei Geberregel
 - [ ] Trumpfwahl-Dialog, wenn der Mensch Geber ist und ein Zauberer aufgedeckt wird
 - [ ] Rundenende-Dialog (oben, letzter Stich bleibt sichtbar), Spielende-Dialog mit Rangliste
+- [ ] Abschnitt **„Credits“** im Einstellungsdialog: fremde Ressourcen mit Autor, Quelle und Lizenz-Link
+  (PRD 9.2), Text aus `i18n.js`
 - [ ] Einstellungsdialog: Rundenzahl 3/10/15 (Voreinstellung 10), Bot-Stärke (Voreinstellung
   Fortgeschritten), Geberregel (an), Zauberer zuerst (nächste Farbkarte bestimmt), Bot-Tempo (normal),
   Farbthema (Navy), Sprache (Gerätesprache); Stirnrunde erst in Phase 13
@@ -326,6 +332,7 @@ Tests:
 - [ ] E2E: unerlaubte Karte lässt sich nicht spielen, beide Varianten von „Zauberer zuerst“
 - [ ] E2E: jede Einstellung wirkt (Regeln ab nächstem Spiel, Thema/Sprache/Tempo sofort)
 - [ ] E2E: Tastenkürzel
+- [ ] E2E: Credits im Einstellungsdialog nennen jede Ressource aus `assets/LICENSES.md`
 - [ ] Unit: `rules-text.js` enthält alle Abschnitte aus `spielregeln.md` und beide Varianten mit ihren
   Optionen; die eingesetzten Einstellungen entsprechen dem Spielzustand
 - [ ] E2E: Hilfe-Popup öffnet über ?-Symbol, Taste H und die Info-Symbole (Sprung zum richtigen Abschnitt);
