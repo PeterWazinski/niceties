@@ -15,12 +15,11 @@ auch hier.
 - **Referenzmaterial:** [design/reference/](design/reference/) (Screenshots der alten App; in Phase 0
   ergänzt um vollständige Aufnahmen, Bot-Vergleichswerte und Spielverläufe).
 
-## Stand (2026-12-19)
+## Stand (2026-12-20)
 
-Die Konzeption ist abgeschlossen (auf dem iPad, im Dialog mit Claude). Die PRD hat keine offenen Fragen.
-Es gibt noch keinen Code. **Nächster Schritt: Phase 0** – die Python-App lokal starten und Referenzen
-erfassen (implementation.md). Gearbeitet wird ab jetzt nur noch auf dem Windows-Laptop in VS Code
-(`augur.code-workspace` öffnen).
+Phase 0 (Referenzen aus der Python-App) und Phase 1 (Gerüst und Testumgebung) sind umgesetzt; den genauen
+Stand zeigt [design/implementation.md](design/implementation.md). **Nächster Schritt: Phase 2** – Kernlogik.
+Gearbeitet wird auf dem Windows-Laptop in VS Code (`augur.code-workspace` öffnen).
 
 ## Verbindliche Vorgaben des Nutzers
 

@@ -1,0 +1,16 @@
+import { test, expect } from "@playwright/test";
+
+for (const path of ["./", "niceties/augur/"]) {
+  test(`page loads without errors at /${path.replace("./", "")}`, async ({ page }) => {
+    /** @type {string[]} */
+    const errors = [];
+    page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.goto(path);
+
+    await expect(page).toHaveTitle("Augur");
+    await expect(page.locator("#app")).toHaveText("Augur");
+    expect(errors).toEqual([]);
+  });
+}

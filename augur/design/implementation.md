@@ -92,23 +92,27 @@ Commit → `Augur: Phase 0 – Referenz aus der Python-App`.
 
 Ziel: ein leeres, lauffähiges Projekt mit funktionierender Testkette.
 
-- [ ] Ordnerstruktur nach PRD 7, `.gitignore` (`node_modules`, `test-results`, `playwright-report`,
+- [x] Ordnerstruktur nach PRD 7, `.gitignore` (`node_modules`, `test-results`, `playwright-report`,
   `.ipynb_checkpoints`, `__pycache__`, `*.csv` unter `tools/out/`)
-- [ ] `package.json` (Name `augur`, Skripte siehe oben, Versionen wie Sudoku), `npm install`,
+- [x] `package.json` (Name `augur`, Skripte siehe oben, Versionen wie Sudoku), `npm install`,
   `npx playwright install`
-- [ ] `jsconfig.json` (`checkJs`, `strict`, `module: esnext`, `target: es2022`, `lib: dom, es2022,
+- [x] `jsconfig.json` (`checkJs`, `strict`, `module: esnext`, `target: es2022`, `lib: dom, es2022,
   webworker`), `js/types.d.ts` mit ersten Typen (`Card`, `Suit`, `Settings`)
-- [ ] `playwright.config.js` mit den fünf Projekten, `tests/e2e/server.js` (auch unter
+- [x] `playwright.config.js` mit den fünf Projekten, `tests/e2e/server.js` (auch unter
   `/niceties/augur/` erreichbar, wie bei Sudoku)
-- [ ] `index.html` (Viewport mit `viewport-fit=cover`, Titel „Augur“, leeres `<main id="app">`),
+- [x] `index.html` (Viewport mit `viewport-fit=cover`, Titel „Augur“, leeres `<main id="app">`),
   `css/base.css`, `css/themes.css`, `js/main.js` als Gerüst
-- [ ] `README.md` (Spielerbeschreibung kurz, lokal starten, Tests); Claude wird hier einmal als
+- [x] `README.md` (Spielerbeschreibung kurz, lokal starten, Tests); Claude wird hier einmal als
   Mitwirkender erwähnt (einzige Stelle)
 
 Tests:
-- [ ] Unit: Smoke-Test importiert `js/config.js` (Rundenoptionen 3/10/15, Voreinstellung 10)
-- [ ] Typprüfung läuft ohne Fehler
-- [ ] E2E: Seite lädt in allen Projekten, keine Konsolenfehler, Titel und `#app` vorhanden
+- [x] Unit: Smoke-Test importiert `js/config.js` (Rundenoptionen 3/10/15, Voreinstellung 10)
+- [x] Typprüfung läuft ohne Fehler
+- [x] E2E: Seite lädt in allen Projekten, keine Konsolenfehler, Titel und `#app` vorhanden
+
+Gate grün am 2026-12-20: 1 Unit-Test, Typprüfung, 10 E2E-Tests in fünf Projekten. Ordner wie `js/bots/`,
+`cards/` und `icons/` entstehen mit den Phasen, die sie füllen; das Skript `bot-eval` zeigt bis Phase 6 ins
+Leere.
 
 Gate → Commit `Augur: Phase 1 – Gerüst und Testumgebung`.
 

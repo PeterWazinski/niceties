@@ -1,0 +1,14 @@
+/* Color themes, PRD 5.3. */
+:root {
+  --bg: #0a2846;
+  --panel: #2b5275;
+  --dialog: #0c2f52;
+  --highlight: #eac55f;
+  --text: #f0ead6;
+}
+
+:root[data-theme="darkgreen"] {
+  --bg: #1f5d48;
+  --panel: #253f37;
+  --dialog: #183f34;
+}

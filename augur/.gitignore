@@ -1,0 +1,6 @@
+node_modules/
+test-results/
+playwright-report/
+.ipynb_checkpoints/
+__pycache__/
+tools/out/*.csv
