@@ -25,6 +25,9 @@ const de = {
   nextSuit: "nächste Farbkarte bestimmt", free: "frei", speed: "Bot-Tempo", slow: "langsam", normal: "normal",
   fast: "schnell", theme: "Farbthema", navy: "Navy", darkgreen: "Dunkelgrün",
   nextGame: "Regeln und Bot-Stärke gelten ab dem nächsten Spiel.", explain: "Regel erklären",
+  bubbleLeft: "noch {n}", bubbleExact: "genau", bubbleOver: "{n} zu viel",
+  headband: "Stirnrunde", hiddenCard: "Verdeckte Karte",
+  headbandNote: "Stirnrunde: Du siehst die Karten der anderen, aber nicht deine eigene.",
   keys: "Tastatur: N neues Spiel · S Einstellungen · H Regeln · Esc schließt ein Fenster",
   credits: "Credits", creditsCards: "Spielkarten von Adrian Kennard (RevK), Lizenz", creditsOwn:
     "Zauberer, Narren und Kartenrückseite: eigene Zeichnungen.",
@@ -59,6 +62,9 @@ const en = {
   nextSuit: "next suit card decides", free: "free", speed: "Bot speed", slow: "slow", normal: "normal",
   fast: "fast", theme: "Colour theme", navy: "Navy", darkgreen: "Dark green",
   nextGame: "Rules and bot strength apply from the next game.", explain: "Explain this rule",
+  bubbleLeft: "{n} to go", bubbleExact: "exactly", bubbleOver: "{n} too many",
+  headband: "Forehead round", hiddenCard: "Hidden card",
+  headbandNote: "Forehead round: you see the cards of the others, but not your own.",
   keys: "Keyboard: N new game · S settings · H rules · Esc closes a window",
   credits: "Credits", creditsCards: "Playing cards by Adrian Kennard (RevK), licence", creditsOwn:
     "Wizards, jesters and card back: our own drawings.",

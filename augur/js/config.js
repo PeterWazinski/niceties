@@ -25,6 +25,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   level: "intermediate",
   dealerRule: true,
   wizardLead: "nextSuit",
+  headband: false,
   speed: "normal",
   theme: "navy",
   language: null,

@@ -18,7 +18,7 @@ test("it has every section and both house rules with their options", () => {
   assert.deepEqual(RULES.de.map((section) => section.title), titles);
   for (const sections of Object.values(RULES)) {
     const options = sections.flatMap((s) => s.blocks).flatMap((b) => b.items ?? []).flatMap((i) => (i.option ? [i.option] : []));
-    assert.deepEqual(options, ["wizardLead:nextSuit", "wizardLead:free", "dealerRule:true", "dealerRule:false"]);
+    assert.deepEqual(options, ["wizardLead:nextSuit", "wizardLead:free", "dealerRule:true", "dealerRule:false", "headband:true", "headband:false"]);
   }
 });
 

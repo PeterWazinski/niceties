@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { address, playOn, stateOf, watchErrors } from "./helpers.js";
+import { address, assertLayout, playOn, stateOf, watchErrors } from "./helpers.js";
 
 const boxes = (page) => page.locator("#seat0 .box");
 const width = async (locator) => (await locator.boundingBox())?.width ?? 0;
@@ -10,32 +10,6 @@ const rowWidth = async (page) => {
   return last.x + last.width - first.x;
 };
 const awaitingBid = (round) => (state) => state.round === round && state.phase === "BID" && state.bids[0] === null;
-
-/** Elements of the table that must not cover each other or leave the screen. */
-async function assertLayout(page) {
-  const problems = await page.evaluate(() => {
-    const areas = [".titlebar h1", ".titlebar nav", ".info", ".scores", "#seat0", "#seat1", "#seat2", "#seat3",
-      "#trick", "#hand button"].flatMap((selector) => [...document.querySelectorAll(selector)]
-      .map((element, i) => ({ name: `${selector} ${i}`, group: selector, box: element.getBoundingClientRect() })));
-    const found = [];
-    for (const [i, a] of areas.entries()) {
-      if (a.box.left < -1 || a.box.top < -1 || a.box.right > innerWidth + 1 || a.box.bottom > innerHeight + 1) {
-        found.push(`${a.name} leaves the screen`);
-      }
-      for (const b of areas.slice(i + 1)) {
-        if (a.group === "#hand button" && b.group === a.group) continue; // cards of the hand may overlap
-        const x = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
-        const y = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top);
-        if (x > 1 && y > 1) found.push(`${a.name} covers ${b.name}`);
-      }
-    }
-    for (const panel of document.querySelectorAll(".info, .scores")) {
-      if (panel.scrollHeight > panel.clientHeight + 1) found.push(`${panel.className} is cut off`);
-    }
-    return found;
-  });
-  expect(problems).toEqual([]);
-}
 
 test("trick boxes keep their width up to round 10; round 15 is not wider and fits", async ({ page }) => {
   test.setTimeout(150000);
@@ -103,4 +77,10 @@ test("the result of a round leaves the last trick visible", async ({ page }) => 
     return boxes.filter((box) => box.y < dialog.y + dialog.height && box.x < dialog.x + dialog.width
       && box.x + box.width > dialog.x).length;
   }).toBe(0);
+});
+
+test("the forehead round looks as intended", async ({ page }) => {
+  await page.goto(address(5, "&rounds=3&headband=on&theme=navy"));
+  await page.locator("#bidDialog .choice:not(:disabled)").first().waitFor();
+  await expect(page).toHaveScreenshot("headband-navy.png", { animations: "disabled", maxDiffPixelRatio: 0.001 });
 });

@@ -91,7 +91,7 @@ test("settings: theme, language and speed at once, rules with the next game", as
   await page.locator("#confirmDialog button", { hasText: "New game" }).click();
   await expect(page.locator("#round")).toHaveText("Round 1 / 15");
   const { settings } = await stateOf(page);
-  expect(settings).toEqual({ rounds: 15, level: "intermediate", dealerRule: false, wizardLead: "free" });
+  expect(settings).toEqual({ rounds: 15, level: "intermediate", dealerRule: false, wizardLead: "free", headband: false });
 });
 
 test("shortcuts: N asks for a new game, S opens the settings, H the rules", async ({ page }) => {
@@ -122,7 +122,7 @@ test("the rules open in three ways, show the settings of the game and fit the sc
 
   await page.locator("#helpButton").click();
   await expect(help.locator(".summary")).toContainText("Geberregel: an");
-  await expect(help.locator("li.active")).toHaveCount(2);
+  await expect(help.locator("li.active")).toHaveCount(3);
   const box = await help.boundingBox();
   const size = page.viewportSize();
   expect(box.x >= 0 && box.y >= 0 && box.x + box.width <= size.width && box.y + box.height <= size.height).toBe(true);
@@ -191,4 +191,45 @@ test("the keyboard shortcuts are explained in the settings and on the buttons", 
   await expect(page.locator("#helpButton")).toHaveAttribute("title", "Regeln (H)");
   await page.keyboard.press("s");
   await expect(page.locator("#settingsDialog")).toContainText("N neues Spiel · S Einstellungen · H Regeln");
+});
+
+test("forehead round: own card hidden, the others' cards open, turned over after the bids", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(address(5, "&rounds=3&headband=on"));
+  const bid = page.locator("#bidDialog .choice:not(:disabled)").first();
+  await bid.waitFor();
+  await expect(page.locator("#hand .card.back")).toHaveCount(1);
+  await expect(page.locator("#hand button")).toHaveCount(0);
+  await expect(page.locator(".seat-card .card")).toHaveCount(3);
+  await expect(page.locator("#bidDialog")).toContainText("Stirnrunde");
+  // The own card is nowhere in the page while hidden.
+  const own = (await stateOf(page)).hands[0][0];
+  await expect(page.locator(`[data-card="${own}"]`)).toHaveCount(0);
+
+  await playOn(page, (state) => state.phase === "PLAY");
+  await expect(page.locator("#hand button.card")).toHaveCount(1);
+  await expect(page.locator(`#hand [data-card="${own}"]`)).toHaveCount(1);
+  await playOn(page, (state) => state.round === 2);
+  await expect(page.locator(".seat-card")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("forehead round off: round 1 shows the own card and no open cards", async ({ page }) => {
+  await page.goto(address(5, "&rounds=3"));
+  await page.locator("#bidDialog .choice:not(:disabled)").first().waitFor();
+  await expect(page.locator("#hand button.card")).toHaveCount(1);
+  await expect(page.locator(".seat-card")).toHaveCount(0);
+});
+
+test("the forehead round is a setting that applies from the next game and shows in the rules", async ({ page }) => {
+  await page.goto(address(5, "&rounds=3"));
+  await page.locator("#settingsButton").click();
+  await page.locator("#set-headband").selectOption("on");
+  await page.locator("#settingsDialog .buttons .confirm").click();
+  await page.locator("#confirmDialog button", { hasText: "Neues Spiel" }).click();
+  await page.waitForFunction(() => window.augur.state.settings.headband === true);
+  await page.locator("#bidDialog .choice:not(:disabled)").first().waitFor();
+  await expect(page.locator("#hand .card.back")).toHaveCount(1);
+  await page.keyboard.press("h");
+  await expect(page.locator("#helpDialog .summary")).toContainText("Stirnrunde: an");
 });

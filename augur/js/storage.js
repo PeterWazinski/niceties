@@ -11,7 +11,7 @@ const MAX_RESULTS = 500;
 
 /** What may be stored for each setting. */
 const ALLOWED = /** @type {Record<keyof Settings, readonly unknown[]>} */ ({
-  rounds: ROUND_OPTIONS, level: LEVEL_OPTIONS, dealerRule: [true, false], wizardLead: WIZARD_LEAD_OPTIONS,
+  rounds: ROUND_OPTIONS, level: LEVEL_OPTIONS, dealerRule: [true, false], wizardLead: WIZARD_LEAD_OPTIONS, headband: [true, false],
   speed: SPEED_OPTIONS, theme: THEME_OPTIONS, language: ["de", "en", null],
 });
 

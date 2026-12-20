@@ -36,9 +36,11 @@ export interface GameSettings {
   level: BotLevel;
   dealerRule: boolean;
   wizardLead: WizardLead;
+  /** PRD 3.6: in round 1 everybody sees the cards of the others but not their own until all have bid. */
+  headband: boolean;
 }
 
-/** All settings of PRD 3.8; the forehead round follows in phase 13. */
+/** All settings of PRD 3.8. */
 export interface Settings extends GameSettings {
   speed: BotSpeed;
   theme: Theme;
@@ -94,7 +96,10 @@ export interface BotView {
   settings: GameSettings;
   round: number;
   dealer: PlayerId;
+  /** Empty while the own card is still hidden (forehead round). */
   hand: CardId[];
+  /** The hands this player can see: the others in the forehead round, otherwise null. */
+  seen: (CardId[] | null)[];
   handSizes: number[];
   trumpCard: CardId | null;
   trump: Suit | null;

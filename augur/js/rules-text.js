@@ -161,7 +161,7 @@ export const RULES = {
    "blocks": [
     {
      "type": "p",
-     "text": "Zwei verbreitete Hausregeln kannst du in den Einstellungen ändern. Änderungen gelten ab dem nächsten Spiel."
+     "text": "Drei verbreitete Hausregeln kannst du in den Einstellungen ändern. Änderungen gelten ab dem nächsten Spiel."
     },
     {
      "type": "h3",
@@ -196,6 +196,24 @@ export const RULES = {
       {
        "text": "*Aus* (Originalregel): Jeder darf jede Zahl von 0 bis zur Kartenzahl ansagen.",
        "option": "dealerRule:false"
+      }
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "headband",
+     "text": "Stirnrunde"
+    },
+    {
+     "type": "ul",
+     "items": [
+      {
+       "text": "*Aus* (Voreinstellung): Runde 1 wird wie jede andere Runde gespielt.",
+       "option": "headband:true"
+      },
+      {
+       "text": "*An*: In Runde 1 hat jeder nur eine Karte. Du siehst die Karten der drei Bots offen an ihren Plätzen, deine eigene Karte liegt verdeckt. Auch die Bots sehen die Karten der anderen, aber nicht ihre eigene. Alle sagen an, ob sie den einen Stich machen (1) oder nicht (0). Danach wird deine Karte aufgedeckt und der Stich gespielt. Ein Zauberer bei einem anderen Spieler spricht gegen deine Karte; sind bei den anderen nur schwache Karten und Narren zu sehen, lohnt sich eine 1.",
+       "option": "headband:false"
       }
      ]
     },
@@ -388,7 +406,7 @@ export const RULES = {
    "blocks": [
     {
      "type": "p",
-     "text": "Two common house rules can be changed in the settings. Changes apply from the next game."
+     "text": "Three common house rules can be changed in the settings. Changes apply from the next game."
     },
     {
      "type": "h3",
@@ -423,6 +441,24 @@ export const RULES = {
       {
        "text": "*Off* (original rule): Everybody may bid any number from 0 to the number of cards.",
        "option": "dealerRule:false"
+      }
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "headband",
+     "text": "Forehead round"
+    },
+    {
+     "type": "ul",
+     "items": [
+      {
+       "text": "*Off* (default): Round 1 is played like every other round.",
+       "option": "headband:true"
+      },
+      {
+       "text": "*On*: In round 1 everybody has just one card. You see the cards of the three bots lying open at their seats, your own card is face down. The bots also see the cards of the others, but not their own. Everybody bids whether they take the one trick (1) or not (0). Then your card is turned over and the trick is played. A wizard held by another player speaks against your card; if the others show only weak cards and jesters, a bid of 1 is worth it.",
+       "option": "headband:false"
       }
      ]
     },

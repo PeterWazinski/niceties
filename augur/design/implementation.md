@@ -475,24 +475,34 @@ Gate → Commit `Augur: Phase 12 – Feinschliff und Abnahme`.
 Ziel: PRD 3.6 – Variante für die erste Runde, Voreinstellung aus; PRD 5.2 – spielbares Hochformat auf dem
 iPad.
 
-- [ ] Einstellung „Stirnrunde“ (an/aus, aus) im Einstellungsdialog und in `config.js`
-- [ ] Zustandsmaschine: in Runde 1 bei „an“ ist die eigene Karte verdeckt, die der Bots offen; nach allen
+- [x] Einstellung „Stirnrunde“ (an/aus, aus) im Einstellungsdialog und in `config.js`
+- [x] Zustandsmaschine: in Runde 1 bei „an“ ist die eigene Karte verdeckt, die der Bots offen; nach allen
   Ansagen wird aufgedeckt
-- [ ] Anzeige der offenen Bot-Karten an ihren Plätzen, eigene Karte mit Rückseite
-- [ ] Bot-Ansage in der Stirnrunde per Simulation (eigene Karte unbekannt, fremde sichtbar)
-- [ ] Abschnitt „Stirnrunde“ in `design/spielregeln.md`, im Hilfe-Popup (de/en) und im Kasten „In diesem
+- [x] Anzeige der offenen Bot-Karten an ihren Plätzen, eigene Karte mit Rückseite
+- [x] Bot-Ansage in der Stirnrunde (eigene Karte unbekannt, fremde sichtbar): statt Stichproben werden alle
+  möglichen eigenen Karten durchgerechnet (`bots/headband.js`), das ist die genaue Wahrscheinlichkeit; Ansage 1 ab
+  3/7 (Wertung: +30/−10 gegen +20/−10), Rauschen und Neigung der Stufe wirken darauf. Der Trumpf bei Zauberer als
+  Trumpfkarte wird nach derselben Rechnung gewählt
+- [x] Abschnitt „Stirnrunde“ in `design/spielregeln.md`, im Hilfe-Popup (de/en) und im Kasten „In diesem
   Spiel gilt“ ergänzt
-- [ ] Hochformat auf dem iPad spielbar: eigenes Grid-Layout statt Drehhinweis; Stichanzeige als Info-Blase
+- [x] Hochformat auf dem iPad spielbar: eigenes Grid-Layout statt Drehhinweis; Stichanzeige als Info-Blase
   statt Kästchen (PRD 5.1)
 
 Tests:
-- [ ] Unit: Bots sehen in der Stirnrunde fremde, aber nicht die eigene Karte; Ansage-Wahrscheinlichkeit
+- [x] Unit: Bots sehen in der Stirnrunde fremde, aber nicht die eigene Karte; Ansage-Wahrscheinlichkeit
   in eindeutigen Fällen (eigener Zauberer sichtbar für andere) plausibel
-- [ ] Unit: bei „aus“ ist Runde 1 unverändert (Regression)
-- [ ] E2E: Stirnrunde an – eigene Karte verdeckt, Bot-Karten offen, nach der Ansage aufgedeckt
-- [ ] E2E (`ipad-portrait`): ein Spiel mit 3 Runden ist bedienbar, nichts ragt aus dem Bildschirm, Info-Blase
+- [x] Unit: bei „aus“ ist Runde 1 unverändert (Regression)
+- [x] E2E: Stirnrunde an – eigene Karte verdeckt, Bot-Karten offen, nach der Ansage aufgedeckt
+- [x] E2E (`ipad-portrait`): ein Spiel mit 3 Runden ist bedienbar, nichts ragt aus dem Bildschirm, Info-Blase
   statt Kästchen; Screenshot-Baseline
-- [ ] Vollständige Regression
+- [x] Vollständige Regression
+
+Hinweise (2026-12-20): Die Stirnrunde braucht keine neue Phase der Zustandsmaschine; ob die eigene Karte
+verdeckt ist, ergibt sich aus Runde 1, Einstellung und Phase (`rules.headbandBidding`). Die Bots bekommen
+über `BotView.seen` die fremden Karten und eine leere eigene Hand, bis alle angesagt haben. Das Ansagefenster
+sitzt in dieser Runde unten, damit die offenen Karten sichtbar bleiben. Hochformat: iPad (ab 700 px Breite)
+spielbar, iPhone zeigt weiter den Drehhinweis (Release 2). Im Hochformat zeigt die Punktetabelle nur die laufende
+Runde und die Summe. Die Screenshots (`portrait-table`, `headband-navy`) sind noch nicht vom Nutzer abgenommen.
 
 Gate → Commit `Augur: Phase 13 – Stirnrunde und Hochformat`; danach Release 1.0 (`sw.js`-`VERSION` erhöhen, README).
 

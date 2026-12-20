@@ -182,9 +182,9 @@ export function createController({ settings, seed, storage, instant = false, aut
   /** @param {number} [wanted] seed */
   function newGame(wanted) {
     stop();
-    const { rounds, level, dealerRule, wizardLead } = settings;
+    const { rounds, level, dealerRule, wizardLead, headband } = settings;
     const next = wanted ?? crypto.getRandomValues(new Uint32Array(1))[0];
-    state = createGame({ rounds, level, dealerRule, wizardLead }, next);
+    state = createGame({ rounds, level, dealerRule, wizardLead, headband }, next);
     storage.saveGame(state);
     start();
   }

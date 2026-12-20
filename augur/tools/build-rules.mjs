@@ -4,16 +4,19 @@ import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
 
-/** The options of the two house rules, in the order of the lists in the text. */
+/** The options of the house rules, in the order of the lists in the text. */
 const OPTIONS = /** @type {Record<string, string[]>} */ ({
   "Zauberer als erste Karte": ["wizardLead:nextSuit", "wizardLead:free"],
   "Geberregel": ["dealerRule:true", "dealerRule:false"],
   "Wizard led": ["wizardLead:nextSuit", "wizardLead:free"],
   "Dealer rule": ["dealerRule:true", "dealerRule:false"],
+  "Stirnrunde": ["headband:true", "headband:false"],
+  "Forehead round": ["headband:true", "headband:false"],
 });
 const IDS = /** @type {Record<string, string>} */ ({
   "Zauberer als erste Karte": "wizardLead", "Geberregel": "dealerRule", "Rundenzahl": "rounds",
   "Wizard led": "wizardLead", "Dealer rule": "dealerRule", "Number of rounds": "rounds",
+  "Stirnrunde": "headband", "Forehead round": "headband",
 });
 
 /** @param {string} markdown of spielregeln.md or rules-en.md; the text begins after the line "---" */
@@ -67,6 +70,6 @@ export const rulesModule = (/** @type {string} */ german, /** @type {string} */ 
 ].join("\n");
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const read = (/** @type {string} */ name) => readFileSync(new URL(`design/${name}`, root), "utf8");
+  const read = (/** @type {string} */ name) => readFileSync(new URL(`design/${name}`, root), "utf8").replace(/\r\n/g, "\n");
   writeFileSync(new URL("js/rules-text.js", root), rulesModule(read("spielregeln.md"), read("rules-en.md")));
 }

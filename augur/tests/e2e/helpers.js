@@ -81,3 +81,29 @@ export function watchErrors(page) {
   page.on("pageerror", (error) => errors.push(error.message));
   return errors;
 }
+
+/** Elements of the table that must not cover each other or leave the screen. */
+export async function assertLayout(page) {
+  const problems = await page.evaluate(() => {
+    const areas = [".titlebar h1", ".titlebar nav", ".info", ".scores", "#seat0", "#seat1", "#seat2", "#seat3",
+      "#trick", "#hand button"].flatMap((selector) => [...document.querySelectorAll(selector)]
+      .map((element, i) => ({ name: `${selector} ${i}`, group: selector, box: element.getBoundingClientRect() })));
+    const found = [];
+    for (const [i, a] of areas.entries()) {
+      if (a.box.left < -1 || a.box.top < -1 || a.box.right > innerWidth + 1 || a.box.bottom > innerHeight + 1) {
+        found.push(`${a.name} leaves the screen`);
+      }
+      for (const b of areas.slice(i + 1)) {
+        if (a.group === "#hand button" && b.group === a.group) continue; // cards of the hand may overlap
+        const x = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
+        const y = Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top);
+        if (x > 1 && y > 1) found.push(`${a.name} covers ${b.name}`);
+      }
+    }
+    for (const panel of document.querySelectorAll(".info, .scores")) {
+      if (panel.scrollHeight > panel.clientHeight + 1) found.push(`${panel.className} is cut off`);
+    }
+    return found;
+  });
+  expect(problems).toEqual([]);
+}

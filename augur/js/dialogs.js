@@ -4,7 +4,7 @@
  */
 /** @import { GameState, GameSettings, Language, Settings, Suit } from "./types" */
 /** @import { Translate } from "./view.js" */
-import { allowedBids } from "./rules.js";
+import { allowedBids, headbandBidding } from "./rules.js";
 import { ranking } from "./scoring.js";
 import { HUMAN, LEVEL_OPTIONS, ROUND_OPTIONS, SPEED_OPTIONS, SUITS, THEME_OPTIONS, WIZARD_LEAD_OPTIONS } from "./config.js";
 import { cardElement, el, playerName, SUIT_SIGNS } from "./view.js";
@@ -104,6 +104,7 @@ export function createDialogs({ t, lang, onResume }) {
       });
       gameDialog("bidDialog", tr("bidTitle"), [
         el("p", {}, tr("bidPosition", { n: done.length + 1 })),
+        ...(headbandBidding(state) ? [el("p", { class: "note" }, tr("headbandNote"))] : []),
         el("p", {}, `${tr("bidsSoFar")}: ${done.join(", ") || tr("nobody")} · ${tr("bidSumValue", { sum, round: state.round })}`),
         el("div", { class: "choices" }, ...choices),
         ...values.filter((value) => !allowed.includes(value))
@@ -245,6 +246,8 @@ export function createDialogs({ t, lang, onResume }) {
         (v) => ({ dealerRule: v === "on" }), "dealerRule"),
       select("wizardLead", tr("wizardLead"), WIZARD_LEAD_OPTIONS, word, settings.wizardLead,
         (v) => ({ wizardLead: /** @type {Settings["wizardLead"]} */ (v) }), "wizardLead"),
+      select("headband", tr("headband"), ["off", "on"], word, settings.headband ? "on" : "off",
+        (v) => ({ headband: v === "on" }), "headband"),
       el("p", { class: "note" }, tr("nextGame")),
       select("speed", tr("speed"), SPEED_OPTIONS, word, settings.speed,
         (v) => ({ speed: /** @type {Settings["speed"]} */ (v) })),
@@ -268,11 +271,11 @@ export function createDialogs({ t, lang, onResume }) {
   /**
    * The rules with the settings of the running game.
    * @param {GameSettings} game
-   * @param {string} [jumpTo] "wizardLead" or "dealerRule"
+   * @param {string} [jumpTo] "wizardLead", "dealerRule" or "headband"
    */
   function help(game, jumpTo) {
     const tr = t();
-    const active = [`wizardLead:${game.wizardLead}`, `dealerRule:${game.dealerRule}`];
+    const active = [`wizardLead:${game.wizardLead}`, `dealerRule:${game.dealerRule}`, `headband:${game.headband}`];
     const rules = RULES[lang()];
     const sections = rules.map((section) => el("section", { id: `rules-${section.id}` }, el("h3", {}, section.title),
       ...section.blocks.map((block) => {
@@ -291,7 +294,8 @@ export function createDialogs({ t, lang, onResume }) {
     const summary = el("aside", { class: "summary" }, el("h3", {}, tr("activeTitle")), el("ul", {},
       el("li", {}, `${tr("rounds")}: ${game.rounds}`),
       el("li", {}, `${tr("wizardLead")}: ${tr(game.wizardLead)}`),
-      el("li", {}, `${tr("dealerRule")}: ${tr(game.dealerRule ? "on" : "off")}`)),
+      el("li", {}, `${tr("dealerRule")}: ${tr(game.dealerRule ? "on" : "off")}`),
+      el("li", {}, `${tr("headband")}: ${tr(game.headband ? "on" : "off")}`)),
       el("p", { class: "note" }, tr("activeNote")));
     const dialog = modal("helpDialog", tr("rules"), [summary, contents, el("div", { lang: lang() }, ...sections)]);
     // Safari needs the dialog laid out before it can scroll in it.

@@ -6,6 +6,7 @@ import { chooseTrumpByCount, heuristicBid, heuristicCard } from "./heuristics.js
 import { simulateBid } from "./search/bidding.js";
 import { pimc } from "./search/pimc.js";
 import { endgame } from "./search/endgame.js";
+import { headbandBid, headbandTrump, ownCardHidden } from "./headband.js";
 import { ismcts } from "./search/ismcts.js";
 
 /** The search variants of PRD 4.6, chosen by `play.algorithm`. B differs from A by its profile. */
@@ -30,12 +31,14 @@ export function botSeed(state, player, decision) {
 
 /** @param {BotView} view @param {Profile} profile @returns {Suit} */
 export function decideTrump(view, profile) {
+  if (ownCardHidden(view)) return headbandTrump(view);
   return chooseTrumpByCount(view.hand);
 }
 
 /** @param {BotView} view @param {Profile} profile @param {number} seed @returns {number} */
 export function decideBid(view, profile, seed) {
   const rng = createRng(seed);
+  if (ownCardHidden(view)) return headbandBid(view, profile, rng);
   return profile.bid.method === "simulate" ? simulateBid(view, profile, rng) : heuristicBid(view, profile, rng);
 }
 

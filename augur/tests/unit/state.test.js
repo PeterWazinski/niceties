@@ -101,7 +101,7 @@ test("settings are frozen when the game starts", () => {
   const mine = settings({ rounds: 3 });
   const game = createGame(mine, 1);
   mine.rounds = 15;
-  assert.deepEqual(game.settings, { rounds: 3, level: "intermediate", dealerRule: true, wizardLead: "nextSuit" });
+  assert.deepEqual(game.settings, { rounds: 3, level: "intermediate", dealerRule: true, wizardLead: "nextSuit", headband: false });
 });
 
 test("saving and loading at any point gives the same game", () => {

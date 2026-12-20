@@ -4,6 +4,13 @@ import { isJester, isWizard, rankOf, suitOf } from "./cards.js";
 import { PLAYERS } from "./config.js";
 
 /**
+ * True while the own card is hidden in the forehead round (PRD 3.6): round 1, setting on, until all have bid.
+ * @param {{ settings: Pick<GameSettings, "headband">, round: number, phase: string }} state
+ */
+export const headbandBidding = (state) =>
+  state.settings.headband === true && state.round === 1 && ["DEAL", "CHOOSE_TRUMP", "BID"].includes(state.phase);
+
+/**
  * The suit that has to be followed, or null while the trick is free.
  * @param {readonly Play[]} trick cards in the order played
  * @param {Pick<GameSettings, "wizardLead">} settings

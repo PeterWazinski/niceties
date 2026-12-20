@@ -284,6 +284,13 @@ th, td {
   pointer-events: none;
 }
 
+.seat-card .card {
+  width: 3.1rem;
+  height: 4.34rem;
+  border-radius: .3rem;
+  box-shadow: 0 2px 6px #0006;
+}
+
 .hand {
   grid-area: hand;
   display: flex;
@@ -363,6 +370,11 @@ dialog.game {
   padding: .8rem 1.2rem;
   text-align: center;
   z-index: 2;
+}
+
+/* Forehead round: the open cards of the bots must stay visible while bidding, so the bid window sits low. */
+.table:has(.seat-card) #bidDialog {
+  inset: auto auto .5rem 50%;
 }
 
 #roundDialog {
@@ -519,8 +531,100 @@ dialog.modal::backdrop {
   display: none;
 }
 
-/* Portrait becomes playable in phase 13. */
-@media (orientation: portrait) {
+.bubble {
+  display: none;
+}
+
+/* iPad in portrait (PRD 5.2): everything stacked; the trick boxes give way to a bubble with the rest to do. */
+@media (orientation: portrait) and (min-width: 700px) {
+  html {
+    font-size: min(1.9vw, 1.45vh);
+  }
+
+  #app {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-rows: 2.4rem auto minmax(0, 1fr) auto;
+    grid-template-areas: "title title" "info scores" "table table" "hand hand";
+  }
+
+  .info {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas: "round trump" "status trump" "led bids";
+    justify-content: start;
+    column-gap: 2rem;
+    row-gap: .4rem;
+    align-content: start;
+  }
+
+  .info h2 { grid-area: round; }
+  .info .status { grid-area: status; min-height: 0; }
+  .info > div:nth-of-type(1) { grid-area: trump; }
+  .info > div:nth-of-type(2) { grid-area: led; }
+  .info > div:nth-of-type(3) { grid-area: bids; }
+
+  /* Only the running round and the totals; the rounds before are in the result windows. */
+  #score tbody tr:not(.now) {
+    display: none;
+  }
+
+  .boxes {
+    display: none;
+  }
+
+  .bubble {
+    display: block;
+    padding: .15rem .7rem;
+    border-radius: 1rem;
+    background: #0b1d33;
+    color: var(--text);
+    font-size: .95rem;
+    font-weight: 600;
+  }
+
+  .bubble.over {
+    outline: 2px solid #ff6b6b;
+  }
+
+  .bubble.exact {
+    outline: 2px solid #5fd08f;
+  }
+
+  .table {
+    border-radius: 2rem;
+  }
+
+  /* 15 cards of the last round fit next to each other. */
+  .hand .card {
+    width: 3.9rem;
+    height: 5.46rem;
+  }
+
+  .hand .card + .card {
+    margin-left: -.65rem;
+  }
+
+  .slot, .slot .card {
+    width: 5.4rem;
+    height: 7.56rem;
+  }
+
+  /* The windows sit below the top seat; the last trick moves further down than in landscape. */
+  dialog.game {
+    top: 7.5rem;
+  }
+
+  .table:has(#roundDialog) .trick {
+    transform: translateY(11rem);
+  }
+
+  .table:has(.seat-card) #bidDialog {
+    top: auto;
+  }
+}
+
+/* Phones in portrait cannot play yet (release 2): turn the device. */
+@media (orientation: portrait) and (max-width: 699px) {
   .rotate {
     display: grid;
     place-items: center;

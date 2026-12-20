@@ -21,7 +21,7 @@ test("ranking shares places on equal scores", () => {
 
 test("default settings of PRD 3.8", () => {
   assert.deepEqual(DEFAULT_SETTINGS, {
-    rounds: 10, level: "intermediate", dealerRule: true, wizardLead: "nextSuit",
+    rounds: 10, level: "intermediate", dealerRule: true, wizardLead: "nextSuit", headband: false,
     speed: "normal", theme: "navy", language: null,
   });
 });

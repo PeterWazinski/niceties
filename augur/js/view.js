@@ -1,9 +1,9 @@
 /** Draws the table from the game state (PRD 5.1). No rules and no decisions here. */
 /** @import { CardId, GameState, Language, PlayerId, Theme } from "./types" */
-import { cardSvg } from "./cardart.js";
+import { backSvg, cardSvg } from "./cardart.js";
 import { isJester, isWizard, rankOf, suitOf } from "./cards.js";
 import { HUMAN, PLAYERS } from "./config.js";
-import { legalCards, leadSuit } from "./rules.js";
+import { headbandBidding, legalCards, leadSuit } from "./rules.js";
 import { SEAT_STYLES } from "./bots/profiles.js";
 
 /** @typedef {ReturnType<typeof import("./i18n.js").translator>} Translate */
@@ -26,6 +26,13 @@ function picture(card, lang) {
   return el("img", { src: pictures.get(key), alt: "", draggable: "false" });
 }
 
+/** The back of a card, in the colours of the theme. @param {Translate} t */
+export function hiddenCard(t) {
+  const theme = /** @type {Theme} */ (document.documentElement.dataset.theme ?? "navy");
+  return el("span", { class: "card back", role: "img", "aria-label": t("hiddenCard") },
+    el("img", { src: "data:image/svg+xml," + encodeURIComponent(backSvg(theme)), alt: "", draggable: "false" }));
+}
+
 /** @param {CardId} card @param {Translate} t */
 export function cardName(card, t) {
   if (isWizard(card)) return t("wizard");
@@ -38,6 +45,12 @@ export function cardName(card, t) {
 /** @param {CardId} card @param {Language} lang @param {Translate} t */
 export const cardElement = (card, lang, t) =>
   el("span", { class: "card", role: "img", "aria-label": cardName(card, t), "data-card": String(card) }, picture(card, lang));
+
+/** What a player still has to do, for the portrait layout: "2 to go", "exactly", "1 too many". @param {number} left @param {Translate} t */
+function bubble(left, t) {
+  const text = left > 0 ? t("bubbleLeft", { n: left }) : left === 0 ? t("bubbleExact") : t("bubbleOver", { n: -left });
+  return el("div", { class: `bubble ${left < 0 ? "over" : left === 0 ? "exact" : ""}`.trim(), "aria-hidden": "true" }, text);
+}
 
 /** @param {PlayerId} player @param {Translate} t */
 export const playerName = (player, t) => (player === HUMAN ? t("you") : t("bot", { n: player }));
@@ -60,12 +73,19 @@ export function createView(onCard) {
   function hand(state, t, lang) {
     const cards = sortHand(state.hands[HUMAN]);
     const container = byId("hand");
-    const key = lang + cards.join();
+    // Forehead round: the own card is not shown until all have bid.
+    const hidden = headbandBidding(state);
+    const key = `${lang}${hidden ? document.documentElement.dataset.theme : ""}${hidden}${cards.join()}`;
     if (key !== handKey) {
       handKey = key;
+      if (hidden) {
+        container.replaceChildren(...cards.map(() => hiddenCard(t)));
+        return;
+      }
       container.replaceChildren(...cards.map((card) =>
         el("button", { type: "button", class: "card", "data-card": String(card), "aria-label": cardName(card, t) }, picture(card, lang))));
     }
+    if (hidden) return;
     const choosing = state.phase === "PLAY" && (state.leader + state.trick.length) % PLAYERS === HUMAN;
     const legal = choosing ? legalCards(state, HUMAN, state.settings) : [];
     for (const button of container.children) {
@@ -91,8 +111,8 @@ export function createView(onCard) {
     });
   }
 
-  /** @param {GameState} state @param {PlayerId} player @param {Translate} t */
-  function seat(state, player, t) {
+  /** @param {GameState} state @param {PlayerId} player @param {Translate} t @param {Language} lang */
+  function seat(state, player, t, lang) {
     const bid = state.bids[player];
     const won = state.tricksWon[player];
     const boxes = Array.from({ length: Math.max(state.round, won) }, (_, i) => {
@@ -101,13 +121,17 @@ export function createView(onCard) {
       return el("span", { class: ["box", beyond ? "beyond" : "", i < won ? "taken" : ""].join(" ").trim() }, mark);
     });
     const style = player === HUMAN ? "" : ` · ${t(SEAT_STYLES[player])}`;
+    // Forehead round: the others' cards lie open at their seats until they are played.
+    const open = state.settings.headband && state.round === 1 && player !== HUMAN ? state.hands[player] : [];
     const name = el("div", { class: "name" }, playerName(player, t) + style);
     if (state.dealer === player) name.append(el("span", { class: "dealer", title: t("dealer") }, t("dealer")));
     byId(`seat${player}`).replaceChildren(
       name,
       el("div", { class: "boxes", "aria-hidden": "true" }, ...boxes),
+      ...(bid === null ? [] : [bubble(bid - won, t)]),
       el("div", { class: "count", "aria-label": bid === null ? t("wonNoBid") : t("won", { won, bid }) },
         `${won} / ${bid ?? t("none")}`),
+      ...open.map((card) => el("div", { class: "seat-card" }, cardElement(card, lang, t))),
     );
   }
 
@@ -146,7 +170,7 @@ export function createView(onCard) {
       info(state, t, lang);
       byId("status").textContent = status;
       for (let player = 0; player < PLAYERS; player++) {
-        seat(state, player, t);
+        seat(state, player, t, lang);
         byId(`seat${player}`).classList.toggle("turn", turn === player);
       }
       trick(state, t, lang);

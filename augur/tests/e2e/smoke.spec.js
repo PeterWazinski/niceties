@@ -12,7 +12,7 @@ for (const path of ["./", "niceties/augur/"]) {
     await expect(page).toHaveTitle("Augur");
     await expect(page.locator("#hand button")).toHaveCount(1);
     const size = page.viewportSize();
-    const portrait = !!size && size.height > size.width;
+    const portrait = !!size && size.height > size.width && size.width < 700;
     await expect(page.locator(".rotate")).toBeVisible({ visible: portrait });
     expect(errors).toEqual([]);
   });

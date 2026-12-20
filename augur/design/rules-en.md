@@ -67,7 +67,7 @@ scores share the rank.
 
 ## Variants you can set
 
-Two common house rules can be changed in the settings. Changes apply from the next game.
+Three common house rules can be changed in the settings. Changes apply from the next game.
 
 **Wizard led**
 
@@ -81,6 +81,15 @@ Two common house rules can be changed in the settings. Changes apply from the ne
   the number of tricks of this round. So at least one player will miss their bid. The blocked value cannot
   be chosen in the bid window.
 - *Off* (original rule): Everybody may bid any number from 0 to the number of cards.
+
+**Forehead round**
+
+- *Off* (default): Round 1 is played like every other round.
+- *On*: In round 1 everybody has just one card. You see the cards of the three bots lying open at their
+  seats, your own card is face down. The bots also see the cards of the others, but not their own. Everybody
+  bids whether they take the one trick (1) or not (0). Then your card is turned over and the trick is
+  played. A wizard held by another player speaks against your card; if the others show only weak cards
+  and jesters, a bid of 1 is worth it.
 
 **Number of rounds**
 

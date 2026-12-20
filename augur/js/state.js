@@ -10,19 +10,19 @@ export class IllegalActionError extends Error {}
 
 /**
  * A new game in phase DEAL. The settings are copied, so later changes apply to the next game.
- * @param {GameSettings} settings further properties are ignored
+ * @param {Omit<GameSettings, "headband"> & { headband?: boolean }} settings further properties are ignored
  * @param {number} seed
  * @returns {GameState}
  */
 export function createGame(settings, seed) {
   const rng = createRng(seed);
   const dealer = rng.int(PLAYERS);
-  const { rounds, level, dealerRule, wizardLead } = settings;
+  const { rounds, level, dealerRule, wizardLead, headband = false } = settings;
   return {
     version: 1,
     seed,
     rng: rng.getState(),
-    settings: { rounds, level, dealerRule, wizardLead },
+    settings: { rounds, level, dealerRule, wizardLead, headband },
     phase: "DEAL",
     round: 1,
     dealer,

@@ -23,6 +23,8 @@ settings.theme = pick("theme", THEME_OPTIONS) ?? settings.theme;
 settings.language = pick("lang", /** @type {const} */ (["de", "en"])) ?? settings.language;
 if (query.get("dealerRule") === "off") settings.dealerRule = false;
 if (query.get("dealerRule") === "on") settings.dealerRule = true;
+if (query.get("headband") === "on") settings.headband = true;
+if (query.get("headband") === "off") settings.headband = false;
 
 const seed = query.has("seed") ? Number(query.get("seed")) : null;
 const controller = createController({

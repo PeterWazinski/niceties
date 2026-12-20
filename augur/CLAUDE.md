@@ -17,10 +17,11 @@ auch hier.
 
 ## Stand (2026-12-20)
 
-Phasen 0–5, 7 und 9–11 sind umgesetzt (Kernlogik, Bots, Karten, Spieltisch, Dialoge, offline-fähige PWA);
-in Phase 8 fehlt die Abnahme der Screenshots durch den Nutzer. Den genauen Stand zeigt
-[design/implementation.md](design/implementation.md). **Offen:** Phase 6 (Validierung der drei Stufen, lange
-Läufe), Rest von Phase 12 (iPad-Prüfungen, GitHub Pages), Phase 13 (Stirnrunde, Hochformat).
+Phasen 0–11 und 13 sind umgesetzt (Kernlogik, Bots mit drei validierten Stufen, Karten, Spieltisch, Dialoge,
+offline-fähige PWA, Stirnrunde, spielbares Hochformat auf dem iPad); die Seite ist unter
+<https://peterwazinski.github.io/niceties/augur/> ausgeliefert. Den genauen Stand zeigt
+[design/implementation.md](design/implementation.md). **Offen:** Phase 12 – die Prüfungen auf dem echten iPad
+(Leistung, Prüfliste, Homescreen und Flugmodus) und die Abnahme der Screenshots durch den Nutzer; danach Release 1.0.
 Gearbeitet wird auf dem Windows-Laptop in VS Code (`augur.code-workspace` öffnen).
 
 ## Verbindliche Vorgaben des Nutzers
@@ -55,7 +56,7 @@ Referenz: AMIGO *Wizard*, Regel 02454 (PRD 3). Abweichungen und Einstellungen:
 | Zauberer als Trumpfkarte | Geber wählt; Mensch per Dialog, Bot nach meisten Karten |
 | Geberregel | **an** (letzter Bieter darf die Summe nicht auf die Stichzahl bringen), abschaltbar |
 | Zauberer zuerst | Voreinstellung: **nächste Farbkarte bestimmt die Bedienfarbe** (Hausregel des Nutzers); Referenzregel „frei“ wählbar |
-| Stirnrunde | Variante für Runde 1; erst in Phase 13 (letzte Phase), Voreinstellung aus |
+| Stirnrunde | Variante für Runde 1 (eigene Karte verdeckt, Bot-Karten offen), umgesetzt in Phase 13, Voreinstellung aus |
 | Bot-Stärke | eine Einstellung für alle: Anfänger / **Fortgeschritten** / Experte; je Stufe drei Stile (vorsichtig, ausgewogen, angriffslustig) bei gleicher Stärke |
 | Farbthema | Navy (Voreinstellung), Dunkelgrün – Werte in PRD 5.3; „Grün“ wird nicht übernommen |
 | Grundaufteilung | Tisch Mitte, Hand unten, Rundeninfo links, Punkte rechts (PRD 5.2); Stichkästchen: Runden 1–10 gleich groß, 11–15 schmaler; Hochformat (Phase 13) Info-Blase |
