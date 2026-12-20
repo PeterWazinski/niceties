@@ -69,6 +69,10 @@ Python-App gelesen bei Commit `3f34050` (nicht ausgeführt; in Phase 0 am laufen
   konfiguriert, aber nicht verdrahtet (Doku `BOT_STRATEGY.md` behauptet das Gegenteil); Rundenende-Prüfung
   im Rollout logisch falsch (funktioniert zufällig); Risikokomponente der Ansage ungeseedet;
   `_play_to_win` prüft die Hand von Spieler 0.
+- Suchverfahren für Augur (PRD 4.6, entschieden 2026-12-20): Monte-Carlo-Familie beibehalten, vier
+  austauschbare Varianten über `play.algorithm` – A Port (PIMC + UCB), B + Inferenz und Ansage per
+  Simulation, C + exakte Endspielsuche, D IS-MCTS. Welche Variante eine Stufe nutzt, entscheidet der
+  Verfahrensvergleich H8 in Phase 6. Kein neuronales Netz in Release 1.
 - Statistische Bot-Tests der Python-Version: `docs/bot_eval.ipynb` (t-Test, Chi-Quadrat, 100 Spiele je
   Konfiguration) mit `tests/core/test_bot_performance.py` und `scripts/evaluate_bots.py`. Der Import im
   Notebook zeigt noch auf `tests.test_bot_performance` und muss korrigiert werden. Die Python-Suche ist

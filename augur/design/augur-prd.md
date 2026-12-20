@@ -1,6 +1,6 @@
 # Augur – Product Requirements Document
 
-Status: **Entwurf 4 – zum Review** · 2026-12-19 (alle Fragen F1–F14 entschieden, Abschnitt 13) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
+Status: **Entwurf 5** · 2026-12-20 (Suchverfahren 4.6 ergänzt) (alle Fragen F1–F14 entschieden, Abschnitt 13) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
 
 Augur ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Es ist
 ein Re-Engineering der Python-App [PeterWazinski/Wizard](https://github.com/PeterWazinski/Wizard)
@@ -184,9 +184,11 @@ Stärke ergibt sich aus wenigen, voneinander unabhängigen Stellschrauben:
 
 | Parameter | Wirkung | Spanne |
 |---|---|---|
-| `bid.method` | `heuristic` (Handbewertung wie bisher) oder `simulate` (Ansage per Monte-Carlo über mögliche Hände der Gegner) | – |
+| `bid.method` | `heuristic` (Handbewertung wie bisher) oder `simulate`: für jeden möglichen Ansagewert viele Stichprobenwelten durchspielen und den Wert mit der besten erwarteten Punktzahl wählen | – |
 | `bid.bias`, `bid.noise` | systematische und zufällige Abweichung der Ansage | z. B. −0,5…+0,5 / 0…1 |
 | `play.method` | `heuristic` oder `montecarlo` | – |
+| `play.algorithm` | Suchverfahren bei `montecarlo`, austauschbar (4.6): `A` Basis (Port), `B` A + Inferenz, `C` B + exakte Endspielsuche, `D` IS-MCTS | – |
+| `play.endgameCards` | ab dieser Kartenzahl je Hand rechnet Variante C jede Stichprobenwelt exakt durch statt mit Rollouts | 0…6 (Wert nach Messung auf dem iPad) |
 | `play.rollouts` | Simulationen pro Zug (**Anzahl, nicht Millisekunden**, damit die Stärke auf iPad und Laptop gleich ist) | 0…5000 |
 | `play.exploration` | UCB-Konstante | 0,7…2,0 |
 | `play.inference` | Nutzung von Wissen über Gegnerhände: `none`, `voids` (Fehlfarben aus nicht bedienten Stichen), `voids+bids` | – |
@@ -206,8 +208,8 @@ nach 4.2 hinterlegt. Ausgangswerte, die die statistische Validierung (4.5) spät
 | Stufe | Ansage | Spiel | Gedacht für |
 |---|---|---|---|
 | Anfänger | Heuristik, hohes Rauschen | Heuristik, `mistakeRate` 0,2–0,25 | Einsteiger, Kinder |
-| Fortgeschritten | Heuristik | Monte-Carlo, ca. 500 Rollouts, Fehlfarben | Gelegenheitsspieler, Standard |
-| Experte | Simulation | Monte-Carlo, ca. 4000 Rollouts, Fehlfarben + Ansagen | Herausforderung |
+| Fortgeschritten | Heuristik oder Simulation (nach H8) | Monte-Carlo, Variante nach H8 (4.6), ca. 500 Rollouts, Fehlfarben | Gelegenheitsspieler, Standard |
+| Experte | Simulation | Monte-Carlo, Variante nach H8 (4.6), ca. 4000 Rollouts, Fehlfarben + Ansagen | Herausforderung |
 
 **Abwechslung innerhalb einer Stufe (Entscheidung F14):** Die drei Bots einer Stufe bekommen
 unterschiedliche Spielstile (`play.style`: vorsichtig, ausgewogen, angriffslustig, mit passendem
@@ -223,7 +225,8 @@ Der Port baut die Logik aus `bots/` nach und korrigiert dabei bekannte Schwäche
    Pool, sobald der Bot einen davon hielt oder sah.
 2. Fehlfarben- und Ansage-Inferenz tatsächlich nutzen (bisher konfiguriert, aber nicht verdrahtet).
 3. Suchtiefe: Der bisherige Baum blieb faktisch eine Ebene tief (UCB über die eigenen Karten plus
-   Rollouts). Das genügt als Basis und wird zunächst so übernommen; tiefere Suche ist eine spätere Option.
+   Rollouts). Das ist im Kern „Perfect Information Monte Carlo“ (PIMC) und wird als Variante A übernommen;
+   die Verbesserungen und Alternativen stehen in 4.6.
 4. Belohnung: wahlweise binär (Ansage getroffen) wie bisher oder punktebasiert.
 5. Rundenende über die Anzahl gespielter Stiche, nicht über den bisherigen fehlerhaften Vergleich.
 6. Alle Zufallszahlen über einen geseedeten Zufallsgenerator (auch die Ansage-Risikokomponente, bisher
@@ -266,6 +269,7 @@ Python-Version die Suche über Zeit (im Notebook 10 ms je Zug), die Ergebnisse h
    | H5 | Innerhalb einer Stufe: „vorsichtig“ hat geringere Punktestreuung als „angriffslustig“ | Levene-Test |
    | H6 | Innerhalb einer Stufe sind die Stile gleich stark: Unterschied der Durchschnittspunkte kleiner als eine vorab festgelegte Schwelle (Vorschlag: 5 % des Mittelwerts) | Äquivalenztest (TOST) |
    | H7 | Die Stufe Experte ist mindestens so stark wie das stärkste Profil der Python-Version (Vergleichswerte aus Phase 0) | Vergleich der Kennzahlen |
+   | H8 | Verfahrensvergleich (4.6): Varianten A–D bei gleichem Rechenbudget im Turnier gegeneinander; je Stufe wird die Variante gewählt, die signifikant mehr Punkte holt, bei Gleichstand die schnellere | Welch-t-Test bzw. Mann-Whitney-U, Chi-Quadrat |
 
 4. **Im Test-Gate:** Die langen Läufe sind nicht Teil von `npm test`. Ein kurzer, geseedeter Unit-Test
    (etwa 50 Partien à 3 Runden) prüft nur, dass der Simulator läuft und die grobe Reihenfolge Experte vor
@@ -273,6 +277,34 @@ Python-Version die Suche über Zeit (im Notebook 10 ms je Zug), die Ergebnisse h
 5. **Wann laufen die langen Tests:** am Ende der Bot-Phase und nach jeder Änderung an `bots/profiles.js`.
    Werden Hypothesen verfehlt, werden die Parameter der Stufen angepasst und der Lauf wiederholt. Die
    Ergebnisse werden in `implementation.md` vermerkt.
+
+### 4.6 Wahl des Suchverfahrens
+
+**Ausgangslage.** Für Stichspiele gilt PIMC (Stichprobenwelten ziehen, jede wie ein Spiel mit offenen
+Karten bewerten, Ergebnisse mitteln) als etabliertes Verfahren; es wurde für Bridge, Skat, Spades und
+Hearts eingesetzt (Long et al. 2010, Cazenave/Ventos 2021). Bekannte Schwächen sind „Strategy Fusion“
+(jede Welt wird getrennt optimiert) und „Non-Locality“ (das Wissen der Gegner wird nicht berücksichtigt);
+gegen Strategy Fusion wurde IS-MCTS entwickelt (Cowling et al. 2012). Den größten praktischen Gewinn
+brachte bei Skat eine bessere Inferenz, also das Ziehen wahrscheinlicher Welten aus dem Spielverlauf
+(Solinas et al. 2019, Rebstock et al. 2019). Für Wizard selbst erreichte ein Deep-Q-Learning-Ansatz per
+Self-Play 66–87 % getroffene Ansagen und schlug eine Heuristik; eine Baumsuche über gesampelte Zustände
+brachte dort keine Verbesserung. Gegen Menschen oder MCTS wurde nicht getestet (Schumacher/Pleines 2022).
+
+**Entscheidung (2026-12-20):** kein Wechsel zu neuronalen Netzen oder Reinforcement Learning in
+Release 1 (Trainingsumgebung, Modelldateien, Stufen schwer gezielt einstellbar). Stattdessen eine
+austauschbare Bot-Schnittstelle mit vier Varianten, die die statistische Validierung (4.5) vergleicht:
+
+| Variante | Inhalt | Erwarteter Nutzen (Einschätzung) |
+|---|---|---|
+| A | Port des bisherigen Verfahrens: Determinisierung, UCB über die eigenen Karten, heuristische Rollouts | Basis und Vergleichsmaßstab |
+| B | A + Inferenz (Fehlfarben, Gewichtung der Welten nach den Ansagen) + Ansage per Simulation | groß – die Punkte hängen fast nur am Treffen der Ansage |
+| C | B + exakte Endspielsuche: ab `play.endgameCards` Karten je Hand jede Welt exakt durchrechnen (Mehrspieler-Suche, jeder Spieler maximiert seine Rundenpunkte) | mittel, vor allem in den letzten Stichen |
+| D | IS-MCTS (Single-Observer) mit denselben Inferenz- und Ansage-Bausteinen wie B | unsicher; wird gebaut und gemessen, nicht vorausgesetzt |
+
+Welche Variante eine Stufe nutzt, ist ein Parameter (`play.algorithm`). Die Varianten B–D bauen auf
+denselben Modulen auf (Determinisierung, Inferenz, Rollout-Politik, Bewertung), damit der Mehraufwand je
+Variante klein bleibt. Neuronale Verfahren bleiben eine Option für später; ein kleines Netz ließe sich im
+Browser ohne weiteres ausführen.
 
 ## 5. Bedienoberfläche
 
@@ -456,7 +488,7 @@ Entwicklungsphase von Release 1.
 - Alle Regeln aus 3 sind als Unit-Tests abgedeckt, jede Einstellung aus 3.8 mit mindestens einem Test in
   beiden Stellungen.
 - Ein aufgedeckter Zauberer mit dem Menschen als Geber öffnet die Trumpfwahl.
-- Die statistische Validierung (4.5) belegt H1–H6; H7 ist dokumentiert.
+- Die statistische Validierung (4.5) belegt H1–H6; H7 und H8 sind dokumentiert, die Wahl der Variante je Stufe ist begründet.
 - Sprache, Thema und laufendes Spiel bleiben nach Neustart der App erhalten.
 - Keine Netzwerkanfrage nach dem ersten Laden; keine Grafiken unklarer Herkunft im Repo.
 
@@ -482,6 +514,7 @@ Keine. Alle Fragen F1–F14 sind entschieden (13).
 | 2026-12-19 | F1a Bilder | Bube, Dame, König mit eigenen Bildern; Zauberer und Narren zusätzlich mit eigenen Bildern |
 | 2026-12-19 | F6 Name | „Augur“; Ordner `augur/`, Dokument `augur-prd.md` |
 | 2026-12-19 | F13 Zauberer zuerst | Voreinstellung: die nächste Farbkarte bestimmt die Bedienfarbe (Hausregel); Referenzregel abschaltbar |
+| 2026-12-20 | Suchverfahren | Monte-Carlo-Familie beibehalten; austauschbare Varianten A–D (4.6), Auswahl je Stufe durch Verfahrensvergleich H8; kein neuronales Netz in Release 1 |
 | 2026-12-19 | F14 Stile | Drei Spielstile je Stufe bei gleicher Stärke; statistische Validierung wie in der Python-Version (4.5) |
 
 ## 14. Quellen
@@ -495,5 +528,18 @@ Keine. Alle Fragen F1–F14 sind entschieden (13).
 - R-Paket RVideoPoker, Beschreibung zur Herkunft der Karten, <https://www.r-pkg.org/pkg/RVideoPoker>.
 - Product Hunt: „Lizard – Online card game for up to 6 players“,
   <https://www.producthunt.com/products/lizard>.
+- Literatur zu 4.6 (eingesehen als Abstract bzw. Suchauszug, nicht im Volltext; Ausnahme Schumacher/Pleines,
+  dort die Zusammenfassung der arXiv-Seite):
+  - J. Long, N. R. Sturtevant, M. Buro, T. Furtak: „Understanding the Success of Perfect Information Monte
+    Carlo Sampling in Game Tree Search“, AAAI 2010, doi:10.1609/aaai.v24i1.7562.
+  - P. I. Cowling, E. J. Powley, D. Whitehouse: „Information Set Monte Carlo Tree Search“, IEEE Trans.
+    Computational Intelligence and AI in Games 4(2), 2012, <https://eprints.whiterose.ac.uk/75048/>.
+  - C. Solinas, D. Rebstock, M. Buro: „Improving Search with Supervised Learning in Trick-Based Card Games“,
+    AAAI 2019, <https://arxiv.org/abs/1903.09604>.
+  - D. Rebstock, C. Solinas, M. Buro, N. R. Sturtevant: „Policy Based Inference in Trick-Taking Card Games“,
+    IEEE CoG 2019, <https://arxiv.org/abs/1905.10911>.
+  - T. Cazenave, V. Ventos: „Optimizing αμ“, 2021, <https://arxiv.org/abs/2101.12639> (Überblick PIMC).
+  - J. Schumacher, M. Pleines: „Improving Bidding and Playing Strategies in the Trick-Taking game Wizard
+    using Deep Q-Networks“, IEEE CoG 2022, <https://arxiv.org/abs/2205.13834>.
 - Python-App PeterWazinski/Wizard, Commit 3f34050, und die deployte Version
   <https://wizard-zyxj.onrender.com/> (angesehen am 2026-12-19).

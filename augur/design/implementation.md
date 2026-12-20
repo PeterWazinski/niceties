@@ -185,15 +185,25 @@ Tests (Unit):
 
 Gate → Commit `Augur: Phase 4 – Heuristische Bots`.
 
-## Phase 5 – Bots II: Monte-Carlo-Suche und Web Worker
+## Phase 5 – Bots II: Suchverfahren A–D und Web Worker
 
-Ziel: PRD 4.2 und 4.4 – Suche für Fortgeschritten und Experte.
+Ziel: PRD 4.2, 4.4 und 4.6 – austauschbare Suchverfahren für Fortgeschritten und Experte.
 
-- [ ] `bots/montecarlo.js`: Determinisierung mit eindeutigen Karten-IDs; Inferenz `none` / `voids` /
-  `voids+bids`; UCB-Auswahl über die eigenen Karten; Rollouts mit Rollout-Politik; Belohnung binär oder
-  punktebasiert; Rundenende über die Zahl gespielter Stiche; Budget als Rollout-Anzahl, harte
-  Zeitgrenze nur als Schutz
-- [ ] Ansage per Simulation (`bid.method = simulate`) für die Stufe Experte
+- [ ] Gemeinsame Bausteine in `bots/search/`: `determinize.js` (eindeutige Karten-IDs, Fehlfarben),
+  `inference.js` (Gewichtung der Welten nach Ansagen, `none` / `voids` / `voids+bids`), `rollout.js`
+  (ansagebewusste Rollout-Politik für alle Spieler), `evaluate.js` (Belohnung binär oder punktebasiert;
+  Rundenende über die Zahl gespielter Stiche)
+- [ ] Schnittstelle `chooseCard(view, profile, rng)` mit Auswahl über `play.algorithm`; Budget als
+  Rollout-Anzahl, harte Zeitgrenze nur als Schutz
+- [ ] **Variante A** (`bots/search/pimc.js`): Port des Python-Verfahrens – UCB über die eigenen Karten,
+  heuristische Rollouts
+- [ ] **Variante B**: A mit Inferenz; **Ansage per Simulation** (`bid.method = simulate`): für jeden
+  Ansagewert Welten durchspielen, beste erwartete Punktzahl wählen
+- [ ] **Variante C** (`bots/search/endgame.js`): exakte Mehrspieler-Suche je Welt ab
+  `play.endgameCards` Karten je Hand (jeder Spieler maximiert seine Rundenpunkte; Zugsortierung,
+  Transpositionstabelle), darüber Rollouts wie B
+- [ ] **Variante D** (`bots/search/ismcts.js`): Single-Observer-IS-MCTS mit echtem mehrstufigen Baum,
+  gleiche Inferenz- und Ansage-Bausteine wie B
 - [ ] Kompakte Datenstrukturen (Karten als Integer, Hände als Bitmasken oder Typed Arrays)
 - [ ] `bots/bot.worker.js` + `bots/bot-client.js`: Berechnung im Worker; im Testmodus synchron im
   Hauptthread aufrufbar
@@ -204,25 +214,33 @@ Tests:
   beachtet Fehlfarben (Gegner ohne Herz erhält kein Herz)
 - [ ] Unit: Zauberer/Narren werden in der Determinisierung an Gegner verteilt, auch wenn der Bot einen hält
   (Regressionstest zum Python-Fehler)
-- [ ] Unit: in eindeutigen Endspiel-Stellungen wählt die Suche den einzig richtigen Zug
-- [ ] Unit: gleicher Seed und gleiche Rollout-Zahl → gleiche Entscheidung
-- [ ] Unit (Leistung): ein Experte-Zug in der 15. Runde bleibt unter einer großzügigen Zeitgrenze auf
-  dem Laptop; der Wert wird festgehalten, der iPad-Wert in Phase 12 gemessen
+- [ ] Unit: Inferenz gewichtet Welten nach Ansagen (Spieler mit Ansage 0 hält seltener Zauberer)
+- [ ] Unit: Endspielsuche liefert in kleinen, von Hand nachgerechneten Stellungen den richtigen Wert und Zug
+- [ ] Unit: alle vier Varianten wählen in eindeutigen Endspiel-Stellungen den einzig richtigen Zug und
+  spielen nur erlaubte Karten
+- [ ] Unit: Ansage per Simulation sagt mit einer Hand aus vier Zauberern in Runde 4 „4“ an, mit vier
+  Narren „0“
+- [ ] Unit: gleicher Seed und gleiches Budget → gleiche Entscheidung (jede Variante)
+- [ ] Unit (Leistung): je Variante ein Experte-Zug in der 15. Runde unter einer großzügigen Zeitgrenze
+  auf dem Laptop; Werte festgehalten, iPad-Werte in Phase 12; daraus Startwert für `play.endgameCards`
 - [ ] E2E: während ein Bot rechnet, reagiert die Seite (Einstellungsdialog öffnet sich)
 
-Gate → Commit `Augur: Phase 5 – Monte-Carlo-Bots`.
+Gate → Commit `Augur: Phase 5 – Suchverfahren`.
 
 ## Phase 6 – Statistische Validierung der Bots
 
-Ziel: PRD 4.5 – belegen, dass Stufen und Stile die beabsichtigten Eigenschaften haben.
+Ziel: PRD 4.5 und 4.6 – Verfahren je Stufe auswählen und belegen, dass Stufen und Stile die beabsichtigten
+Eigenschaften haben.
 
 - [ ] `tools/bot-eval.mjs`: N Partien mit festen Seeds, Sitzpositionen rotiert, Konfiguration
-  (Stufen/Stile je Platz, Rundenzahl, Regelvarianten) per Kommandozeile; CSV je Partie/Runde/Spieler nach
-  `tools/out/` (nicht eingecheckt)
+  (Stufen/Stile/Varianten je Platz, Rundenzahl, Regelvarianten, Budget) per Kommandozeile; CSV je
+  Partie/Runde/Spieler nach `tools/out/` (nicht eingecheckt)
 - [ ] `design/bot-eval.ipynb` (Python, pandas, scipy) nach dem Vorbild von Wizard `docs/bot_eval.ipynb`:
-  Kennzahlen je Stufe und Stil, Tests für H1–H7, Diagramme; Ergebnisse im Notebook eingecheckt
-- [ ] Probelauf zur Bestimmung des nötigen Stichprobenumfangs; danach Hauptlauf (mindestens 500 Partien
-  à 15 Runden je Vergleich)
+  Kennzahlen je Variante, Stufe und Stil, Tests für H1–H8, Diagramme; Ergebnisse im Notebook eingecheckt
+- [ ] Probelauf zur Bestimmung des nötigen Stichprobenumfangs
+- [ ] **Verfahrensvergleich (H8) zuerst:** Varianten A–D bei gleichem Budget gegeneinander; Wahl der
+  Variante für Fortgeschritten und Experte in `bots/profiles.js`, Begründung in dieser Datei
+- [ ] Danach Hauptlauf für die Stufen und Stile (mindestens 500 Partien à 15 Runden je Vergleich)
 - [ ] Parameter in `bots/profiles.js` justieren, bis H1–H6 erfüllt sind; H7 dokumentieren
   (Vergleich mit `reference/python-bot-baseline.md`)
 - [ ] Ergebnis-Zusammenfassung unten in dieser Datei (Abschnitt „Ergebnisse der Bot-Validierung“)
@@ -408,8 +426,10 @@ Wird in Phase 12 ausgefüllt.
 
 - **Bildkarten und Bilder für Zauberer/Narren** sind die aufwendigste Gestaltungsarbeit; früh Entwürfe
   zeigen und freigeben lassen (Phase 7), notfalls zunächst schlichte Motive.
-- **Bot-Stärke auf dem iPad:** Rollout-Zahlen für Experte gegebenenfalls nach der Messung in Phase 12
-  senken; H1–H6 danach erneut prüfen.
+- **Bot-Stärke auf dem iPad:** Rollout-Zahlen und `play.endgameCards` für Experte gegebenenfalls nach der
+  Messung in Phase 12 senken; H1–H6 danach erneut prüfen.
+- **Aufwand der Varianten C und D:** Bleibt einer der beiden in Phase 5 deutlich hinter dem Zeitplan,
+  wird er zurückgestellt (Kästchen offen mit Begründung); A und B genügen für die drei Stufen.
 - **WebKit-Unterschiede** (Worker, Service Worker, Safe Areas): früh im Projekt `ipad-landscape` und auf
   dem echten Gerät prüfen.
 - **Golden Traces:** Unterschiede zwischen Python und Augur bei bewusst geänderten Regeln (Trumpfwahl des
