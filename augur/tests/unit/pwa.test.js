@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { APP_VERSION } from "../../js/config.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (file) => fs.readFileSync(path.join(ROOT, file), "utf8");
@@ -50,6 +51,7 @@ test("the precache list is exactly the set of files the app uses", () => {
 test("sw.js has a version and only cleans up its own caches", () => {
   const source = read("sw.js");
   assert.match(source, /const VERSION = "\d+";/);
+  assert.equal(/const VERSION = "(\d+)";/.exec(source)?.[1], APP_VERSION, "the settings show the version of the app");
   assert.match(source, /key\.startsWith\("augur-"\) && key !== CACHE/);
   assert.match(source, /new Request\(url, \{ cache: "reload" \}\)/);
   assert.doesNotMatch(source, /"\/[a-z]|https?:\/\//, "only relative addresses, the app lives in a sub-path");

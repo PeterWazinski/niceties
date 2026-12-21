@@ -133,7 +133,7 @@ Release 1.
 
 Die Referenzregel 02454 enthält **keine** Sonderregel für die erste Runde. Die beschriebene Variante (jeder
 sieht die Karten der anderen, aber nicht die eigene, und sagt dann an) ist eine verbreitete Zusatzregel.
-Augur bietet sie als **Einstellung „Stirnrunde“** an, Voreinstellung *aus*.
+Augur bietet sie als **Einstellung „Stirnrunde“** an, Voreinstellung *an* (bis Version 2: *aus*).
 
 Ablauf bei *an*: In Runde 1 liegt die eigene Karte verdeckt; die Karten der Bots liegen offen an ihren
 Plätzen. Nach allen Ansagen wird die eigene Karte aufgedeckt und der Stich normal gespielt (bei einer
@@ -161,16 +161,21 @@ letzten Runde ein Spielende-Dialog mit Rangliste (gleiche Punkte = gleicher Plat
 | Einstellung | Werte | Voreinstellung |
 |---|---|---|
 | Rundenzahl | 3 / 10 / 15 (3 dient v. a. manuellen Tests des Spielendes) | 10 |
-| Bot-Stärke | Anfänger / Fortgeschritten / Experte (gilt für alle drei Bots, 4.3) | Fortgeschritten |
+| Gegner | Leicht / Mittel / Schwer (legt die Besetzung fest, 4.3) | Mittel |
 | Geberregel | an / aus | an |
 | Zauberer zuerst | nächste Farbkarte bestimmt / frei | nächste Farbkarte bestimmt |
-| Stirnrunde (3.6) | an / aus | aus |
+| Stirnrunde (3.6) | an / aus | an |
 | Bot-Tempo | langsam / normal / schnell (Pause zwischen Bot-Zügen) | normal (ca. 1 s wie bisher) |
 | Farbthema | Navy / Dunkelgrün | Navy |
 | Credits (nur Anzeige) | Nennung der verwendeten fremden Ressourcen und ihrer Lizenzen (9.2) | – |
 | Sprache | Deutsch / English | Gerätesprache |
 
 Regeländerungen gelten ab dem nächsten Spiel; Thema, Sprache und Tempo sofort.
+
+Der Dialog gruppiert die Einstellungen: **Allgemein** (Rundenzahl, Farbthema, Sprache), **Hausregeln**
+(Geberregel, Zauberer zuerst, Stirnrunde), **Bots** (Stärke, Tempo). Die letzte Zeile nennt klein die
+Version („Augur Version 3“, dieselbe Nummer wie `VERSION` in `sw.js`). Mit Maus (Desktop) ist die Schrift
+in Einstellungen und Regeln 2 pt kleiner als die Grundschrift.
 
 ## 4. Bots
 
@@ -204,9 +209,18 @@ schützt nur vor Ausreißern auf langsamen Geräten.
 
 ### 4.3 Stärkestufen (Entscheidung F8)
 
-In den Einstellungen gibt es nur **eine** Auswahl „Bot-Stärke“ für alle drei Bots: **Anfänger,
-Fortgeschritten (Voreinstellung), Experte**. Jede Stufe ist in `bots/profiles.js` als Parametersatz
-nach 4.2 hinterlegt. Ausgangswerte, die die statistische Validierung (4.5) später feinjustiert:
+Es gibt drei **Bot-Typen mit fester Stärke**: Anfänger, Fortgeschritten, Experte. Die Einstellung
+**„Gegner“** legt nur fest, welche drei mitspielen (Entscheidung 2026-12-21). Die Stärke steht am Tisch
+hinter dem Namen („Bot 3 · Experte“), die Besetzung unter der Auswahl im Einstellungsdialog.
+
+| Gegner | Bot 1 (links) | Bot 2 (oben) | Bot 3 (rechts) |
+|---|---|---|---|
+| Leicht | Anfänger | Anfänger | Fortgeschritten |
+| **Mittel** (Voreinstellung) | Anfänger | Fortgeschritten | Experte |
+| Schwer | Experte | Experte | Experte |
+
+Jeder Typ ist in `bots/profiles.js` als Parametersatz nach 4.2 hinterlegt. Ausgangswerte, die die
+statistische Validierung (4.5) später feinjustiert:
 
 | Stufe | Ansage | Spiel | Gedacht für |
 |---|---|---|---|
@@ -214,10 +228,9 @@ nach 4.2 hinterlegt. Ausgangswerte, die die statistische Validierung (4.5) spät
 | Fortgeschritten | Heuristik, geringes Rauschen | Monte-Carlo, Variante D, nur **20 Rollouts**, Fehlfarben (Mitte zwischen Anfänger und Experte, siehe Entscheidung 2026-12-20 „Stufenabstand“) | Gelegenheitsspieler, Standard |
 | Experte | Simulation | Monte-Carlo, Variante D (H8, 4.6), ca. 4000 Rollouts, Fehlfarben + Ansagen | Herausforderung |
 
-**Abwechslung innerhalb einer Stufe (Entscheidung F14):** Die drei Bots einer Stufe bekommen
-unterschiedliche Spielstile (`play.style`: vorsichtig, ausgewogen, angriffslustig, mit passendem
-`bid.bias`), aber gleiche Rechenleistung. So spielen sie verschieden, ohne dass einer deutlich stärker ist.
-Am Tisch heißen sie z. B. „Bot 1 (vorsichtig)“, „Bot 2 (ausgewogen)“, „Bot 3 (angriffslustig)“.
+**Keine Spielstile am Tisch** (ersetzt F14): Alle Bots spielen „ausgewogen“. Die Stile hießen für den
+Spieler nach Stärke, waren aber keine; im Simulator war „angriffslustig“ bei Anfänger und Fortgeschritten
+sogar schwächer. `play.style` bleibt nur für den Simulator erhalten.
 
 ### 4.4 Übernahme aus dem Python-Code und Korrekturen
 
@@ -322,7 +335,11 @@ Browser ohne weiteres ausführen.
 Nach den Screenshots der bisherigen Apps (`reference/`, sowie
 [docs/golden_arcade](https://github.com/PeterWazinski/Wizard/tree/main/docs/golden_arcade)):
 
-- Titelzeile mit Symbolen rechts: Stichübersicht (Verlauf), Sprache, Regeln, Einstellungen.
+- Titelzeile mit Symbolen rechts: Stichübersicht (Verlauf), Regeln, Einstellungen. Die Sprache wird nur in
+  den Einstellungen gewählt. Als installierte App auf dem iPad beginnt die Zeile 25 px unter der
+  Statusleiste, weil iPadOS den Streifen darunter weichzeichnet.
+- Stirnrunde: Die Fenster für Ansage und Trumpf sind schmal und sitzen unten, damit die offenen Karten
+  der Bots frei bleiben.
 - Links oben: Rundenzähler („Runde 3/10“), Statuszeile („Du bist dran“), darunter Trumpfkarte und
   angespielte Farbe.
 - Mitte: Spieltisch mit dem Stich in der Mitte, die drei Bots links, oben und rechts, der Mensch unten
@@ -595,6 +612,7 @@ Keine. Alle Fragen F1–F20 sind entschieden (13).
 | 2026-12-20 | F19 Hüte | Selbst gezeichnete Hüte für Zauberer und Narren; game-icons.net verworfen |
 | 2026-12-20 | F20 Kartenfarben | Zweifarbig: Kreuz schwarz wie Pik, Karo rot wie Herz; ersetzt das vierfarbige Blatt aus F1 |
 | 2026-12-19 | F14 Stile | Drei Spielstile je Stufe bei gleicher Stärke; statistische Validierung wie in der Python-Version (4.5) |
+| 2026-12-21 | Besetzung statt Stile | Ersetzt F14: feste Stärke je Bot, die Einstellung „Gegner“ wählt die Besetzung (4.3) |
 
 ## 14. Quellen
 

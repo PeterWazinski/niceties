@@ -81,11 +81,13 @@ test("switching the language changes the texts, the rules and the letters of wiz
 
   const image = page.locator(`#hand button[data-card="${wizard}"] img`);
   const visible = () => page.locator("body").innerText();
-  const german = ["Runde", "Deine Ansage", "Trumpf", "Angespielte Farbe", "Ansagen zusammen", "Geber", "ausgewogen"];
+  const german = ["Runde", "Deine Ansage", "Trumpf", "Angespielte Farbe", "Ansagen zusammen", "Geber", "Anfänger"];
   for (const word of german) expect(await visible()).toContain(word);
   await expect(image).toHaveAttribute("src", picture("de"));
 
-  await page.locator("#languageButton").click();
+  await page.locator("#settingsButton").click();
+  await page.locator("#set-language").selectOption("en");
+  await page.keyboard.press("Escape");
   await expect(page.locator("#bidDialog h2")).toHaveText("How many tricks will you take?");
   for (const word of german) expect(await visible()).not.toContain(word);
   await expect(page.locator("#round")).toHaveText(`Round ${state.round} / 3`);

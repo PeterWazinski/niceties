@@ -588,3 +588,15 @@ echten Tisch noch zu tief (140), mit 20 trifft sie die Mitte.
 
 Änderungswünsche nach Release 1.0 kommen hierher (abgehakt, wenn erledigt) und, wo sich das Verhalten
 ändert, in die PRD.
+
+Vor Release 1.0, aus den Prüfungen auf dem iPad und am Desktop (2026-12-21), Version 3:
+
+- [ ] iPad: Titelzeile 25 px tiefer in der installierten App (Sichtprüfung auf dem iPad offen)
+- [x] Stirnrunde: Ansage- und Trumpffenster schmaler, Test „keine Karte verdeckt“ (quer und hoch)
+- [x] Desktop: Schrift in Einstellungen und Regeln 2 pt kleiner
+- [x] Einstellungen gruppiert, Versionszeile
+- [x] Stirnrunde ist Voreinstellung (auf Geräten mit gespeicherten Einstellungen bleibt der gespeicherte Wert)
+- [x] Sprachknopf der Titelzeile entfernt
+- [x] Fehler behoben: „aktiv“ stand im Regel-Popup beim falschen Eintrag der Stirnrunde
+- [x] Gegner: feste Stärke je Bot, „Leicht / Mittel / Schwer“ wählt die Besetzung, Stile aus dem Spiel
+      entfernt (PRD 4.3). Die drei Mischungen sind nicht statistisch validiert.

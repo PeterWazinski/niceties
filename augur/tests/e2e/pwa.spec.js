@@ -15,5 +15,5 @@ test("manifest and icons can be loaded", async ({ page }) => {
 test("the page also works without a service worker", async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, "serviceWorker", { value: undefined }));
   await page.goto("?seed=1&level=beginner");
-  await expect(page.locator("#hand button")).toHaveCount(1);
+  await expect(page.locator("#hand .card")).toHaveCount(1);
 });

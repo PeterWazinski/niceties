@@ -228,7 +228,12 @@ test("the forehead round is a setting that applies from the next game and shows 
   await page.locator("#settingsDialog .buttons .confirm").click();
   await page.locator("#confirmDialog button", { hasText: "Neues Spiel" }).click();
   await page.waitForFunction(() => window.augur.state.settings.headband === true);
-  await page.locator("#bidDialog .choice:not(:disabled)").first().waitFor();
+  // The new game is shuffled at random: the human, as dealer, may have to choose the trump first.
+  const bid = page.locator("#bidDialog .choice:not(:disabled)").first();
+  const trump = page.locator("#trumpDialog .choice").first();
+  await expect(bid.or(trump)).toBeVisible();
+  if (await trump.count()) await trump.click();
+  await bid.waitFor();
   await expect(page.locator("#hand .card.back")).toHaveCount(1);
   await page.keyboard.press("h");
   await expect(page.locator("#helpDialog .summary")).toContainText("Stirnrunde: an");

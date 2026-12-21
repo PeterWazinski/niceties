@@ -8,7 +8,7 @@ import { playerView } from "../../js/bots/view.js";
 import { sortHand } from "../../js/view.js";
 
 /** Beginner bots decide without search, so a game can be foreseen here exactly as the page plays it. */
-export const address = (seed, more = "") => `?seed=${seed}&level=beginner&speed=instant&lang=de${more}`;
+export const address = (seed, more = "") => `?seed=${seed}&level=beginner&speed=instant&lang=de${more.includes("headband=") ? "" : "&headband=off"}${more}`;
 
 /**
  * The first game, seed by seed, that reaches a state for which `wanted` holds, if the human always
@@ -16,7 +16,7 @@ export const address = (seed, more = "") => `?seed=${seed}&level=beginner&speed=
  */
 export function findGame(wanted, settings = {}) {
   for (let seed = 1; seed < 3000; seed++) {
-    let state = createGame({ ...DEFAULT_SETTINGS, level: "beginner", rounds: 3, ...settings }, seed);
+    let state = createGame({ ...DEFAULT_SETTINGS, level: "beginner", rounds: 3, headband: false, ...settings }, seed);
     while (state.phase !== "GAME_OVER") {
       if (wanted(state)) return { seed, state };
       const player = currentPlayer(state);

@@ -4,7 +4,7 @@ import { cardId } from "../../js/cards.js";
 import { LEVEL_OPTIONS, WIZARD_LEAD_OPTIONS } from "../../js/config.js";
 import { decideBid, decideTrump } from "../../js/bots/bot.js";
 import { chooseTrumpByCount, handStrength } from "../../js/bots/heuristics.js";
-import { profileFor, seatProfile } from "../../js/bots/profiles.js";
+import { LINEUPS, profileFor, seatProfile } from "../../js/bots/profiles.js";
 import { playRounds } from "./bot-games.js";
 
 const STYLES = ["cautious", "balanced", "aggressive"];
@@ -56,5 +56,15 @@ test("trump choice: most cards, then the higher ranks, then a fixed order", () =
 test("hand strength counts wizards, high cards and trumps", () => {
   assert.equal(handStrength([52, 53, 56], "hearts"), 2);
   assert.ok(handStrength([cardId("hearts", 14)], "hearts") > handStrength([cardId("spades", 14)], "hearts"));
-  assert.deepEqual([1, 2, 3].map((seat) => seatProfile("expert", seat).play.style), STYLES);
+});
+
+test("every choice of opponents seats bots of fixed strength, all balanced", () => {
+  const table = (setting) => [1, 2, 3].map((seat) => seatProfile(setting, seat));
+  for (const [setting, levels] of Object.entries(LINEUPS)) {
+    assert.deepEqual(table(setting).map((profile) => profile.level), [...levels]);
+    assert.ok(table(setting).every((profile) => profile.play.style === "balanced"));
+  }
+  assert.deepEqual(LINEUPS.beginner, ["beginner", "beginner", "intermediate"]);
+  assert.deepEqual(LINEUPS.intermediate, ["beginner", "intermediate", "expert"]);
+  assert.deepEqual(LINEUPS.expert, ["expert", "expert", "expert"]);
 });

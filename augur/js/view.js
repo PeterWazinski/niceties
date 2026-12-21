@@ -4,7 +4,7 @@ import { backSvg, cardSvg } from "./cardart.js";
 import { isJester, isWizard, rankOf, suitOf } from "./cards.js";
 import { HUMAN, PLAYERS } from "./config.js";
 import { headbandBidding, legalCards, leadSuit } from "./rules.js";
-import { SEAT_STYLES } from "./bots/profiles.js";
+import { seatLevel } from "./bots/profiles.js";
 
 /** @typedef {ReturnType<typeof import("./i18n.js").translator>} Translate */
 
@@ -120,10 +120,10 @@ export function createView(onCard) {
       const mark = i < won ? (beyond ? "✗" : "✓") : "";
       return el("span", { class: ["box", beyond ? "beyond" : "", i < won ? "taken" : ""].join(" ").trim() }, mark);
     });
-    const style = player === HUMAN ? "" : ` · ${t(SEAT_STYLES[player])}`;
+    const strength = player === HUMAN ? "" : ` · ${t(seatLevel(state.settings.level, player))}`;
     // Forehead round: the others' cards lie open at their seats until they are played.
     const open = state.settings.headband && state.round === 1 && player !== HUMAN ? state.hands[player] : [];
-    const name = el("div", { class: "name" }, playerName(player, t) + style);
+    const name = el("div", { class: "name" }, playerName(player, t) + strength);
     if (state.dealer === player) name.append(el("span", { class: "dealer", title: t("dealer") }, t("dealer")));
     byId(`seat${player}`).replaceChildren(
       name,

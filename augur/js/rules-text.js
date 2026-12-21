@@ -208,11 +208,11 @@ export const RULES = {
      "type": "ul",
      "items": [
       {
-       "text": "*Aus* (Voreinstellung): Runde 1 wird wie jede andere Runde gespielt.",
+       "text": "*An* (Voreinstellung): In Runde 1 hat jeder nur eine Karte. Du siehst die Karten der drei Bots offen an ihren Plätzen, deine eigene Karte liegt verdeckt. Auch die Bots sehen die Karten der anderen, aber nicht ihre eigene. Alle sagen an, ob sie den einen Stich machen (1) oder nicht (0). Danach wird deine Karte aufgedeckt und der Stich gespielt. Ein Zauberer bei einem anderen Spieler spricht gegen deine Karte; sind bei den anderen nur schwache Karten und Narren zu sehen, lohnt sich eine 1.",
        "option": "headband:true"
       },
       {
-       "text": "*An*: In Runde 1 hat jeder nur eine Karte. Du siehst die Karten der drei Bots offen an ihren Plätzen, deine eigene Karte liegt verdeckt. Auch die Bots sehen die Karten der anderen, aber nicht ihre eigene. Alle sagen an, ob sie den einen Stich machen (1) oder nicht (0). Danach wird deine Karte aufgedeckt und der Stich gespielt. Ein Zauberer bei einem anderen Spieler spricht gegen deine Karte; sind bei den anderen nur schwache Karten und Narren zu sehen, lohnt sich eine 1.",
+       "text": "*Aus*: Runde 1 wird wie jede andere Runde gespielt.",
        "option": "headband:false"
       }
      ]
@@ -453,11 +453,11 @@ export const RULES = {
      "type": "ul",
      "items": [
       {
-       "text": "*Off* (default): Round 1 is played like every other round.",
+       "text": "*On* (default): In round 1 everybody has just one card. You see the cards of the three bots lying open at their seats, your own card is face down. The bots also see the cards of the others, but not their own. Everybody bids whether they take the one trick (1) or not (0). Then your card is turned over and the trick is played. A wizard held by another player speaks against your card; if the others show only weak cards and jesters, a bid of 1 is worth it.",
        "option": "headband:true"
       },
       {
-       "text": "*On*: In round 1 everybody has just one card. You see the cards of the three bots lying open at their seats, your own card is face down. The bots also see the cards of the others, but not their own. Everybody bids whether they take the one trick (1) or not (0). Then your card is turned over and the trick is played. A wizard held by another player speaks against your card; if the others show only weak cards and jesters, a bid of 1 is worth it.",
+       "text": "*Off*: Round 1 is played like every other round.",
        "option": "headband:false"
       }
      ]

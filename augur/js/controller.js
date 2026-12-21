@@ -86,12 +86,6 @@ export function createController({ settings, seed, storage, instant = false, aut
       element.setAttribute("title", key ? `${label} (${key})` : label);
       if (key) element.setAttribute("aria-keyshortcuts", key);
     }
-    const toggle = document.getElementById("languageButton");
-    if (toggle) {
-      toggle.textContent = lang();
-      // The name has to contain what the button shows (WCAG 2.5.3).
-      toggle.setAttribute("aria-label", `${tr("language")}: ${lang()}`);
-    }
   }
 
   /** @param {number} card */
@@ -223,7 +217,6 @@ export function createController({ settings, seed, storage, instant = false, aut
 
   const actions = /** @type {Record<string, () => void>} */ ({
     historyButton: () => dialogs.history(state),
-    languageButton: () => change({ language: lang() === "de" ? "en" : "de" }),
     helpButton: openHelp,
     settingsButton: openSettings,
   });

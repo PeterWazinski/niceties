@@ -86,3 +86,78 @@ If you actually want "the first suit card played decides trump" when a wizard is
 that is a different rule. I'd add it as a setting (for example 
 "Trump after a wizard: dealer chooses / first suit card decides") with 
 the current rule as the default, plus PRD, rules text and tests. Tell me if you want that.
+
+
+
+---
+
+Everything is built, deployed and pushed. Phases 0–11 and 13 are done and phase 6 is validated; phase 12 is open only for the iPad checks.
+
+**Live version:** https://peterwazinski.github.io/niceties/augur/ (service worker version 2). I loaded the live page in Chromium and WebKit, went offline, reloaded and played several tricks. It worked in both, with no errors.
+
+**What was added since your last check:**
+- **Bot levels:** beginner / intermediate / expert now score 72 / 191 / 310 points at one table. The old intermediate was nearly as strong as expert, so I rebuilt it as a weak search that sits in the middle.
+- **Hand order:** wizards, clubs, spades, hearts, diamonds, then jesters.
+- **Key hints:** the keys N, S and H are now explained in the settings dialog and in the button tooltips.
+- **Stirnrunde (forehead round):** a new setting, off by default. In round 1 your own card is face down and the bots' cards lie open at their seats. The bots can't see their own card either, and they bid from the exact chance their unseen card wins the trick.
+  - The bid window sits lower in this round so the open cards stay visible.
+  - The rules popup (German and English) explains it.
+- **iPad in portrait:** now playable. It has a compact info strip, a "noch 2 / genau / 1 zu viel" bubble instead of the trick boxes, and the 15-card hand fits.
+  - The score panel shows only the running round and the totals.
+  - The iPhone in portrait still shows "turn the device".
+
+**Tests:** 70 unit tests and 140+ browser tests pass (the last two I fixed were old tests that needed the new setting). The type check is clean and the axe accessibility scan is clean in both themes.
+
+**Please look at these screenshots:**
+- The portrait table.
+- The forehead-round table.
+- The updated table baselines, in `tests/e2e/*-snapshots/`. They changed because of the new hand order and the new middle bot.
+
+**Still open (phase 12, needs your iPad):**
+- Check performance: an expert move should take about 1 s.
+- Go through the manual checklist in Safari and as a Home Screen app, including flight mode.
+
+On iPad Safari, the offline bot worker may fail. I added a fallback that keeps the bots working, but only a real device confirms it. Cached copies update on the second load, so you may need to reload twice.
+
+Auf dem Ipad  ist im Hoch und Querformat die oberste Zeile abgeschnitten. ich schätze das der Augur Titel 25px tiefer sein muss.
+
+Wenn die erste runde im Stirnmodus gespielt wird verdeckt die Schätzbox die Karten von bot 1 und 3. 
+bitte die box ca 180 px schmaller machen und einen test schreiben, dass die karten nicht verdeckt werden.
+auch hochformat prüfen.
+
+im desktop mode, 27zoll chrome browser ist die schrift bei den Regeln und den Settings extrem groß.
+Bitte 2pt kleiner machen, auf dem ipad ist es ok
+
+screenshots siehe anbei.
+
+Die Settings Parameter sollen zur besseren Übersicht gruppiert werden:
+
+Allgemein
+- Rundenzahl
+- Farbthema
+- Sprache
+
+Hausregeln
+- Geberregel
+- Zauberer zuerst
+- Stirnrunde (default = an)
+
+Bots
+- Botstärke
+- Bottempo
+
+In der letzten Zeile soll in kleiner Schrift die Software-Version angezeigt werden, z.B. "Augur Version 3"
+
+Was  genau steuert die Bot -Stärke : Ich hätte erwartet, dass die bot stärke pro profil fest ist 
+und sich die Zusammensetzung der Spieler ändert. Es wird aber immer nur vorsichtig ausgewogen 
+und angriffslustig angezeigt. Vorschlag
+- expert: nur die besten spieler, 3x angriffslustig
+- fortgeschritten: 1x angriffslustig, 1x ausgewogen, 1x vorsichtig
+- anfänger: 2x ausgewogen, 1x vorsichtig
+Bitte den Vorschlag bewerten und mit mir reviewen.
+
+Wenn die Sprache in der Settings page festgelegt wird, braucht es den switcher button an der main UI nicht mehr. bitte entfernen
+
+Wie hoch schätzt du den Aufwand auch eine Version für das Iphone zu erstellen? 
+Kann man einfach das ipad hochformat übernehmen?
+

@@ -1,5 +1,8 @@
 /** @import { BotLevel, BotSpeed, RoundCount, Settings, Suit, Theme, WizardLead } from "./types" */
 
+/** Shown at the end of the settings; the same as `VERSION` in sw.js (checked by a test). */
+export const APP_VERSION = "3";
+
 export const PLAYERS = 4;
 export const HUMAN = 0;
 
@@ -25,7 +28,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   level: "intermediate",
   dealerRule: true,
   wizardLead: "nextSuit",
-  headband: false,
+  headband: true,
   speed: "normal",
   theme: "navy",
   language: null,

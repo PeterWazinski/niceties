@@ -84,12 +84,12 @@ Three common house rules can be changed in the settings. Changes apply from the 
 
 **Forehead round**
 
-- *Off* (default): Round 1 is played like every other round.
-- *On*: In round 1 everybody has just one card. You see the cards of the three bots lying open at their
+- *On* (default): In round 1 everybody has just one card. You see the cards of the three bots lying open at their
   seats, your own card is face down. The bots also see the cards of the others, but not their own. Everybody
   bids whether they take the one trick (1) or not (0). Then your card is turned over and the trick is
   played. A wizard held by another player speaks against your card; if the others show only weak cards
   and jesters, a bid of 1 is worth it.
+- *Off*: Round 1 is played like every other round.
 
 **Number of rounds**
 

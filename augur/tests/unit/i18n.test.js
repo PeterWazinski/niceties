@@ -21,7 +21,7 @@ test("every key used by the page exists, and no key is left over", () => {
   for (const key of inPage) assert.ok(key in TEXTS.de, key);
   // Keys built from a value: options of the settings, card names, styles of the bots.
   const built = [...SUITS, ...LEVEL_OPTIONS, ...SPEED_OPTIONS, ...THEME_OPTIONS, ...WIZARD_LEAD_OPTIONS,
-    "rank11", "rank12", "rank13", "rank14", "cautious", "balanced", "aggressive", "on", "off"];
+    "rank11", "rank12", "rank13", "rank14", "on", "off"];
   const unused = Object.keys(TEXTS.de).filter((key) =>
     !inPage.includes(key) && !built.includes(key) && !sources.includes(`"${key}"`));
   assert.deepEqual(unused, []);

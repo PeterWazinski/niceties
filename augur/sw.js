@@ -2,7 +2,7 @@
 // All app files are cached when the worker installs; afterwards they are served cache-first and
 // refreshed in the background. Bump VERSION whenever a shipped file changes: the new worker caches
 // every file fresh from the network and takes over at once; main.js then reloads the page once.
-const VERSION = "2";
+const VERSION = "3";
 // ?v=... only exists for the update test; a normal registration uses VERSION.
 const CACHE = "augur-v" + (new URL(self.location.href).searchParams.get("v") || VERSION);
 

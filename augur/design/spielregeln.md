@@ -20,7 +20,7 @@ Abweichungen von der Referenzregel, die der Text berücksichtigt:
 | Letzte Runde | ohne Trumpf, weil alle Karten verteilt sind | die letzte Runde des Spiels ist immer ohne Trumpf |
 | Zauberer als erste Karte | alle weiteren Karten frei | Einstellung; Voreinstellung: die nächste Farbkarte bestimmt die Farbe |
 | Ansage des Gebers | keine Einschränkung | Einstellung „Geberregel“; Voreinstellung an |
-| Stirnrunde | nicht vorgesehen | Einstellung; Voreinstellung aus |
+| Stirnrunde | nicht vorgesehen | Einstellung; Voreinstellung an |
 
 ---
 
@@ -105,12 +105,12 @@ Spiel.
 
 **Stirnrunde**
 
-- *Aus* (Voreinstellung): Runde 1 wird wie jede andere Runde gespielt.
-- *An*: In Runde 1 hat jeder nur eine Karte. Du siehst die Karten der drei Bots offen an ihren Plätzen,
+- *An* (Voreinstellung): In Runde 1 hat jeder nur eine Karte. Du siehst die Karten der drei Bots offen an ihren Plätzen,
   deine eigene Karte liegt verdeckt. Auch die Bots sehen die Karten der anderen, aber nicht ihre eigene.
   Alle sagen an, ob sie den einen Stich machen (1) oder nicht (0). Danach wird deine Karte aufgedeckt und
   der Stich gespielt. Ein Zauberer bei einem anderen Spieler spricht gegen deine Karte; sind bei den
   anderen nur schwache Karten und Narren zu sehen, lohnt sich eine 1.
+- *Aus*: Runde 1 wird wie jede andere Runde gespielt.
 
 **Rundenzahl**
 

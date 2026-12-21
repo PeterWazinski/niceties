@@ -6,7 +6,8 @@
 /** @import { Translate } from "./view.js" */
 import { allowedBids, headbandBidding } from "./rules.js";
 import { ranking } from "./scoring.js";
-import { HUMAN, LEVEL_OPTIONS, ROUND_OPTIONS, SPEED_OPTIONS, SUITS, THEME_OPTIONS, WIZARD_LEAD_OPTIONS } from "./config.js";
+import { APP_VERSION, HUMAN, LEVEL_OPTIONS, ROUND_OPTIONS, SPEED_OPTIONS, SUITS, THEME_OPTIONS, WIZARD_LEAD_OPTIONS } from "./config.js";
+import { LINEUPS } from "./bots/profiles.js";
 import { cardElement, el, playerName, SUIT_SIGNS } from "./view.js";
 import { RULES } from "./rules-text.js";
 
@@ -229,6 +230,7 @@ export function createDialogs({ t, lang, onResume }) {
         const changes = toChange(element.value);
         Object.assign(settings, changes);
         actions.change(changes);
+        if (key === "level") lineup.textContent = lineupText();
         // Redraw in the new language.
         if (key === "language") settingsDialog(settings, actions);
       });
@@ -237,24 +239,40 @@ export function createDialogs({ t, lang, onResume }) {
       return el("div", { class: "setting" }, el("label", { for: `set-${key}` }, label), element, info);
     };
     const word = (/** @type {any} */ key) => tr(key);
+    const choiceName = { beginner: "easy", intermediate: "medium", expert: "hard" };
+    /** Who plays with the chosen opponents, e.g. "2× Anfänger · 1× Fortgeschritten". */
+    const lineupText = () => LEVEL_OPTIONS
+      .map((level) => ({ level, n: LINEUPS[settings.level].filter((bot) => bot === level).length }))
+      .filter(({ n }) => n > 0).map(({ level, n }) => `${n}× ${tr(level)}`).join(" · ");
+    const lineup = el("p", { class: "note lineup" }, lineupText());
+    /** @param {"general" | "houseRules" | "bots"} name @param {HTMLElement[]} rows */
+    const group = (name, ...rows) => el("section", { class: "group", "aria-labelledby": `group-${name}` },
+      el("h3", { id: `group-${name}` }, tr(name)), ...rows);
     const dialog = modal("settingsDialog", tr("settings"), [
-      select("rounds", tr("rounds"), ROUND_OPTIONS, String, settings.rounds,
-        (v) => ({ rounds: /** @type {Settings["rounds"]} */ (Number(v)) })),
-      select("level", tr("level"), LEVEL_OPTIONS, word, settings.level,
-        (v) => ({ level: /** @type {Settings["level"]} */ (v) })),
-      select("dealerRule", tr("dealerRule"), ["on", "off"], word, settings.dealerRule ? "on" : "off",
-        (v) => ({ dealerRule: v === "on" }), "dealerRule"),
-      select("wizardLead", tr("wizardLead"), WIZARD_LEAD_OPTIONS, word, settings.wizardLead,
-        (v) => ({ wizardLead: /** @type {Settings["wizardLead"]} */ (v) }), "wizardLead"),
-      select("headband", tr("headband"), ["off", "on"], word, settings.headband ? "on" : "off",
-        (v) => ({ headband: v === "on" }), "headband"),
+      group("general",
+        select("rounds", tr("rounds"), ROUND_OPTIONS, String, settings.rounds,
+          (v) => ({ rounds: /** @type {Settings["rounds"]} */ (Number(v)) })),
+        select("theme", tr("theme"), THEME_OPTIONS, word, settings.theme,
+          (v) => ({ theme: /** @type {Settings["theme"]} */ (v) })),
+        select("language", tr("language"), ["de", "en"], (v) => (v === "de" ? "Deutsch" : "English"), lang(),
+          (v) => ({ language: /** @type {Language} */ (v) })),
+      ),
+      group("houseRules",
+        select("dealerRule", tr("dealerRule"), ["on", "off"], word, settings.dealerRule ? "on" : "off",
+          (v) => ({ dealerRule: v === "on" }), "dealerRule"),
+        select("wizardLead", tr("wizardLead"), WIZARD_LEAD_OPTIONS, word, settings.wizardLead,
+          (v) => ({ wizardLead: /** @type {Settings["wizardLead"]} */ (v) }), "wizardLead"),
+        select("headband", tr("headband"), ["off", "on"], word, settings.headband ? "on" : "off",
+          (v) => ({ headband: v === "on" }), "headband"),
+      ),
+      group("bots",
+        select("level", tr("level"), LEVEL_OPTIONS, (v) => word(choiceName[/** @type {keyof typeof choiceName} */ (v)]), settings.level,
+          (v) => ({ level: /** @type {Settings["level"]} */ (v) })),
+        lineup,
+        select("speed", tr("speed"), SPEED_OPTIONS, word, settings.speed,
+          (v) => ({ speed: /** @type {Settings["speed"]} */ (v) })),
+      ),
       el("p", { class: "note" }, tr("nextGame")),
-      select("speed", tr("speed"), SPEED_OPTIONS, word, settings.speed,
-        (v) => ({ speed: /** @type {Settings["speed"]} */ (v) })),
-      select("theme", tr("theme"), THEME_OPTIONS, word, settings.theme,
-        (v) => ({ theme: /** @type {Settings["theme"]} */ (v) })),
-      select("language", tr("language"), ["de", "en"], (v) => (v === "de" ? "Deutsch" : "English"), lang(),
-        (v) => ({ language: /** @type {Language} */ (v) })),
       el("p", { class: "note" }, tr("keys")),
       el("section", { class: "credits" }, el("h3", {}, tr("credits")),
         el("p", {}, `${tr("creditsCards")} `,
@@ -265,6 +283,7 @@ export function createDialogs({ t, lang, onResume }) {
         dismiss(dialog);
         actions.newGame();
       })),
+      el("p", { class: "version" }, `Augur Version ${APP_VERSION}`),
     ]);
   }
 

@@ -27,3 +27,11 @@ test("German and English rules have the same structure", () => {
     [block.type, block.id ?? "", (block.items ?? []).map((item) => item.sub?.length ?? 0)]));
   assert.deepEqual(shape(RULES.en), shape(RULES.de));
 });
+
+test("the badge of the forehead round sits on the matching item", () => {
+  for (const [lang, on, off] of [["de", "*An*", "*Aus*"], ["en", "*On*", "*Off*"]]) {
+    const items = RULES[lang].flatMap((section) => section.blocks).flatMap((block) => block.items ?? []);
+    assert.ok(items.find((item) => item.option === "headband:true")?.text.startsWith(on));
+    assert.ok(items.find((item) => item.option === "headband:false")?.text.startsWith(off));
+  }
+});
