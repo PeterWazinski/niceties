@@ -1,6 +1,6 @@
 # Augur – Product Requirements Document
 
-Status: **Entwurf 12** · 2026-12-23 (Bussard in Navy und Dunkelgrün, iPhone drei Reihen, „Spielstand“; keine offenen Fragen) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
+Status: **Entwurf 13** · 2026-12-23 (iPhone im Querformat eingeplant; keine offenen Fragen) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
 
 Augur ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Es ist
 ein Re-Engineering der Python-App [PeterWazinski/Wizard](https://github.com/PeterWazinski/Wizard)
@@ -40,14 +40,15 @@ einer späteren `design/implementation.md`, Test-Gate pro Phase, Commit nach gr�
 - Kein Mehrspieler-Modus über das Netz, keine Konten, kein Server, keine Bestenlisten im Netz.
 - Keine Werbung, kein Tracking, keine Netzwerkanfragen nach dem ersten Laden (Repo-Regel).
 - Keine Erweiterung „Das Schwarze Auge“ (Sonderkarte aus der Referenzregel).
-- Kein iPhone-Layout in Release 1 (optional später, siehe 10).
+- Kein iPhone-Hochformat in Release 1 (optional später, siehe 10). Das iPhone im Querformat kommt mit Version 4
+  (5.2, F27).
 
 ## 2. Nutzer und Plattformen
 
 | Punkt | Festlegung |
 |---|---|
 | Spieler | fest 4: eine Person gegen 3 Bots (Entscheidung 2026-12-19) |
-| Geräte Release 1 | iPad (10–11", Querformat, Safari bzw. Homescreen-App); Laptop/Desktop mit 1920 × 1080 (Chrome, Edge, Firefox, Safari) |
+| Geräte Release 1 | iPad (10–11", Querformat, Safari bzw. Homescreen-App); Laptop/Desktop mit 1920 × 1080 (Chrome, Edge, Firefox, Safari); ab Version 4 iPhone im Querformat (F27) |
 | Eingabe | Touch zuerst (Tippen); Maus; Tastenkürzel am Desktop (N = neues Spiel, S = Einstellungen, wie im Original) |
 | Netz | nur beim ersten Laden |
 | Entwicklung | Konzeption auf dem iPad, Implementierung auf einem Windows-Laptop |
@@ -402,6 +403,22 @@ Nach den Screenshots der bisherigen Apps (`reference/`, sowie
   kompakte Namensschilder und dem Stich als Kreuz, Hand in zwei Reihen à 5 (Karten ca. 80 × 116 px). Bis
   10 Karten passt das ohne Scrollen auf 390 × 844 px; ab 11 Karten **drei Reihen** (Entscheidung F22), Tisch
   entsprechend niedriger. Punkte, Stichübersicht und Dialoge als Blatt von unten. Release 2.
+- **iPhone im Querformat (eingeplant 2026-12-23, F27):** Bisher erscheint dort kein Hinweis, sondern das
+  iPad-Layout verkleinert: Grundschrift 7–8 px, Handkarten 34–39 px breit, Ansageknöpfe ca. 20 px (gemessen bei
+  844 × 390 und 750 × 340 CSS-Pixeln). Das ist bedienbar, aber zu klein. Ziel: ein eigenes kompaktes Layout für
+  niedrige Bildschirme im Querformat (Höhe unter 500 px).
+  - Bezugsgrößen: 844 × 390 (Homescreen-App, iPhone 13–16) und ca. 750 × 340 (Safari mit Leisten), jeweils mit
+    Sicherheitsabständen für Notch bzw. Dynamic Island (`env(safe-area-inset-*)`); kleinste Größe 667 × 375
+    (iPhone SE) muss spielbar bleiben.
+  - Keine Seitenspalten: eine **Info-Zeile** oben (ca. 28 px) mit Runde, Trumpf (kleine Karte), Bedienfarbe,
+    Ansagen gesamt, „Spielstand“ als eine Zeile (Tippen öffnet die Tabelle als Blatt) und den Knöpfen.
+  - **Tisch** ca. 170–200 px hoch: die drei Gegner als kompakte Namensschilder (links, oben, rechts) mit
+    Ansage/Stichen, der Stich als Kreuz in der Mitte.
+  - **Hand in einer Reihe**, Karten ca. 56 × 78 px; ab etwa 12 Karten überlappen sie (bei 15 Karten Schritt ca.
+    48 px). Spielbare Karten leicht angehoben.
+  - Grundschrift mindestens 12 px, Tippflächen mindestens 44 × 44 pt; Dialoge kompakt, höchstens 90 % der Höhe,
+    bei Bedarf scrollbar.
+  - Vor der Umsetzung ein Entwurf „iPhone quer“ auf der Design-Fläche (Bussard-Gestaltung, 10 und 15 Karten).
 - Redesign: gleiche Anordnung wie bisher, aber aufgeräumter (Spieltisch als Fläche statt einzelner Kästen,
   klarere Hervorhebung des Spielers am Zug, Animation des Kartenwegs in den Stich und zum Gewinner).
 
@@ -645,7 +662,8 @@ Hochformat auf dem iPad (5.2) bilden die letzte Entwicklungsphase von Release 1.
 **Release 2:**
 
 - Lokale Statistik (Entscheidung F9).
-- Optional, ohne Priorität: iPhone-Layout (Hochformat, Entwurf in 5.2); tiefere Suche für die Stufe Experte.
+- Optional, ohne Priorität: iPhone-Hochformat (Entwurf in 5.2); tiefere Suche für die Stufe Experte.
+  Das iPhone im Querformat ist nicht hier, sondern in Version 4 eingeplant (F27).
 - Künstlerische Gestaltung (5.7), sobald ein Entwurf gewählt ist (F23); Umfang offen, auch vor Release 2
   möglich.
 
@@ -664,7 +682,7 @@ Hochformat auf dem iPad (5.2) bilden die letzte Entwicklungsphase von Release 1.
 
 ## 12. Offene Fragen
 
-Keine. F1–F26 sind entschieden (13); F21 war kein Fehler.
+Keine. F1–F27 sind entschieden (13); F21 war kein Fehler.
 
 ## 13. Entscheidungen
 
@@ -703,6 +721,7 @@ Keine. F1–F26 sind entschieden (13); F21 war kein Fehler.
 | 2026-12-23 | F22 iPhone | Ab 11 Karten Hand in drei Reihen; Release 2 |
 | 2026-12-23 | F25 Farbthemen | Bussard-Verzierungen in beiden Themen Navy (Gold) und Dunkelgrün (Kupfer) (5.7) |
 | 2026-12-23 | F26 Texte | Punktetafel „Spielstand“, Statuszeile „Du bist dran“ |
+| 2026-12-23 | F27 iPhone quer | Eigenes kompaktes Layout für niedrige Querformat-Bildschirme, Version 4 (5.2) |
 
 ## 14. Quellen
 

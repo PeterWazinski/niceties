@@ -612,10 +612,15 @@ Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Des
       Kartenzahl berechnen (Richtwerte in PRD 5.2); Info-Zeile, Punkte als eine Zeile mit
       aufklappbarer Tabelle, niedrigerer Tisch, Hand in zwei Reihen mit größeren Karten, nicht spielbare Karten
       deckend abgedunkelt; E2E-Layouttests `ipad-portrait` anpassen, Screenshot-Baselines neu
+- [ ] iPhone im Querformat nach PRD 5.2 (F27): zuerst Entwurf „iPhone quer“ auf der Design-Fläche; dann
+      Media Query für Querformat mit Höhe unter 500 px: Info-Zeile statt Seitenspalten, kompakter Tisch, Hand in
+      einer Reihe (ca. 56 × 78 px, Überlappung ab ca. 12 Karten), Schrift ≥ 12 px, Tippflächen ≥ 44 pt,
+      Safe-Area-Abstände; neues Playwright-Projekt `iphone-landscape` (WebKit, `iPhone 13 landscape`) plus
+      Test bei 750 × 340 und 667 × 375: nichts abgeschnitten, keine Karte verdeckt, Tippflächen groß genug
 - [ ] iPhone-Hochformat (Release 2): Layout nach Entwurf, Hand in zwei Reihen bis 10 Karten, ab 11 Karten in
       drei Reihen (F22), Dialoge als Blatt von unten; Playwright-Projekt `iphone` wird vom Drehhinweis zum vollen Spiel
 - [ ] Bussard-Gestaltung für alle Layouts (PRD 5.7, F23): Farben, Kapitälchen-Schrift, Bussard-Wappen,
-      Wasserzeichen, Kopf am Spieler am Zug, Federn als Stichanzeige, „Vogelschau“, Statustexte de/en; Bussardkopf
+      Wasserzeichen, Kopf am Spieler am Zug, Federn als Stichanzeige, Statustexte de/en; Bussardkopf
       sauber zeichnen oder frei lizenziertes Icon wählen; Verzierungen in beiden Themen Navy (Gold) und Dunkelgrün (Kupfer), Farbwerte nach PRD 5.7 (F25); Punktetafel
       „Spielstand“, Statuszeile „Du bist dran“ (F26); Webfonts mit OFL-Lizenz in den Precache
       oder Systemschrift, Credits und `LICENSES.md` ergänzen, `sw.js`-`VERSION` erhöhen
