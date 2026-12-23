@@ -664,14 +664,7 @@ Hochformat auf dem iPad (5.2) bilden die letzte Entwicklungsphase von Release 1.
 
 ## 12. Offene Fragen
 
-F1–F20 sind entschieden (13). Offen aus den Anmerkungen vom 2026-12-23:
-
-Keine offenen Fragen.
-
-Erledigt: F21 (kein Fehler), F22 (iPhone: drei Reihen), F25 (Bussard in Navy und Dunkelgrün), F26 („Spielstand“, „Du bist dran“).
-
-
-Erledigt am 2026-12-23: F23 (Entwurf B „Der Bussard“ für alle Layouts), F24 (Hochformat iPad wie im Entwurf).
+Keine. F1–F26 sind entschieden (13); F21 war kein Fehler.
 
 ## 13. Entscheidungen
 
