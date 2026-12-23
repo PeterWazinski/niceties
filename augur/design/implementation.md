@@ -607,16 +607,15 @@ Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Des
 - [ ] Ansagedialog: Summe der bisherigen Ansagen aus „Bisher angesagt“ entfernen (PRD 3.4; `dialogs.js`,
       Text `bidSumValue` nur noch, wo er sonst gebraucht wird); Unit- oder E2E-Test, dass der Dialog keine Summe
       zeigt
-- [ ] Geber: im Code bereits zufällig (geprüft); Rückmeldung des Nutzers abwarten (PRD F21). Bis dahin
-      Reihenfolge 1.–4. an den Plätzen während der Ansage anzeigen und Unit-Test: über 200 Seeds sagt der
-      Mensch in Runde 1 an jeder Position mindestens einmal an
+- [x] Geber: im Code bereits zufällig (geprüft am 2026-12-23); kein Fehler, keine Änderung (PRD F21)
 - [ ] Hochformat iPad überarbeiten nach PRD 5.2 (freigegeben, F24): Kartenbreite aus verfügbarer Breite und
       Kartenzahl berechnen (Richtwerte in PRD 5.2); Info-Zeile, Punkte als eine Zeile mit
       aufklappbarer Tabelle, niedrigerer Tisch, Hand in zwei Reihen mit größeren Karten, nicht spielbare Karten
       deckend abgedunkelt; E2E-Layouttests `ipad-portrait` anpassen, Screenshot-Baselines neu
-- [ ] iPhone-Hochformat (nach F22, voraussichtlich Release 2): Layout nach Entwurf, Hand in zwei bzw. drei
-      Reihen, Dialoge als Blatt von unten; Playwright-Projekt `iphone` wird vom Drehhinweis zum vollen Spiel
+- [ ] iPhone-Hochformat (Release 2): Layout nach Entwurf, Hand in zwei Reihen bis 10 Karten, ab 11 Karten in
+      drei Reihen (F22), Dialoge als Blatt von unten; Playwright-Projekt `iphone` wird vom Drehhinweis zum vollen Spiel
 - [ ] Bussard-Gestaltung für alle Layouts (PRD 5.7, F23): Farben, Kapitälchen-Schrift, Bussard-Wappen,
       Wasserzeichen, Kopf am Spieler am Zug, Federn als Stichanzeige, „Vogelschau“, Statustexte de/en; Bussardkopf
-      sauber zeichnen oder frei lizenziertes Icon wählen; Umgang mit den alten Farbthemen nach F25; Webfonts mit OFL-Lizenz in den Precache
+      sauber zeichnen oder frei lizenziertes Icon wählen; Verzierungen in beiden Themen Navy (Gold) und Dunkelgrün (Kupfer), Farbwerte nach PRD 5.7 (F25); Bezeichnung der
+      Punktetafel und Statuszeile nach F26; Webfonts mit OFL-Lizenz in den Precache
       oder Systemschrift, Credits und `LICENSES.md` ergänzen, `sw.js`-`VERSION` erhöhen

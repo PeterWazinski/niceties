@@ -1,6 +1,6 @@
 # Augur – Product Requirements Document
 
-Status: **Entwurf 10** · 2026-12-23 (Bussard-Gestaltung gewählt, Hochformat iPad freigegeben; offen F21, F22, F25) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
+Status: **Entwurf 11** · 2026-12-23 (Bussard in Navy und Dunkelgrün, iPhone drei Reihen; offen F26) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
 
 Augur ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Es ist
 ein Re-Engineering der Python-App [PeterWazinski/Wizard](https://github.com/PeterWazinski/Wizard)
@@ -112,8 +112,7 @@ damit nicht mehr nötig. Die Alternative „zweite zufällige Karte bestimmt den
   der bisherigen Ansagen im Dialog (Anmerkung 2026-12-23); der gesperrte Wert der Geberregel bleibt mit
   Hinweis gekennzeichnet.
 - Geber des ersten Spiels: zufällig (3.1); damit sagt der Mensch in Runde 1 mal als Erster, mal als Letzter
-  an. Wer Geber ist, zeigt ein Abzeichen am Platz; in der Ansagephase steht zusätzlich die Reihenfolge
-  (1.–4.) an den Plätzen (Anmerkung 2026-12-23, Frage F21).
+  an. Wer Geber ist, zeigt ein Abzeichen am Platz (F21: kein Fehler, erledigt).
 
 ### 3.5 Ausspielen und Bedienen
 
@@ -396,11 +395,13 @@ Nach den Screenshots der bisherigen Apps (`reference/`, sowie
 
     Die Breite wird im Code aus der verfügbaren Breite berechnet, nicht fest hinterlegt.
   - Spielbare Karten hell und leicht angehoben, nicht spielbare abgedunkelt (deckend, nicht durchscheinend).
+  - Bei der Ansage zeigt der Dialog weiterhin die eigene Position; eine zusätzliche Reihenfolge-Anzeige an
+    den Plätzen ist nicht nötig (F21 erledigt).
 - **iPhone im Hochformat (Entwurf 2026-12-23, Frage F22;** „iPhone hoch – Vorschlag“ auf derselben Fläche):
   tauglich, wenn die Fläche konsequent geteilt wird: Titelzeile mit Runde, Info-Zeile, Tisch mit den Gegnern als
   kompakte Namensschilder und dem Stich als Kreuz, Hand in zwei Reihen à 5 (Karten ca. 80 × 116 px). Bis
-  10 Karten passt das ohne Scrollen auf 390 × 844 px; für 11–15 Karten braucht es drei Reihen oder eine
-  waagrecht wischbare Hand. Punkte, Stichübersicht und Dialoge als Blatt von unten.
+  10 Karten passt das ohne Scrollen auf 390 × 844 px; ab 11 Karten **drei Reihen** (Entscheidung F22), Tisch
+  entsprechend niedriger. Punkte, Stichübersicht und Dialoge als Blatt von unten. Release 2.
 - Redesign: gleiche Anordnung wie bisher, aber aufgeräumter (Spieltisch als Fläche statt einzelner Kästen,
   klarere Hervorhebung des Spielers am Zug, Animation des Kartenwegs in den Stich und zum Gewinner).
 
@@ -509,9 +510,24 @@ alle vier Ansichten im Bussard-Stil. Umsetzung:
 - Bussardkopf: Wappen in der Titelzeile, Wasserzeichen unter dem Stich, kleiner Kopf am Namensschild des
   Spielers am Zug. Die Entwurfszeichnung ist grob; vor der Umsetzung sauber zeichnen oder ein Icon mit
   freier Lizenz (CC0/CC BY) wählen und in `LICENSES.md` nennen.
-- Stiche als Federn (gefüllt = gewonnen, grün bei getroffener Ansage), Punktetafel „Vogelschau“,
-  Statuszeile „Der Bussard wartet auf dich“ (englisch: „The buzzard is waiting for you“).
-- Ob die bisherigen Themen Navy, Dunkelgrün und Grün bleiben, ist offen (F25).
+- Stiche als Federn (gefüllt = gewonnen, grün bei getroffener Ansage). Punktetafel: **nicht** „Vogelschau“
+  (zu verspielt); Vorschläge „Spielstand“ oder „Bilanz“ (F26). Statuszeile im Entwurf „Der Bussard wartet
+  auf dich“ (F26).
+- **Zwei Farbthemen mit Bussard-Verzierungen (Entscheidung F25):** Die Verzierungen (Wappen, Wasserzeichen,
+  Federn, Kapitälchen, Rahmenlinien) gibt es in beiden Themen; die Einstellung „Farbthema“ bleibt.
+
+  | Rolle | Dunkelgrün | Navy |
+  |---|---|---|
+  | Grund | `#0F261D` | `#0A2846` |
+  | Flächen | `#173A2D` | `#12305A` |
+  | Tisch | `#1C4535` | `#1D4470` |
+  | Linien, Rahmen, Bussard | Kupfer `#C98A3D` | Gold `#D9B45A` (wie die Kartenrückseite) |
+  | Status, Hervorhebung | `#E8B44A` | `#EAC55F` |
+  | Text / Beschriftungen | `#EFE6D2` / `#B9C9BD` | `#F0EAD6` / `#B9C4D3` |
+  | Ansage getroffen | `#7FD49A` | `#5FD08F` |
+
+  Ein drittes Thema „Grün“ gibt es nicht (der Code kennt nur Navy und Dunkelgrün); die Tabelle in 5.3 ist
+  damit überholt.
 
 ## 6. Persistenz
 
@@ -652,9 +668,10 @@ F1–F20 sind entschieden (13). Offen aus den Anmerkungen vom 2026-12-23:
 
 | Nr. | Frage | Stand / Vorschlag |
 |---|---|---|
-| F21 | „Ich fange immer als 4. an“: Der Geber des ersten Spiels wird im Code bereits zufällig gewählt (`createGame`, `rng.int(4)` mit zufälligem Seed aus `crypto.getRandomValues`). Geprüft am 2026-12-23: 400 simulierte Spiele verteilen den Geber 101/103/102/94; im Live-Spiel war nach „Neues Spiel“ Bot 1 Geber, du sagtest als 3. an. Trat es bei einem fortgesetzten Spiel auf, oder in einer bestimmten Situation? | Bis zur Klärung: Reihenfolge 1.–4. in der Ansagephase sichtbar machen und einen Test ergänzen, der die Position über viele Seeds prüft |
-| F22 | iPhone: Für 11–15 Karten drei Reihen oder waagrecht wischbare Hand? In welchem Release? | drei Reihen (alles sichtbar); Release 2 |
-| F25 | Bussard-Gestaltung: einziges Erscheinungsbild (Farbthema-Einstellung entfällt) oder neuer Standard neben den bisherigen Themen Navy, Dunkelgrün und Grün? | einziges Erscheinungsbild; weniger Pflegeaufwand, die Gestaltung lebt von abgestimmten Farben |
+| F26 | Punktetafel: „Spielstand“ oder „Bilanz“ (beide auf der Design-Fläche zu sehen)? Und soll die Statuszeile „Der Bussard wartet auf dich“ bleiben oder schlicht „Du bist dran“ heißen? | „Spielstand“ (sofort verständlich); Statuszeile schlicht, der Bussard zeigt sich im Kopf am Namensschild |
+
+Erledigt: F21 (kein Fehler), F22 (iPhone: drei Reihen), F25 (Bussard in Navy und Dunkelgrün).
+
 
 Erledigt am 2026-12-23: F23 (Entwurf B „Der Bussard“ für alle Layouts), F24 (Hochformat iPad wie im Entwurf).
 
@@ -691,6 +708,9 @@ Erledigt am 2026-12-23: F23 (Entwurf B „Der Bussard“ für alle Layouts), F24
 | 2026-12-21 | Besetzung statt Stile | Ersetzt F14: feste Stärke je Bot, die Einstellung „Gegner“ wählt die Besetzung (4.3) |
 | 2026-12-23 | F23 Gestaltung | Entwurf B „Der Bussard“ auf Dunkelgrün für alle Layouts (5.7) |
 | 2026-12-23 | F24 Hochformat iPad | Info-Zeile, niedrigerer Tisch, Hand in zwei Reihen mit Kartenbreite nach Kartenzahl (5.2) |
+| 2026-12-23 | F21 Geber | Kein Fehler, Geber ist zufällig; keine Änderung |
+| 2026-12-23 | F22 iPhone | Ab 11 Karten Hand in drei Reihen; Release 2 |
+| 2026-12-23 | F25 Farbthemen | Bussard-Verzierungen in beiden Themen Navy (Gold) und Dunkelgrün (Kupfer) (5.7) |
 
 ## 14. Quellen
 
