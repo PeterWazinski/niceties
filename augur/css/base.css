@@ -147,16 +147,16 @@ th, td {
   padding: .06rem .3rem;
 }
 
-#score {
+#score, .score-full {
   font-size: .85rem;
 }
 
-#score tr.now td {
+#score tr.now td, .score-full tr.now td {
   background: var(--panel);
   color: var(--highlight);
 }
 
-#score tfoot td {
+#score tfoot td, .score-full tfoot td {
   border-top: 2px solid var(--text);
   font-weight: 700;
   font-size: 1rem;
@@ -321,8 +321,14 @@ th, td {
   transition: transform .12s;
 }
 
-.hand .card + .card {
+.hand .card:not(:first-child) {
   margin-left: -.6rem;
+}
+
+/* Only the portrait layouts lay the hand in two rows. */
+.row-break,
+.score-line {
+  display: none;
 }
 
 .hand .card.playable {
@@ -592,31 +598,81 @@ dialog.modal::backdrop {
     font-size: min(1.9vw, 1.45vh);
   }
 
+  /* Revised 2026-12-23 (PRD 5.2, F24): one info row, a lower table, the hand in two rows with larger cards. */
   #app {
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    grid-template-rows: 2.4rem auto minmax(0, 1fr) auto;
-    grid-template-areas: "title title" "info scores" "table table" "hand hand";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 2.4rem auto 42vh minmax(0, 1fr);
+    grid-template-areas: "title" "info" "table" "hand";
+  }
+
+  .scores {
+    display: none;
   }
 
   .info {
     display: grid;
-    grid-template-columns: auto auto;
-    grid-template-areas: "round trump" "status trump" "led bids";
-    justify-content: start;
-    column-gap: 2rem;
-    row-gap: .4rem;
-    align-content: start;
+    grid-template-columns: auto auto auto auto 1fr;
+    grid-template-areas: "round trump led bids score" "status trump led bids score";
+    align-items: center;
+    column-gap: 1.1rem;
+    row-gap: .1rem;
+    padding: .6rem 1rem;
+    font-size: .95rem;
+    white-space: nowrap;
   }
 
-  .info h2 { grid-area: round; }
+  .info small {
+    font-size: .75rem;
+    margin-bottom: .1rem;
+  }
+
+  .info h2 { grid-area: round; font-size: 1.3rem; }
   .info .status { grid-area: status; min-height: 0; }
   .info > div:nth-of-type(1) { grid-area: trump; }
   .info > div:nth-of-type(2) { grid-area: led; }
   .info > div:nth-of-type(3) { grid-area: bids; }
 
-  /* Only the running round and the totals; the rounds before are in the result windows. */
-  #score tbody tr:not(.now) {
-    display: none;
+  .info > div:nth-of-type(1) {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas: "card label" "card name";
+    column-gap: .6rem;
+    align-items: center;
+  }
+
+  .info > div:nth-of-type(1) small { grid-area: label; margin: 0; }
+  #trump { display: contents; }
+  #trump .card { grid-area: card; width: 2.6rem; height: 3.64rem; }
+  #trump .suit-name { grid-area: name; margin: 0; font-size: 1.1rem; }
+
+  .led {
+    font-size: 1.1rem;
+  }
+
+  .score-line {
+    grid-area: score;
+    justify-self: end;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .1rem;
+    min-height: 2.75rem;
+    padding: .35rem .8rem;
+    border-radius: .6rem;
+    border: 1px solid var(--highlight);
+    background: var(--bg);
+    white-space: nowrap;
+  }
+
+  .score-line .label {
+    color: var(--highlight);
+    font-size: .8rem;
+    font-weight: 600;
+  }
+
+  .score-line .line {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
 
   .boxes {
@@ -645,28 +701,63 @@ dialog.modal::backdrop {
     border-radius: 2rem;
   }
 
-  /* 15 cards of the last round fit next to each other. */
-  .hand .card {
-    width: 3.9rem;
-    height: 5.46rem;
-  }
-
-  .hand .card + .card {
-    margin-left: -.65rem;
-  }
-
   .slot, .slot .card {
-    width: 5.4rem;
-    height: 7.56rem;
+    width: 4.9rem;
+    height: 6.86rem;
+  }
+
+  /* The trick as a compact cross: the rows overlap, the cards reach into the next row (centre column empty). */
+  .trick {
+    grid-template-rows: 3.7rem 3.7rem 6.86rem;
+  }
+
+  /*
+   * The card width follows from the room and the number of cards (PRD 5.2): per row the cards overlap by --ov,
+   * the second row overlaps the first by a quarter of a card width; at most 150 px on an iPad (9.6rem).
+   */
+  .hand {
+    container-type: size;
+    min-height: 0;
+    padding-top: .9rem;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start;
+    --ov: 1rem;
+    --cw: min(9.6rem,
+      calc((100cqw + (var(--per-row) - 1) * var(--ov)) / var(--per-row)),
+      calc((100cqh - 1.2rem) / (var(--rows) * 1.4 - (var(--rows) - 1) * .25)));
+  }
+
+  .hand .card {
+    width: var(--cw);
+    height: calc(var(--cw) * 1.4);
+  }
+
+  .hand .card:not(:first-child) {
+    margin-left: calc(-1 * var(--ov));
+  }
+
+  .hand .row-break {
+    display: block;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  .hand .row-break + .card {
+    margin-left: 0;
+  }
+
+  .hand .row-break ~ .card {
+    margin-top: calc(var(--cw) * -.25);
   }
 
   /* The windows sit below the top seat; the last trick moves further down than in landscape. */
   dialog.game {
-    top: 7.5rem;
+    top: 6.8rem;
   }
 
   .table:has(#roundDialog) .trick {
-    transform: translateY(11rem);
+    transform: translateY(8rem);
   }
 
   .table:has(.seat-card) dialog.game {

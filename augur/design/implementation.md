@@ -617,12 +617,33 @@ Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Des
       „Bisher angesagt: Bot 1: 0, …“ (Klasse `bids-so-far`); die Summe bleibt in der Rundeninfo links. Neuer
       E2E-Test „the bid dialog lists the bids so far without their sum“ in `game.play.spec.js`. Außerdem
       `VERSION` in `sw.js` und `APP_VERSION` auf **4** (einmal für ganz Version 4). Grün: Unit 72/72, Typprüfung,
-      E2E `desktop` `game.play` 17/17. **Laptop offen:** volle Suite (WebKit); keine Baseline betroffen.
+      E2E `desktop` `game.play` 17/17. **Laptop offen:** volle Suite (WebKit). **Baseline neu** (der Ansagedialog
+      ist eine Zeile kürzer): `table.play.spec.js` „the forehead round looks as intended“ (`headband-navy-*`, alle
+      Projekte mit Baseline).
 - [x] Geber: im Code bereits zufällig (geprüft am 2026-12-23); kein Fehler, keine Änderung (PRD F21)
 - [ ] Hochformat iPad überarbeiten nach PRD 5.2 (freigegeben, F24): Kartenbreite aus verfügbarer Breite und
       Kartenzahl berechnen (Richtwerte in PRD 5.2); Info-Zeile, Punkte als eine Zeile mit
       aufklappbarer Tabelle, niedrigerer Tisch, Hand in zwei Reihen mit größeren Karten, nicht spielbare Karten
       deckend abgedunkelt; E2E-Layouttests `ipad-portrait` anpassen, Screenshot-Baselines neu
+      **Sandbox (2026-12-23, Commit „Augur: v4 – revised iPad portrait layout“):** Nur CSS im Block
+      `@media (orientation: portrait) and (min-width: 700px)` in `base.css` plus:
+      `index.html` Knopf `#scoreLine` in `.info` (sonst ausgeblendet); `view.js` setzt `--rows`/`--per-row` an
+      `#hand` und fügt ab 6 Karten ein `span.row-break` ein (im Querformat unsichtbar; Schleife über
+      `button.card`, damit der Umbruch nicht als Karte zählt); `scoreLine()` schreibt „Spielstand ▾ / Du 120 · B1 …“;
+      `dialogs.scoreTable()` öffnet die volle Tabelle (`#scoreDialog`, Klon von `#score`); `controller.js` verdrahtet
+      den Knopf; i18n `scoreTitle`, `botShort`. Kartenbreite per CSS:
+      `min(9.6rem, (100cqw + (n−1)·1rem)/n, (100cqh − 1.2rem)/(1,4·r − 0,25·(r−1)))` mit `.hand` als
+      Size-Container, 2. Reihe um ¼ Kartenbreite überlappt. Tisch 42vh, Stich als kompaktes Kreuz
+      (Reihen 3.7rem/3.7rem/Karte), Ansagefenster `top: 6.8rem`. Die Abdunkelung war schon deckend
+      (`filter` auf dem Bild), keine Änderung. Gemessen (Chromium 820 × 1180): 10 Karten 5 + 5 à 150 px,
+      15 Karten 8 + 7 à ca. 100 px (vorher ca. 60 px).
+      Tests in `portrait.spec.js`: neu „one score line instead of the score panel…“ und „the hand lies in two
+      rows from 6 cards…“; der Test mit der Info-Blase prüft die Punktezeile nicht mehr (Panel ausgeblendet).
+      Grün in der Sandbox: Unit 72/72, Typprüfung, E2E `desktop` + `desktop-fullhd` + Chromium-Nachbildungen
+      von `ipad-portrait`, `ipad-landscape`, `iphone` (zusammen 172 Tests). Einmal schlug in einem Lauf mit drei
+      Projekten „no bot moves while the rules are open…“ wegen der langsamen Sandbox (Experten-Bot > 15 s) fehl,
+      einzeln grün; auf dem Laptop beobachten. **Laptop offen:** `ipad-portrait` in WebKit (Safari: `cqw`/`cqh`
+      ab iOS 16). **Baseline neu:** `portrait.spec.js` „the table looks as intended“ (`portrait-table-ipad-portrait`).
 - [ ] iPhone im Querformat nach PRD 5.2 (F27): zuerst Entwurf „iPhone quer“ auf der Design-Fläche; dann
       Media Query für Querformat mit Höhe unter 500 px: Info-Zeile statt Seitenspalten, kompakter Tisch, Hand in
       einer Reihe (ca. 56 × 78 px, Überlappung ab ca. 12 Karten), Schrift ≥ 12 px, Tippflächen ≥ 44 pt,

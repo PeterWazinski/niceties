@@ -78,17 +78,21 @@ export function createView(onCard) {
     const key = `${lang}${hidden ? document.documentElement.dataset.theme : ""}${hidden}${cards.join()}`;
     if (key !== handKey) {
       handKey = key;
-      if (hidden) {
-        container.replaceChildren(...cards.map(() => hiddenCard(t)));
-        return;
-      }
-      container.replaceChildren(...cards.map((card) =>
-        el("button", { type: "button", class: "card", "data-card": String(card), "aria-label": cardName(card, t) }, picture(card, lang))));
+      // From 6 cards on the portrait layouts lay the hand in two rows (PRD 5.2); the break is hidden elsewhere.
+      const rows = cards.length >= 6 ? 2 : 1;
+      const perRow = Math.ceil(cards.length / rows);
+      container.style.setProperty("--rows", String(rows));
+      container.style.setProperty("--per-row", String(Math.max(perRow, 1)));
+      const items = hidden ? cards.map(() => hiddenCard(t))
+        : cards.map((card) =>
+          el("button", { type: "button", class: "card", "data-card": String(card), "aria-label": cardName(card, t) }, picture(card, lang)));
+      if (rows > 1) items.splice(perRow, 0, el("span", { class: "row-break", "aria-hidden": "true" }));
+      container.replaceChildren(...items);
     }
     if (hidden) return;
     const choosing = state.phase === "PLAY" && (state.leader + state.trick.length) % PLAYERS === HUMAN;
     const legal = choosing ? legalCards(state, HUMAN, state.settings) : [];
-    for (const button of container.children) {
+    for (const button of container.querySelectorAll("button.card")) {
       const playable = choosing && legal.includes(Number(button.getAttribute("data-card")));
       button.classList.toggle("playable", playable);
       button.classList.toggle("dim", choosing && !playable);
@@ -147,6 +151,13 @@ export function createView(onCard) {
     byId("bidSum").textContent = t("bidSumValue", { sum, round: state.round });
   }
 
+  /** One line for the portrait layout: "Du 120 · B1 80 · B2 95 · B3 60"; a tap opens the whole table. @param {GameState} state @param {Translate} t */
+  function scoreLine(state, t) {
+    const names = [t("you"), ...[1, 2, 3].map((n) => t("botShort", { n }))];
+    byId("scoreLine").replaceChildren(el("span", { class: "label" }, `${t("scoreTitle")} ▾`),
+      el("span", { class: "line" }, state.totals.map((total, p) => `${names[p]} ${total}`).join(" · ")));
+  }
+
   /** @param {GameState} state @param {Translate} t */
   function scores(state, t) {
     const head = el("tr", {}, el("th", {}, "#"), ...[0, 1, 2, 3].map((p) => el("th", {}, playerName(p, t))));
@@ -176,6 +187,7 @@ export function createView(onCard) {
       trick(state, t, lang);
       hand(state, t, lang);
       scores(state, t);
+      scoreLine(state, t);
     },
     /** Lets the finished trick move to its winner. @param {PlayerId} winner */
     sweep: (winner) => byId("trick").classList.add(`to${winner}`),

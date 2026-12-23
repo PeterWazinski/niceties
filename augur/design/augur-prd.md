@@ -395,6 +395,8 @@ Nach den Screenshots der bisherigen Apps (`reference/`, sowie
     | 15 | 8 | ca. 108 px |
 
     Die Breite wird im Code aus der verfügbaren Breite berechnet, nicht fest hinterlegt.
+  - Umgesetzt (Version 4): Die Punktezeile heißt „Spielstand ▾“, Spieler als „Du, B1, B2, B3“; Tippen öffnet die
+    volle Tabelle als Fenster. Das Punkte-Panel rechts entfällt im Hochformat. Tisch 42 % der Bildhöhe.
   - Spielbare Karten hell und leicht angehoben, nicht spielbare abgedunkelt (deckend, nicht durchscheinend).
   - Bei der Ansage zeigt der Dialog weiterhin die eigene Position; eine zusätzliche Reihenfolge-Anzeige an
     den Plätzen ist nicht nötig (F21 erledigt).

@@ -181,6 +181,14 @@ export function createDialogs({ t, lang, onResume }) {
     ]);
   }
 
+  /** The whole score table, opened from the score line of the portrait layout (PRD 5.2). */
+  function scoreTable() {
+    const table = /** @type {HTMLElement} */ (document.getElementById("score")?.cloneNode(true));
+    table.removeAttribute("id");
+    table.className = "score-full";
+    modal("scoreDialog", t()("scoreTitle"), [table]);
+  }
+
   /** @param {() => void} restart */
   function confirmNewGame(restart) {
     const tr = t();
@@ -322,7 +330,7 @@ export function createDialogs({ t, lang, onResume }) {
   }
 
   return {
-    bid, trump, roundEnd, gameOver, history, confirmNewGame, resume, help, closeGame, settings: settingsDialog,
+    bid, trump, roundEnd, gameOver, history, scoreTable, confirmNewGame, resume, help, closeGame, settings: settingsDialog,
     refresh: () => redraw?.(),
     /** A modal dialog is open, so the bots wait. */
     get paused() {
