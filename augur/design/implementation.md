@@ -610,11 +610,13 @@ Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Des
 - [ ] Geber: im Code bereits zufällig (geprüft); Rückmeldung des Nutzers abwarten (PRD F21). Bis dahin
       Reihenfolge 1.–4. an den Plätzen während der Ansage anzeigen und Unit-Test: über 200 Seeds sagt der
       Mensch in Runde 1 an jeder Position mindestens einmal an
-- [ ] Hochformat iPad überarbeiten nach PRD 5.2 (nach Freigabe F24): Info-Zeile, Punkte als eine Zeile mit
+- [ ] Hochformat iPad überarbeiten nach PRD 5.2 (freigegeben, F24): Kartenbreite aus verfügbarer Breite und
+      Kartenzahl berechnen (Richtwerte in PRD 5.2); Info-Zeile, Punkte als eine Zeile mit
       aufklappbarer Tabelle, niedrigerer Tisch, Hand in zwei Reihen mit größeren Karten, nicht spielbare Karten
       deckend abgedunkelt; E2E-Layouttests `ipad-portrait` anpassen, Screenshot-Baselines neu
 - [ ] iPhone-Hochformat (nach F22, voraussichtlich Release 2): Layout nach Entwurf, Hand in zwei bzw. drei
       Reihen, Dialoge als Blatt von unten; Playwright-Projekt `iphone` wird vom Drehhinweis zum vollen Spiel
-- [ ] Künstlerische Gestaltung (nach F23): gewählten Entwurf als Farbthema umsetzen (Emblem in der
-      Titelzeile, Tisch, Stichanzeige, Wasserzeichen, Statustexte), Webfonts mit OFL-Lizenz in den Precache
+- [ ] Bussard-Gestaltung für alle Layouts (PRD 5.7, F23): Farben, Kapitälchen-Schrift, Bussard-Wappen,
+      Wasserzeichen, Kopf am Spieler am Zug, Federn als Stichanzeige, „Vogelschau“, Statustexte de/en; Bussardkopf
+      sauber zeichnen oder frei lizenziertes Icon wählen; Umgang mit den alten Farbthemen nach F25; Webfonts mit OFL-Lizenz in den Precache
       oder Systemschrift, Credits und `LICENSES.md` ergänzen, `sw.js`-`VERSION` erhöhen

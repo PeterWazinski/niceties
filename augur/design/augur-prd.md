@@ -1,6 +1,6 @@
 # Augur – Product Requirements Document
 
-Status: **Entwurf 9** · 2026-12-23 (Anmerkungen nach der Umsetzung: Ansagedialog, Hochformat, iPhone, künstlerische Gestaltung; offene Fragen F21–F24) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
+Status: **Entwurf 10** · 2026-12-23 (Bussard-Gestaltung gewählt, Hochformat iPad freigegeben; offen F21, F22, F25) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
 
 Augur ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Es ist
 ein Re-Engineering der Python-App [PeterWazinski/Wizard](https://github.com/PeterWazinski/Wizard)
@@ -377,14 +377,24 @@ Nach den Screenshots der bisherigen Apps (`reference/`, sowie
 - Hochformat auf dem iPad (ab 700 px Breite): spielbar (Phase 13, F18). Eine Spalte: Rundeninfo und Punkte oben
   nebeneinander (Punkte nur laufende Runde und Summe), darunter der Tisch mit Info-Blase statt Kästchen, unten die
   Hand. Auf dem iPhone im Hochformat erscheint weiter der Hinweis „Gerät drehen“ (Release 2, optional).
-- **Überarbeitung Hochformat iPad (Vorschlag 2026-12-23, Frage F24;** Entwurf „iPad hoch – Vorschlag“ auf der
+- **Überarbeitung Hochformat iPad (freigegeben 2026-12-23, F24;** Entwurf „iPad hoch – Vorschlag“ auf der
   Design-Fläche <https://claude.ai/artifact/Dhq4nSw7P4EF4igt3Whs5e>, privat): Anlass war, dass der Tisch sehr
   groß und die Karten sehr klein wirkten.
   - Eine **Info-Zeile** statt zwei Kästen: Runde und Status, Trumpf (kleine Karte), Bedienfarbe, Ansagen
     gesamt, Punkte als eine Zeile „Du 120 · B1 80 · …“; Tippen darauf öffnet die volle Tabelle.
   - **Tisch rund 15 % niedriger** (ca. 500 statt 590 px bei 1180 px Bildschirmhöhe), Stichkarten etwas kleiner.
-  - **Hand in zwei Reihen** ab 6 Karten, Karten rund 2,5-mal so breit wie bisher (ca. 150 px bei 10 Karten,
-    ca. 100 px bei 15 Karten in zwei Reihen à 8); die zweite Reihe überlappt die erste leicht.
+  - **Hand in zwei Reihen** ab 6 Karten; die zweite Reihe überlappt die erste leicht. Die Karten werden mit
+    der Kartenzahl kleiner, bleiben aber deutlich größer als bisher (eine Reihe, ca. 60 px bei 15 Karten).
+    Richtwerte bei 820 px Breite, Reihen à ⌈n/2⌉ Karten, 16 px Überlappung:
+
+    | Karten | je Reihe | Kartenbreite |
+    |---|---|---|
+    | bis 10 | bis 5 | 150 px (Obergrenze) |
+    | 11–12 | 6 | ca. 140 px |
+    | 13–14 | 7 | ca. 124 px |
+    | 15 | 8 | ca. 108 px |
+
+    Die Breite wird im Code aus der verfügbaren Breite berechnet, nicht fest hinterlegt.
   - Spielbare Karten hell und leicht angehoben, nicht spielbare abgedunkelt (deckend, nicht durchscheinend).
 - **iPhone im Hochformat (Entwurf 2026-12-23, Frage F22;** „iPhone hoch – Vorschlag“ auf derselben Fläche):
   tauglich, wenn die Fläche konsequent geteilt wird: Titelzeile mit Runde, Info-Zeile, Tisch mit den Gegnern als
@@ -466,7 +476,7 @@ Worten geschrieben, nicht aus der AMIGO-Anleitung übernommen (5.6).
   eine Regel oder Einstellung, werden `spielregeln.md`, `rules-text.js` und diese PRD gemeinsam
   angepasst.
 
-### 5.7 Künstlerische Gestaltung (Entwürfe 2026-12-23, Frage F23)
+### 5.7 Künstlerische Gestaltung (Entscheidung 2026-12-23: Entwurf B „Der Bussard“)
 
 Anlass: Das Layout wirkt nüchtern. Zwei Entwürfe für das iPad quer liegen auf der Design-Fläche
 <https://claude.ai/artifact/Dhq4nSw7P4EF4igt3Whs5e> (privat):
@@ -485,8 +495,23 @@ Anlass: Das Layout wirkt nüchtern. Zwei Entwürfe für das iPad quer liegen auf
 
 Gemeinsam: Karten bleiben unverändert (RevK, Hut-Symbole), Bedienung und Anordnung wie bisher; Schmuck nur
 dort, wo er keine Information verdeckt; Webfonts werden für den Offline-Betrieb mit ausgeliefert (Lizenz OFL)
-oder durch eine Systemschrift ersetzt. Ein Entwurf kann ein viertes Farbthema werden oder die bestehenden
-Themen ablösen (F23).
+oder durch eine Systemschrift ersetzt.
+
+**Entscheidung F23 (2026-12-23):** Entwurf B „Der Bussard“ auf Dunkelgrün wird für **alle Layouts**
+übernommen: iPad quer, iPad hoch (10 und 15 Karten) und iPhone; die Entwürfe auf der Design-Fläche zeigen
+alle vier Ansichten im Bussard-Stil. Umsetzung:
+
+- Farben: Grund `#0F261D`, Flächen `#173A2D`, Tisch `#1C4535`, Kupfer `#C98A3D` (Linien, Rahmen,
+  Feder-Umrisse), Bernstein `#E8B44A` (Status, Hervorhebung), Bein-Weiß `#EFE6D2` (Text), Grau-Grün
+  `#B9C9BD` (Beschriftungen), Grün `#7FD49A` (Ansage getroffen).
+- Schrift: Titel, Rundenanzeige und Namen in Kapitälchen (Cormorant SC, SIL OFL, mit ausgeliefert für den
+  Offline-Betrieb), sonst Inter oder Systemschrift.
+- Bussardkopf: Wappen in der Titelzeile, Wasserzeichen unter dem Stich, kleiner Kopf am Namensschild des
+  Spielers am Zug. Die Entwurfszeichnung ist grob; vor der Umsetzung sauber zeichnen oder ein Icon mit
+  freier Lizenz (CC0/CC BY) wählen und in `LICENSES.md` nennen.
+- Stiche als Federn (gefüllt = gewonnen, grün bei getroffener Ansage), Punktetafel „Vogelschau“,
+  Statuszeile „Der Bussard wartet auf dich“ (englisch: „The buzzard is waiting for you“).
+- Ob die bisherigen Themen Navy, Dunkelgrün und Grün bleiben, ist offen (F25).
 
 ## 6. Persistenz
 
@@ -629,9 +654,9 @@ F1–F20 sind entschieden (13). Offen aus den Anmerkungen vom 2026-12-23:
 |---|---|---|
 | F21 | „Ich fange immer als 4. an“: Der Geber des ersten Spiels wird im Code bereits zufällig gewählt (`createGame`, `rng.int(4)` mit zufälligem Seed aus `crypto.getRandomValues`). Geprüft am 2026-12-23: 400 simulierte Spiele verteilen den Geber 101/103/102/94; im Live-Spiel war nach „Neues Spiel“ Bot 1 Geber, du sagtest als 3. an. Trat es bei einem fortgesetzten Spiel auf, oder in einer bestimmten Situation? | Bis zur Klärung: Reihenfolge 1.–4. in der Ansagephase sichtbar machen und einen Test ergänzen, der die Position über viele Seeds prüft |
 | F22 | iPhone: Für 11–15 Karten drei Reihen oder waagrecht wischbare Hand? In welchem Release? | drei Reihen (alles sichtbar); Release 2 |
-| F23 | Künstlerische Gestaltung: Entwurf A, B oder eine Mischung? Als zusätzliches Farbthema oder als neuer Standard? | nach deiner Wahl |
-| F24 | Überarbeitetes Hochformat auf dem iPad wie im Entwurf übernehmen? | ja |
+| F25 | Bussard-Gestaltung: einziges Erscheinungsbild (Farbthema-Einstellung entfällt) oder neuer Standard neben den bisherigen Themen Navy, Dunkelgrün und Grün? | einziges Erscheinungsbild; weniger Pflegeaufwand, die Gestaltung lebt von abgestimmten Farben |
 
+Erledigt am 2026-12-23: F23 (Entwurf B „Der Bussard“ für alle Layouts), F24 (Hochformat iPad wie im Entwurf).
 
 ## 13. Entscheidungen
 
@@ -664,6 +689,8 @@ F1–F20 sind entschieden (13). Offen aus den Anmerkungen vom 2026-12-23:
 | 2026-12-20 | F20 Kartenfarben | Zweifarbig: Kreuz schwarz wie Pik, Karo rot wie Herz; ersetzt das vierfarbige Blatt aus F1 |
 | 2026-12-19 | F14 Stile | Drei Spielstile je Stufe bei gleicher Stärke; statistische Validierung wie in der Python-Version (4.5) |
 | 2026-12-21 | Besetzung statt Stile | Ersetzt F14: feste Stärke je Bot, die Einstellung „Gegner“ wählt die Besetzung (4.3) |
+| 2026-12-23 | F23 Gestaltung | Entwurf B „Der Bussard“ auf Dunkelgrün für alle Layouts (5.7) |
+| 2026-12-23 | F24 Hochformat iPad | Info-Zeile, niedrigerer Tisch, Hand in zwei Reihen mit Kartenbreite nach Kartenzahl (5.2) |
 
 ## 14. Quellen
 
