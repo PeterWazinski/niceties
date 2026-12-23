@@ -613,6 +613,11 @@ Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Des
 - [ ] Ansagedialog: Summe der bisherigen Ansagen aus „Bisher angesagt“ entfernen (PRD 3.4; `dialogs.js`,
       Text `bidSumValue` nur noch, wo er sonst gebraucht wird); Unit- oder E2E-Test, dass der Dialog keine Summe
       zeigt
+      **Sandbox (2026-12-23, Commit „Augur: v4 – no bid sum in the bid dialog“):** `dialogs.js` zeigt nur noch
+      „Bisher angesagt: Bot 1: 0, …“ (Klasse `bids-so-far`); die Summe bleibt in der Rundeninfo links. Neuer
+      E2E-Test „the bid dialog lists the bids so far without their sum“ in `game.play.spec.js`. Außerdem
+      `VERSION` in `sw.js` und `APP_VERSION` auf **4** (einmal für ganz Version 4). Grün: Unit 72/72, Typprüfung,
+      E2E `desktop` `game.play` 17/17. **Laptop offen:** volle Suite (WebKit); keine Baseline betroffen.
 - [x] Geber: im Code bereits zufällig (geprüft am 2026-12-23); kein Fehler, keine Änderung (PRD F21)
 - [ ] Hochformat iPad überarbeiten nach PRD 5.2 (freigegeben, F24): Kartenbreite aus verfügbarer Breite und
       Kartenzahl berechnen (Richtwerte in PRD 5.2); Info-Zeile, Punkte als eine Zeile mit

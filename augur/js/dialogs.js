@@ -91,7 +91,6 @@ export function createDialogs({ t, lang, onResume }) {
   function bid(state) {
     const allowed = allowedBids(state.round, state.bids, state.settings);
     const values = Array.from({ length: state.round + 1 }, (_, i) => i);
-    const sum = state.bids.reduce((/** @type {number} */ total, value) => total + (value ?? 0), 0);
     return new Promise((resolve) => show(() => {
       const tr = t();
       const done = state.bids.flatMap((value, player) => (value === null ? [] : [`${playerName(player, tr)}: ${value}`]));
@@ -106,7 +105,8 @@ export function createDialogs({ t, lang, onResume }) {
       gameDialog("bidDialog", tr("bidTitle"), [
         el("p", {}, tr("bidPosition", { n: done.length + 1 })),
         ...(headbandBidding(state) ? [el("p", { class: "note" }, tr("headbandNote"))] : []),
-        el("p", {}, `${tr("bidsSoFar")}: ${done.join(", ") || tr("nobody")} · ${tr("bidSumValue", { sum, round: state.round })}`),
+        // No running total here (PRD 3.4): the player adds up the bids so far, the info panel keeps the sum.
+        el("p", { class: "bids-so-far" }, `${tr("bidsSoFar")}: ${done.join(", ") || tr("nobody")}`),
         el("div", { class: "choices" }, ...choices),
         ...values.filter((value) => !allowed.includes(value))
           .map((value) => el("p", { class: "note" }, tr("blocked", { value, round: state.round }))),

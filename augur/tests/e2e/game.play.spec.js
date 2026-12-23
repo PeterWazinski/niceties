@@ -35,6 +35,15 @@ test("the dealer rule blocks one bid, without it every bid is free", async ({ pa
   await expect(page.locator("#bidDialog .choice:disabled")).toHaveCount(0);
 });
 
+test("the bid dialog lists the bids so far without their sum (PRD 3.4)", async ({ page }) => {
+  const { seed, state } = findGame(humanBids);
+  const expected = state.bids.flatMap((bid, player) => (bid === null ? [] : [`Bot ${player}: ${bid}`])).join(", ");
+  await page.goto(address(seed, "&rounds=3"));
+  await playOn(page, (s) => humanBids(s) && s.round === state.round);
+  await expect(page.locator("#bidDialog .bids-so-far")).toHaveText(`Bisher angesagt: ${expected}`);
+  await expect(page.locator("#bidDialog")).not.toContainText("Stiche:");
+});
+
 test("the human dealer chooses the trump after a wizard", async ({ page }) => {
   const { seed, state } = findGame((s) => s.phase === "CHOOSE_TRUMP" && s.dealer === 0, { rounds: 10 });
   await page.goto(address(seed, "&rounds=10"));
