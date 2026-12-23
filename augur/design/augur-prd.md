@@ -1,6 +1,6 @@
 # Augur – Product Requirements Document
 
-Status: **Entwurf 11** · 2026-12-23 (Bussard in Navy und Dunkelgrün, iPhone drei Reihen; offen F26) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
+Status: **Entwurf 12** · 2026-12-23 (Bussard in Navy und Dunkelgrün, iPhone drei Reihen, „Spielstand“; keine offenen Fragen) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
 
 Augur ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Es ist
 ein Re-Engineering der Python-App [PeterWazinski/Wizard](https://github.com/PeterWazinski/Wizard)
@@ -510,9 +510,9 @@ alle vier Ansichten im Bussard-Stil. Umsetzung:
 - Bussardkopf: Wappen in der Titelzeile, Wasserzeichen unter dem Stich, kleiner Kopf am Namensschild des
   Spielers am Zug. Die Entwurfszeichnung ist grob; vor der Umsetzung sauber zeichnen oder ein Icon mit
   freier Lizenz (CC0/CC BY) wählen und in `LICENSES.md` nennen.
-- Stiche als Federn (gefüllt = gewonnen, grün bei getroffener Ansage). Punktetafel: **nicht** „Vogelschau“
-  (zu verspielt); Vorschläge „Spielstand“ oder „Bilanz“ (F26). Statuszeile im Entwurf „Der Bussard wartet
-  auf dich“ (F26).
+- Stiche als Federn (gefüllt = gewonnen, grün bei getroffener Ansage). Punktetafel heißt **„Spielstand“**
+  (englisch „Score“), Statuszeile schlicht **„Du bist dran“** (englisch „Your turn“); keine verspielten Texte
+  (Entscheidung F26). Der Bussard zeigt sich als Wappen, Wasserzeichen und Kopf am Namensschild.
 - **Zwei Farbthemen mit Bussard-Verzierungen (Entscheidung F25):** Die Verzierungen (Wappen, Wasserzeichen,
   Federn, Kapitälchen, Rahmenlinien) gibt es in beiden Themen; die Einstellung „Farbthema“ bleibt.
 
@@ -666,11 +666,9 @@ Hochformat auf dem iPad (5.2) bilden die letzte Entwicklungsphase von Release 1.
 
 F1–F20 sind entschieden (13). Offen aus den Anmerkungen vom 2026-12-23:
 
-| Nr. | Frage | Stand / Vorschlag |
-|---|---|---|
-| F26 | Punktetafel: „Spielstand“ oder „Bilanz“ (beide auf der Design-Fläche zu sehen)? Und soll die Statuszeile „Der Bussard wartet auf dich“ bleiben oder schlicht „Du bist dran“ heißen? | „Spielstand“ (sofort verständlich); Statuszeile schlicht, der Bussard zeigt sich im Kopf am Namensschild |
+Keine offenen Fragen.
 
-Erledigt: F21 (kein Fehler), F22 (iPhone: drei Reihen), F25 (Bussard in Navy und Dunkelgrün).
+Erledigt: F21 (kein Fehler), F22 (iPhone: drei Reihen), F25 (Bussard in Navy und Dunkelgrün), F26 („Spielstand“, „Du bist dran“).
 
 
 Erledigt am 2026-12-23: F23 (Entwurf B „Der Bussard“ für alle Layouts), F24 (Hochformat iPad wie im Entwurf).
@@ -711,6 +709,7 @@ Erledigt am 2026-12-23: F23 (Entwurf B „Der Bussard“ für alle Layouts), F24
 | 2026-12-23 | F21 Geber | Kein Fehler, Geber ist zufällig; keine Änderung |
 | 2026-12-23 | F22 iPhone | Ab 11 Karten Hand in drei Reihen; Release 2 |
 | 2026-12-23 | F25 Farbthemen | Bussard-Verzierungen in beiden Themen Navy (Gold) und Dunkelgrün (Kupfer) (5.7) |
+| 2026-12-23 | F26 Texte | Punktetafel „Spielstand“, Statuszeile „Du bist dran“ |
 
 ## 14. Quellen
 

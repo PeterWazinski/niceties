@@ -616,6 +616,6 @@ Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Des
       drei Reihen (F22), Dialoge als Blatt von unten; Playwright-Projekt `iphone` wird vom Drehhinweis zum vollen Spiel
 - [ ] Bussard-Gestaltung für alle Layouts (PRD 5.7, F23): Farben, Kapitälchen-Schrift, Bussard-Wappen,
       Wasserzeichen, Kopf am Spieler am Zug, Federn als Stichanzeige, „Vogelschau“, Statustexte de/en; Bussardkopf
-      sauber zeichnen oder frei lizenziertes Icon wählen; Verzierungen in beiden Themen Navy (Gold) und Dunkelgrün (Kupfer), Farbwerte nach PRD 5.7 (F25); Bezeichnung der
-      Punktetafel und Statuszeile nach F26; Webfonts mit OFL-Lizenz in den Precache
+      sauber zeichnen oder frei lizenziertes Icon wählen; Verzierungen in beiden Themen Navy (Gold) und Dunkelgrün (Kupfer), Farbwerte nach PRD 5.7 (F25); Punktetafel
+      „Spielstand“, Statuszeile „Du bist dran“ (F26); Webfonts mit OFL-Lizenz in den Precache
       oder Systemschrift, Credits und `LICENSES.md` ergänzen, `sw.js`-`VERSION` erhöhen
