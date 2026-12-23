@@ -548,6 +548,9 @@ alle vier Ansichten im Bussard-Stil. Umsetzung:
   | Text / Beschriftungen | `#EFE6D2` / `#B9C9BD` | `#F0EAD6` / `#B9C4D3` |
   | Ansage getroffen | `#7FD49A` | `#5FD08F` |
 
+- Umgesetzt (Version 4, 2026-12-23): Bussardkopf und Federn sind eigene Zeichnungen (`assets/bussard/`), als
+  Maske in der Linienfarbe des Themas. Federn über der Ansage rot. Die Überschrift „Spielstand“ im Punkte-Panel
+  steht in der Hervorhebungsfarbe, weil Kupfer auf Dunkelgrün für kleine Schrift zu wenig Kontrast hat.
   Ein drittes Thema „Grün“ gibt es nicht (der Code kennt nur Navy und Dunkelgrün); die Tabelle in 5.3 ist
   damit überholt.
 

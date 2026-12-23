@@ -89,7 +89,7 @@ Referenz: AMIGO *Wizard*, Regel 02454 (PRD 3). Abweichungen und Einstellungen:
 | Zauberer zuerst | Voreinstellung: **nächste Farbkarte bestimmt die Bedienfarbe** (Hausregel des Nutzers); Referenzregel „frei“ wählbar |
 | Stirnrunde | Variante für Runde 1 (eigene Karte verdeckt, Bot-Karten offen), umgesetzt in Phase 13, Voreinstellung an |
 | Gegner | Leicht / **Mittel** / Schwer wählt die Besetzung aus Bots fester Stärke (PRD 4.3), keine Stile am Tisch |
-| Farbthema | Navy (Voreinstellung), Dunkelgrün – Werte in PRD 5.3; „Grün“ wird nicht übernommen |
+| Farbthema | Navy (Voreinstellung, Gold), Dunkelgrün (Kupfer), beide mit Bussard-Verzierungen – Werte in PRD 5.7 (ab Version 4); „Grün“ wird nicht übernommen |
 | Grundaufteilung | Tisch Mitte, Hand unten, Rundeninfo links, Punkte rechts (PRD 5.2); Stichkästchen: Runden 1–10 gleich groß, 11–15 schmaler; Hochformat (Phase 13) Info-Blase |
 | Statistik | Release 2 |
 

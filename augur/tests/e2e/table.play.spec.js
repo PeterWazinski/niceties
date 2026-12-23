@@ -53,7 +53,7 @@ test("the theme changes without loading the page again", async ({ page }) => {
   await page.evaluate(() => (window.marker = true));
   await page.locator("#settingsButton").click();
   await page.locator("#set-theme").selectOption("darkgreen");
-  expect(await background()).toBe("rgb(31, 93, 72)");
+  expect(await background()).toBe("rgb(15, 38, 29)"); // #0F261D, PRD 5.7
   expect(await page.evaluate(() => window.marker)).toBe(true);
 });
 

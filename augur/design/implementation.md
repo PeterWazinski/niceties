@@ -673,3 +673,22 @@ Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Des
       sauber zeichnen oder frei lizenziertes Icon wählen; Verzierungen in beiden Themen Navy (Gold) und Dunkelgrün (Kupfer), Farbwerte nach PRD 5.7 (F25); Punktetafel
       „Spielstand“, Statuszeile „Du bist dran“ (F26); Webfonts mit OFL-Lizenz in den Precache
       oder Systemschrift, Credits und `LICENSES.md` ergänzen, `sw.js`-`VERSION` erhöhen
+      **Sandbox (2026-12-23, Commit „Augur: v4 – buzzard design in both themes“):** Bussardkopf und Federn selbst
+      gezeichnet (`assets/bussard/head.svg`, `feather.svg`, `feather-open.svg`), eingesetzt als CSS-Maske in der
+      Linienfarbe des Themas: Wappen vor „Augur“ (`.titlebar h1::before`), Wasserzeichen hinter dem Stich
+      (`.trick::before`, 12 % Deckkraft), kleiner Kopf am Namen des Spielers am Zug (`.seat.turn .name::before`).
+      Stichkästchen sind Federn: offen = Umriss, gewonnen = gefüllt, bei getroffener Ansage grün (`.hit`, gesetzt
+      in `view.js`), über der Ansage rot; die Haken ✓/✗ entfallen. `themes.css` neu mit den Werten aus PRD 5.7
+      (`--panel`, `--table`, `--line`, `--muted`, `--hit` neu). Schrift Cormorant SC Bold (Latin, 20 KB, aus
+      `@fontsource/cormorant-sc` 5.3.1) in `assets/fonts/` mit `OFL.txt`, für Titel, Runde, Namen, „Spielstand“.
+      Punkte-Panel mit Überschrift „Spielstand“ (`index.html`, in Bernstein statt Kupfer wegen Kontrast, axe);
+      Statuszeile „Du bist dran“ / „Your turn“; Credits und `assets/LICENSES.md` ergänzt; Precache um Schrift und
+      SVGs erweitert, der Unit-Test liest dafür jetzt auch `url("…")` aus den CSS-Dateien. Tisch mit Linienrand
+      (auf dem iPhone 1 px, Stirnrunden-Karten dort etwas kleiner, damit nichts den Stich berührt); der
+      Geber-Hinweis bricht bei schmalen Sitzen in eine eigene Zeile um. `table.play.spec.js` erwartet jetzt den
+      neuen Dunkelgrün-Hintergrund `#0F261D`. VERSION bleibt 4.
+      Grün in der Sandbox: Unit 72/72, Typprüfung, E2E `desktop`, `desktop-fullhd` und die Chromium-Nachbildungen
+      aller anderen Projekte (186 Tests). **Laptop offen:** volle Suite in WebKit (Safari: `mask` mit
+      `-webkit-mask`, Schrift laden). **Baseline neu – alle Screenshot-Tests außer dem Kartenblatt:**
+      `table-navy-*`, `table-darkgreen-*`, `headband-navy-*` (`table.play.spec.js`), `portrait-table-ipad-portrait`,
+      `phone-landscape-table-iphone-landscape`. Bitte Wasserzeichen und Federn in beiden Themen ansehen.

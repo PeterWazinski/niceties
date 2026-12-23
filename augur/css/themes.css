@@ -1,16 +1,29 @@
-/* Color themes, PRD 5.3. */
+/*
+ * Color themes, PRD 5.7 (decision F25, 2026-12-23): both themes carry the buzzard decorations; Navy draws its
+ * lines in gold, dark green in copper. --panel is used for surfaces and buttons, --table for the table.
+ */
 :root {
   --bg: #0a2846;
-  --panel: #2b5275;
-  --dialog: #0c2f52;
+  --panel: #12305a;
+  --table: #1d4470;
+  --dialog: #0c2a4e;
+  --line: #d9b45a;
   --highlight: #eac55f;
   --text: #f0ead6;
+  --muted: #b9c4d3;
+  --hit: #5fd08f;
 }
 
 :root[data-theme="darkgreen"] {
-  --bg: #1f5d48;
-  --panel: #253f37;
-  --dialog: #183f34;
+  --bg: #0f261d;
+  --panel: #173a2d;
+  --table: #1c4535;
+  --dialog: #112e23;
+  --line: #c98a3d;
+  --highlight: #e8b44a;
+  --text: #efe6d2;
+  --muted: #b9c9bd;
+  --hit: #7fd49a;
 }
 
 /* Buttons that confirm or continue; darker than in the old app, for contrast with white text. */

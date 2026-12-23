@@ -120,10 +120,12 @@ export function createView(onCard) {
   function seat(state, player, t, lang) {
     const bid = state.bids[player];
     const won = state.tricksWon[player];
+    // Feathers (PRD 5.7): filled = won, green while the bid is met exactly, red beyond the bid.
+    const hit = bid !== null && won === bid;
     const boxes = Array.from({ length: Math.max(state.round, won) }, (_, i) => {
-      const beyond = bid !== null && i >= bid;
-      const mark = i < won ? (beyond ? "✗" : "✓") : "";
-      return el("span", { class: ["box", beyond ? "beyond" : "", i < won ? "taken" : ""].join(" ").trim() }, mark);
+      const beyond = bid !== null && i >= bid && i < won;
+      const classes = ["box", i < won ? "taken" : "", beyond ? "beyond" : "", i < won && hit ? "hit" : ""];
+      return el("span", { class: classes.filter(Boolean).join(" ") });
     });
     const strength = player === HUMAN ? "" : ` · ${t(seatLevel(state.settings.level, player))}`;
     // Forehead round: the others' cards lie open at their seats until they are played.

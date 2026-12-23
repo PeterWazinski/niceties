@@ -1,3 +1,16 @@
+/* Small caps for the title, the round and the names (PRD 5.7); shipped for offline use, SIL OFL. */
+@font-face {
+  font-family: "Cormorant SC";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/cormorant-sc-latin-700-normal.woff2") format("woff2");
+}
+
+:root {
+  --caps: "Cormorant SC", Georgia, serif;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -89,11 +102,45 @@ button:disabled {
   height: 2.4rem;
   border-radius: 1.2rem;
   background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
   font-size: 1.1rem;
 }
 
+/* The buzzard (own drawing, assets/bussard/): crest in the title, watermark under the trick, small head at the
+   seat whose turn it is. Drawn as a mask, so it takes the line colour of the theme. */
+.titlebar h1,
+.info h2,
+.name,
+.score-title {
+  font-family: var(--caps);
+  letter-spacing: .01em;
+}
+
+.titlebar h1 {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: 1.9rem;
+  color: var(--line);
+}
+
+.titlebar h1::before,
+.seat.turn .name::before,
+.trick::before {
+  content: "";
+  background: var(--line);
+  -webkit-mask: url("../assets/bussard/head.svg") center / contain no-repeat;
+  mask: url("../assets/bussard/head.svg") center / contain no-repeat;
+}
+
+.titlebar h1::before {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
 .info, .scores {
-  background: color-mix(in srgb, var(--panel) 45%, transparent);
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
   border-radius: .75rem;
   padding: .9rem;
   min-height: 0;
@@ -113,7 +160,7 @@ button:disabled {
 
 .info small {
   display: block;
-  opacity: .8;
+  color: var(--muted);
   margin-bottom: .3rem;
 }
 
@@ -156,8 +203,16 @@ th, td {
   color: var(--highlight);
 }
 
+.score-title {
+  margin-bottom: .3rem;
+  font-size: 1.2rem;
+  text-align: center;
+  /* Copper on the dark green panel is too weak for small text (axe): the highlight colour instead. */
+  color: var(--highlight);
+}
+
 #score tfoot td, .score-full tfoot td {
-  border-top: 2px solid var(--text);
+  border-top: 2px solid var(--line);
   font-weight: 700;
   font-size: 1rem;
   padding-top: .2rem;
@@ -167,8 +222,10 @@ th, td {
   grid-area: table;
   position: relative;
   min-height: 0;
-  background: color-mix(in srgb, var(--panel) 80%, transparent);
-  border-radius: 3rem;
+  background: var(--table);
+  border: 2px solid var(--line);
+  box-shadow: inset 0 0 0 5px var(--table), inset 0 0 0 6px color-mix(in srgb, var(--line) 40%, transparent);
+  border-radius: 1.6rem;
   padding: .6rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -197,14 +254,28 @@ th, td {
 .seat-right { grid-area: right; }
 .seat-me { grid-area: me; }
 
+/* The dealer badge moves to its own line when the seat is too narrow for it. */
 .name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: .3rem;
   font-weight: 700;
-  font-size: .95rem;
+  font-size: 1rem;
   white-space: nowrap;
 }
 
+.seat.turn .name::before {
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: .3em;
+  vertical-align: -.2em;
+}
+
 .dealer {
-  margin-left: .4rem;
+  margin-left: 0;
   padding: 0 .4rem;
   border-radius: 1rem;
   border: 1px solid var(--highlight);
@@ -222,25 +293,29 @@ th, td {
   width: 11.65rem;
 }
 
+/* Tricks as feathers (PRD 5.7): outlined = still open, filled = won, green when the bid is met exactly,
+   red for tricks beyond the bid. */
 .box {
   flex: 0 1 1rem;
   min-width: 0;
-  overflow: hidden;
-  height: 1.25rem;
-  background: #fff;
-  border: 2px solid #000;
-  border-radius: .15rem;
-  display: grid;
-  place-items: center;
-  font-weight: 900;
-  font-size: .8rem;
-  line-height: 1;
-  color: #0a6b25;
+  height: 1.5rem;
+  background: var(--line);
+  -webkit-mask: url("../assets/bussard/feather-open.svg") center / contain no-repeat;
+  mask: url("../assets/bussard/feather-open.svg") center / contain no-repeat;
+  transform: rotate(12deg);
+}
+
+.box.taken {
+  -webkit-mask-image: url("../assets/bussard/feather.svg");
+  mask-image: url("../assets/bussard/feather.svg");
+}
+
+.box.taken.hit {
+  background: var(--hit);
 }
 
 .box.beyond {
-  border-color: #d11;
-  color: #d11;
+  background: #ff6b6b;
 }
 
 .count {
@@ -251,9 +326,20 @@ th, td {
 
 .trick {
   grid-area: trick;
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-areas: ". t ." "l . r" ". b .";
   gap: .1rem .4rem;
+}
+
+/* The watermark: the buzzard behind the trick. */
+.trick::before {
+  position: absolute;
+  inset: -6% -14%;
+  z-index: -1;
+  opacity: .12;
+  pointer-events: none;
 }
 
 .slot {
@@ -659,7 +745,7 @@ dialog.modal::backdrop {
     min-height: 2.75rem;
     padding: .35rem .8rem;
     border-radius: .6rem;
-    border: 1px solid var(--highlight);
+    border: 1px solid var(--line);
     background: var(--bg);
     white-space: nowrap;
   }
@@ -683,7 +769,7 @@ dialog.modal::backdrop {
     display: block;
     padding: .15rem .7rem;
     border-radius: 1rem;
-    background: #0b1d33;
+    background: var(--bg);
     color: var(--text);
     font-size: .95rem;
     font-weight: 600;
@@ -694,7 +780,7 @@ dialog.modal::backdrop {
   }
 
   .bubble.exact {
-    outline: 2px solid #5fd08f;
+    outline: 2px solid var(--hit);
   }
 
   .table {
@@ -880,6 +966,8 @@ dialog.modal::backdrop {
   }
 
   .table {
+    border-width: 1px;
+    box-shadow: none;
     border-radius: 1.2rem;
     padding: .25rem .5rem;
     gap: 0 .4rem;
@@ -896,15 +984,15 @@ dialog.modal::backdrop {
     padding: .1rem .4rem;
   }
 
-  .seat .name { grid-area: name; font-size: .85rem; justify-self: center; }
+  .seat .name { grid-area: name; font-size: .95rem; justify-self: center; }
   .seat .dealer { font-size: max(10px, .75rem); }
   .seat .bubble { grid-area: bubble; justify-self: end; }
   .seat .count { grid-area: count; font-size: 1rem; }
   .seat .seat-card { grid-area: card; }
 
   .seat-card .card {
-    width: 2.4rem;
-    height: 3.36rem;
+    width: 2.1rem;
+    height: 2.94rem;
   }
 
   .boxes {
@@ -915,7 +1003,7 @@ dialog.modal::backdrop {
     display: block;
     padding: 0 .5rem;
     border-radius: 1rem;
-    background: #0b1d33;
+    background: var(--bg);
     color: var(--text);
     font-size: max(10px, .8rem);
     font-weight: 600;
@@ -926,7 +1014,7 @@ dialog.modal::backdrop {
   }
 
   .bubble.exact {
-    outline: 2px solid #5fd08f;
+    outline: 2px solid var(--hit);
   }
 
   .slot, .slot .card {

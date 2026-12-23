@@ -7,7 +7,7 @@ const de = {
   dealer: "Geber",
   spades: "Pik", hearts: "Herz", diamonds: "Karo", clubs: "Kreuz", wizard: "Zauberer", jester: "Narr",
   rank11: "Bube", rank12: "Dame", rank13: "König", rank14: "Ass", suitCard: "{suit} {rank}",
-  yourTurn: "Du bist am Zug", yourBid: "Deine Ansage", yourTrump: "Wähle den Trumpf", thinking: "{name} ist am Zug",
+  yourTurn: "Du bist dran", yourBid: "Deine Ansage", yourTrump: "Wähle den Trumpf", thinking: "{name} ist am Zug",
   roundOver: "Runde beendet", gameOver: "Spielende",
   won: "{won} von {bid} Stichen", wonNoBid: "noch keine Ansage", hand: "Deine Karten",
   history: "Stichübersicht", language: "Sprache", rules: "Regeln", settings: "Einstellungen",
@@ -31,7 +31,7 @@ const de = {
   headbandNote: "Stirnrunde: Du siehst die Karten der anderen, aber nicht deine eigene.",
   keys: "Tastatur: N neues Spiel · S Einstellungen · H Regeln · Esc schließt ein Fenster",
   credits: "Credits", creditsCards: "Spielkarten von Adrian Kennard (RevK), Lizenz", creditsOwn:
-    "Zauberer, Narren und Kartenrückseite: eigene Zeichnungen.",
+    "Zauberer, Narren, Kartenrückseite und Bussard: eigene Zeichnungen. Schrift Cormorant SC (Catharsis Fonts): SIL Open Font License 1.1.",
   activeTitle: "In diesem Spiel gilt", activeNote: "Änderungen gelten ab dem nächsten Spiel.",
   active: "aktiv", contents: "Inhalt", resumeTitle: "Es läuft noch ein Spiel", resumeGame: "Fortsetzen",
   general: "Allgemein", houseRules: "Hausregeln", bots: "Bots",
@@ -70,7 +70,7 @@ const en = {
   headbandNote: "Forehead round: you see the cards of the others, but not your own.",
   keys: "Keyboard: N new game · S settings · H rules · Esc closes a window",
   credits: "Credits", creditsCards: "Playing cards by Adrian Kennard (RevK), licence", creditsOwn:
-    "Wizards, jesters and card back: our own drawings.",
+    "Wizards, jesters, card back and buzzard: our own drawings. Font Cormorant SC (Catharsis Fonts): SIL Open Font License 1.1.",
   activeTitle: "In this game", activeNote: "Changes apply from the next game.",
   active: "active", contents: "Contents", resumeTitle: "A game is still running", resumeGame: "Continue",
   general: "General", houseRules: "House rules", bots: "Bots",
