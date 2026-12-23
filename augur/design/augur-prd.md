@@ -1,6 +1,6 @@
 # Augur – Product Requirements Document
 
-Status: **Entwurf 8** · 2026-12-20 (Kartenquelle RevK) (alle Fragen F1–F14 entschieden, Abschnitt 13) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
+Status: **Entwurf 9** · 2026-12-23 (Anmerkungen nach der Umsetzung: Ansagedialog, Hochformat, iPhone, künstlerische Gestaltung; offene Fragen F21–F24) · Name: **Augur** (bis Entwurf 3 Arbeitstitel „Lizard“)
 
 Augur ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Es ist
 ein Re-Engineering der Python-App [PeterWazinski/Wizard](https://github.com/PeterWazinski/Wizard)
@@ -108,7 +108,12 @@ damit nicht mehr nötig. Die Alternative „zweite zufällige Karte bestimmt den
     Ansagen genau der Stichzahl entspricht. Der verbotene Wert ist in der Auswahl nicht wählbar und mit
     kurzem Hinweis gekennzeichnet.
 - Voreinstellung: **an**, abschaltbar (Entscheidung F4).
-- Der Ansagedialog zeigt die bisherigen Ansagen, die eigene Position in der Reihenfolge und die Summe.
+- Der Ansagedialog zeigt die bisherigen Ansagen und die eigene Position in der Reihenfolge. **Keine Summe**
+  der bisherigen Ansagen im Dialog (Anmerkung 2026-12-23); der gesperrte Wert der Geberregel bleibt mit
+  Hinweis gekennzeichnet.
+- Geber des ersten Spiels: zufällig (3.1); damit sagt der Mensch in Runde 1 mal als Erster, mal als Letzter
+  an. Wer Geber ist, zeigt ein Abzeichen am Platz; in der Ansagephase steht zusätzlich die Reihenfolge
+  (1.–4.) an den Plätzen (Anmerkung 2026-12-23, Frage F21).
 
 ### 3.5 Ausspielen und Bedienen
 
@@ -372,6 +377,20 @@ Nach den Screenshots der bisherigen Apps (`reference/`, sowie
 - Hochformat auf dem iPad (ab 700 px Breite): spielbar (Phase 13, F18). Eine Spalte: Rundeninfo und Punkte oben
   nebeneinander (Punkte nur laufende Runde und Summe), darunter der Tisch mit Info-Blase statt Kästchen, unten die
   Hand. Auf dem iPhone im Hochformat erscheint weiter der Hinweis „Gerät drehen“ (Release 2, optional).
+- **Überarbeitung Hochformat iPad (Vorschlag 2026-12-23, Frage F24;** Entwurf „iPad hoch – Vorschlag“ auf der
+  Design-Fläche <https://claude.ai/artifact/Dhq4nSw7P4EF4igt3Whs5e>, privat): Anlass war, dass der Tisch sehr
+  groß und die Karten sehr klein wirkten.
+  - Eine **Info-Zeile** statt zwei Kästen: Runde und Status, Trumpf (kleine Karte), Bedienfarbe, Ansagen
+    gesamt, Punkte als eine Zeile „Du 120 · B1 80 · …“; Tippen darauf öffnet die volle Tabelle.
+  - **Tisch rund 15 % niedriger** (ca. 500 statt 590 px bei 1180 px Bildschirmhöhe), Stichkarten etwas kleiner.
+  - **Hand in zwei Reihen** ab 6 Karten, Karten rund 2,5-mal so breit wie bisher (ca. 150 px bei 10 Karten,
+    ca. 100 px bei 15 Karten in zwei Reihen à 8); die zweite Reihe überlappt die erste leicht.
+  - Spielbare Karten hell und leicht angehoben, nicht spielbare abgedunkelt (deckend, nicht durchscheinend).
+- **iPhone im Hochformat (Entwurf 2026-12-23, Frage F22;** „iPhone hoch – Vorschlag“ auf derselben Fläche):
+  tauglich, wenn die Fläche konsequent geteilt wird: Titelzeile mit Runde, Info-Zeile, Tisch mit den Gegnern als
+  kompakte Namensschilder und dem Stich als Kreuz, Hand in zwei Reihen à 5 (Karten ca. 80 × 116 px). Bis
+  10 Karten passt das ohne Scrollen auf 390 × 844 px; für 11–15 Karten braucht es drei Reihen oder eine
+  waagrecht wischbare Hand. Punkte, Stichübersicht und Dialoge als Blatt von unten.
 - Redesign: gleiche Anordnung wie bisher, aber aufgeräumter (Spieltisch als Fläche statt einzelner Kästen,
   klarere Hervorhebung des Spielers am Zug, Animation des Kartenwegs in den Stich und zum Gewinner).
 
@@ -446,6 +465,28 @@ Worten geschrieben, nicht aus der AMIGO-Anleitung übernommen (5.6).
   de und en, keine Markdown-Verarbeitung zur Laufzeit; aktive Einstellungen werden eingesetzt. Ändert sich
   eine Regel oder Einstellung, werden `spielregeln.md`, `rules-text.js` und diese PRD gemeinsam
   angepasst.
+
+### 5.7 Künstlerische Gestaltung (Entwürfe 2026-12-23, Frage F23)
+
+Anlass: Das Layout wirkt nüchtern. Zwei Entwürfe für das iPad quer liegen auf der Design-Fläche
+<https://claude.ai/artifact/Dhq4nSw7P4EF4igt3Whs5e> (privat):
+
+| | Entwurf A „Das Auge“ | Entwurf B „Der Bussard“ |
+|---|---|---|
+| Idee | Das Auge der Kartenrückseite als Leitmotiv | Ein Augur deutet den Vogelflug: Bussardkopf mit strengem Blick als Wappentier |
+| Farben | Nachtblau, Gold (wie die Rückseite) | Dunkelgrün, Kupfer/Ocker, Bein-Weiß |
+| Schrift | Titel und Namen in einer Antiqua-Versalschrift (Cinzel), Text Inter | Titel und Namen in Kapitälchen (Cormorant SC), Text Inter |
+| Titel | Auge mit Strahlenkranz links von „AUGUR“, goldene Linien | Bussardkopf links von „Augur“, kleine Vogelzüge als Ornament |
+| Tisch | ovaler Tisch mit doppeltem Goldrand und Schatten, großes Auge als Wasserzeichen unter dem Stich | rechteckiger Tisch mit Kupferrand, Bussard-Silhouette als Wasserzeichen |
+| Wer ist dran | kleines Auge am Namensschild; Idee: die Pupille des Wasserzeichens blickt zum Spieler am Zug | kleiner Bussardkopf am Namensschild, blickt zum Spieler am Zug |
+| Stiche | Rauten (◆ gewonnen, ◇ offen), grün bei getroffener Ansage | Federn (gefüllt = gewonnen), grün bei getroffener Ansage |
+| Punkte | Tafel „Weissagungen“ | Tafel „Vogelschau“ |
+| Statuszeile | „Das Auge ruht auf dir“ | „Der Bussard wartet auf deinen Zug“ |
+
+Gemeinsam: Karten bleiben unverändert (RevK, Hut-Symbole), Bedienung und Anordnung wie bisher; Schmuck nur
+dort, wo er keine Information verdeckt; Webfonts werden für den Offline-Betrieb mit ausgeliefert (Lizenz OFL)
+oder durch eine Systemschrift ersetzt. Ein Entwurf kann ein viertes Farbthema werden oder die bestehenden
+Themen ablösen (F23).
 
 ## 6. Persistenz
 
@@ -563,7 +604,9 @@ Hochformat auf dem iPad (5.2) bilden die letzte Entwicklungsphase von Release 1.
 **Release 2:**
 
 - Lokale Statistik (Entscheidung F9).
-- Optional, ohne Priorität: iPhone-Layout (Hochformat); tiefere Suche für die Stufe Experte.
+- Optional, ohne Priorität: iPhone-Layout (Hochformat, Entwurf in 5.2); tiefere Suche für die Stufe Experte.
+- Künstlerische Gestaltung (5.7), sobald ein Entwurf gewählt ist (F23); Umfang offen, auch vor Release 2
+  möglich.
 
 ## 11. Akzeptanzkriterien (Zusammenfassung)
 
@@ -580,7 +623,15 @@ Hochformat auf dem iPad (5.2) bilden die letzte Entwicklungsphase von Release 1.
 
 ## 12. Offene Fragen
 
-Keine. Alle Fragen F1–F20 sind entschieden (13).
+F1–F20 sind entschieden (13). Offen aus den Anmerkungen vom 2026-12-23:
+
+| Nr. | Frage | Stand / Vorschlag |
+|---|---|---|
+| F21 | „Ich fange immer als 4. an“: Der Geber des ersten Spiels wird im Code bereits zufällig gewählt (`createGame`, `rng.int(4)` mit zufälligem Seed aus `crypto.getRandomValues`). Geprüft am 2026-12-23: 400 simulierte Spiele verteilen den Geber 101/103/102/94; im Live-Spiel war nach „Neues Spiel“ Bot 1 Geber, du sagtest als 3. an. Trat es bei einem fortgesetzten Spiel auf, oder in einer bestimmten Situation? | Bis zur Klärung: Reihenfolge 1.–4. in der Ansagephase sichtbar machen und einen Test ergänzen, der die Position über viele Seeds prüft |
+| F22 | iPhone: Für 11–15 Karten drei Reihen oder waagrecht wischbare Hand? In welchem Release? | drei Reihen (alles sichtbar); Release 2 |
+| F23 | Künstlerische Gestaltung: Entwurf A, B oder eine Mischung? Als zusätzliches Farbthema oder als neuer Standard? | nach deiner Wahl |
+| F24 | Überarbeitetes Hochformat auf dem iPad wie im Entwurf übernehmen? | ja |
+
 
 ## 13. Entscheidungen
 

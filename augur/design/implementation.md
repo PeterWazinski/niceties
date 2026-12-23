@@ -600,3 +600,21 @@ Vor Release 1.0, aus den Prüfungen auf dem iPad und am Desktop (2026-12-21), Ve
 - [x] Fehler behoben: „aktiv“ stand im Regel-Popup beim falschen Eintrag der Stirnrunde
 - [x] Gegner: feste Stärke je Bot, „Leicht / Mittel / Schwer“ wählt die Besetzung, Stile aus dem Spiel
       entfernt (PRD 4.3). Die drei Mischungen sind nicht statistisch validiert.
+
+Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Design-Fläche
+<https://claude.ai/artifact/Dhq4nSw7P4EF4igt3Whs5e> (privat):
+
+- [ ] Ansagedialog: Summe der bisherigen Ansagen aus „Bisher angesagt“ entfernen (PRD 3.4; `dialogs.js`,
+      Text `bidSumValue` nur noch, wo er sonst gebraucht wird); Unit- oder E2E-Test, dass der Dialog keine Summe
+      zeigt
+- [ ] Geber: im Code bereits zufällig (geprüft); Rückmeldung des Nutzers abwarten (PRD F21). Bis dahin
+      Reihenfolge 1.–4. an den Plätzen während der Ansage anzeigen und Unit-Test: über 200 Seeds sagt der
+      Mensch in Runde 1 an jeder Position mindestens einmal an
+- [ ] Hochformat iPad überarbeiten nach PRD 5.2 (nach Freigabe F24): Info-Zeile, Punkte als eine Zeile mit
+      aufklappbarer Tabelle, niedrigerer Tisch, Hand in zwei Reihen mit größeren Karten, nicht spielbare Karten
+      deckend abgedunkelt; E2E-Layouttests `ipad-portrait` anpassen, Screenshot-Baselines neu
+- [ ] iPhone-Hochformat (nach F22, voraussichtlich Release 2): Layout nach Entwurf, Hand in zwei bzw. drei
+      Reihen, Dialoge als Blatt von unten; Playwright-Projekt `iphone` wird vom Drehhinweis zum vollen Spiel
+- [ ] Künstlerische Gestaltung (nach F23): gewählten Entwurf als Farbthema umsetzen (Emblem in der
+      Titelzeile, Tisch, Stichanzeige, Wasserzeichen, Statustexte), Webfonts mit OFL-Lizenz in den Precache
+      oder Systemschrift, Credits und `LICENSES.md` ergänzen, `sw.js`-`VERSION` erhöhen
