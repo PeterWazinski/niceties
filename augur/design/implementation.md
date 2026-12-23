@@ -649,6 +649,23 @@ Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Des
       einer Reihe (ca. 56 × 78 px, Überlappung ab ca. 12 Karten), Schrift ≥ 12 px, Tippflächen ≥ 44 pt,
       Safe-Area-Abstände; neues Playwright-Projekt `iphone-landscape` (WebKit, `iPhone 13 landscape`) plus
       Test bei 750 × 340 und 667 × 375: nichts abgeschnitten, keine Karte verdeckt, Tippflächen groß genug
+      **Sandbox (2026-12-23, Commit „Augur: v4 – iPhone landscape layout“):** Statt eines gezeichneten Entwurfs
+      zeigen Screenshots des echten Layouts (Chromium, 844 × 390, 750 × 342, 667 × 375) den Stand; der Nutzer
+      bekam sie im Dialog. Umsetzung nur in `base.css`: Block
+      `@media (orientation: landscape) and (max-height: 500px)` (Info-Zeile und Knöpfe in einer Reihe, Titel nur
+      für Screenreader, Punkte-Panel weg, `#scoreLine` wie im iPad-Hochformat, Sitze kompakt mit Info-Blase,
+      Stich als Kreuz 3.4rem-Karten, Hand in einer Reihe mit `--cw = min(4.2rem, (100cqw + (n−1)·1.1rem)/n)`,
+      Ansagefenster unter dem oberen Sitz, Rundenergebnis über dem ganzen Tisch) und
+      `… and (max-width: 720px)` (Beschriftungen zweizeilig, damit die Punktezeile passt). Grundschrift
+      `clamp(12px, …, 14px)`, Beschriftungen mindestens 10 px, Knöpfe mindestens 44 px. `view.js` setzt dazu
+      `--count` an `#hand`. Neues Playwright-Projekt `iphone-landscape` (`iPhone 13 landscape`, 750 × 342,
+      WebKit) mit `tests/e2e/phone-landscape.spec.js` (7 Tests: Layout bei 15 Karten, Schrift/Tippflächen, ganzes
+      Spiel, Punktezeile, Stirnrunde, axe, Screenshot); die anderen Projekte ignorieren die Datei.
+      Grün in der Sandbox: Unit 72/72, Typprüfung, E2E `desktop`, `desktop-fullhd` und die Chromium-Nachbildungen
+      von `iphone-landscape`, `iphone`, `ipad-portrait`, `ipad-landscape` (195 Tests). **Laptop offen:** alles in
+      WebKit, vor allem `iphone-landscape`; **Baseline neu:** `phone-landscape-table-iphone-landscape` (gibt es
+      noch nicht, wird beim ersten Lauf geschrieben – danach ansehen). Nicht geprüft: echtes iPhone mit Notch
+      (`env(safe-area-inset-*)`) – bitte einmal auf dem Gerät ansehen.
 - [ ] iPhone-Hochformat (Release 2): Layout nach Entwurf, Hand in zwei Reihen bis 10 Karten, ab 11 Karten in
       drei Reihen (F22), Dialoge als Blatt von unten; Playwright-Projekt `iphone` wird vom Drehhinweis zum vollen Spiel
 - [ ] Bussard-Gestaltung für alle Layouts (PRD 5.7, F23): Farben, Kapitälchen-Schrift, Bussard-Wappen,

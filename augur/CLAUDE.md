@@ -137,6 +137,7 @@ Cloud-Browser keine Klicks an; für Screenshots die lokale App verwenden.
 npm test                                   # Unit-Tests
 npm run typecheck                          # JSDoc-Typprüfung
 npx playwright test --project=desktop      # E2E, ein Projekt
+npx playwright test --project=iphone-landscape   # iPhone quer (Version 4, nur phone-landscape.spec.js)
 npm run test:e2e                           # E2E, alle Projekte
 node tests/e2e/server.js                   # Dev-Server, z. B. http://localhost:4175/
 npm run bot-eval -- --help                 # Bot-Simulator (Phase 6)

@@ -83,6 +83,7 @@ export function createView(onCard) {
       const perRow = Math.ceil(cards.length / rows);
       container.style.setProperty("--rows", String(rows));
       container.style.setProperty("--per-row", String(Math.max(perRow, 1)));
+      container.style.setProperty("--count", String(Math.max(cards.length, 1)));
       const items = hidden ? cards.map(() => hiddenCard(t))
         : cards.map((card) =>
           el("button", { type: "button", class: "card", "data-card": String(card), "aria-label": cardName(card, t) }, picture(card, lang)));

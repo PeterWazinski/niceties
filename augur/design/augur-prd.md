@@ -420,7 +420,10 @@ Nach den Screenshots der bisherigen Apps (`reference/`, sowie
     48 px). Spielbare Karten leicht angehoben.
   - Grundschrift mindestens 12 px, Tippflächen mindestens 44 × 44 pt; Dialoge kompakt, höchstens 90 % der Höhe,
     bei Bedarf scrollbar.
-  - Vor der Umsetzung ein Entwurf „iPhone quer“ auf der Design-Fläche (Bussard-Gestaltung, 10 und 15 Karten).
+  - Statt eines Entwurfs auf der Design-Fläche wurde direkt umgesetzt und mit Screenshots abgestimmt
+    (2026-12-23). Grundschrift 12–14 px; Beschriftungen, Statuszeile, Geber-Marke und Info-Blasen mindestens 10 px.
+    Bei schmalen Geräten (bis 720 px Breite) stehen die Beschriftungen zweizeilig. Das Rundenergebnis liegt über
+    dem ganzen Tisch, der letzte Stich ist dahinter ausgeblendet.
 - Redesign: gleiche Anordnung wie bisher, aber aufgeräumter (Spieltisch als Fläche statt einzelner Kästen,
   klarere Hervorhebung des Spielers am Zug, Animation des Kartenwegs in den Stich und zum Gewinner).
 

@@ -22,15 +22,17 @@ export default defineConfig({
     reuseExistingServer: true,
     env: { PORT: String(PORT) }
   },
-  // The iPhone cannot be played yet (release 2); the iPad in portrait has its own file (portrait.spec.js) because
+  // The iPhone in portrait cannot be played yet (release 2); in landscape it has its own file (phone-landscape.spec.js,
+  // PRD 5.2, F27); the iPad in portrait has its own file (portrait.spec.js) because
   // the layout differs from the other *.play.spec.js files. The card sheet has its screenshot baseline for one
   // browser only.
   // The iOS device descriptors run WebKit, the closest stand-in for Safari.
   projects: [
-    { name: "iphone", testIgnore: /cards-visual|\.play\.|portrait/, use: { ...devices["iPhone 13"] } },
-    { name: "ipad-portrait", testIgnore: /cards-visual|\.play\./, use: { ...devices["iPad (gen 7)"] } },
-    { name: "ipad-landscape", testIgnore: /visual|portrait/, use: { ...devices["iPad (gen 7) landscape"] } },
-    { name: "desktop", testIgnore: /portrait/, use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
-    { name: "desktop-fullhd", testIgnore: /cards-visual|portrait/, use: { ...devices["Desktop Chrome"], viewport: { width: 1920, height: 1080 } } }
+    { name: "iphone", testIgnore: /cards-visual|\.play\.|portrait|phone-landscape/, use: { ...devices["iPhone 13"] } },
+    { name: "iphone-landscape", testIgnore: /visual|\.play\.|portrait/, use: { ...devices["iPhone 13 landscape"] } },
+    { name: "ipad-portrait", testIgnore: /cards-visual|\.play\.|phone-landscape/, use: { ...devices["iPad (gen 7)"] } },
+    { name: "ipad-landscape", testIgnore: /visual|portrait|phone-landscape/, use: { ...devices["iPad (gen 7) landscape"] } },
+    { name: "desktop", testIgnore: /portrait|phone-landscape/, use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
+    { name: "desktop-fullhd", testIgnore: /cards-visual|portrait|phone-landscape/, use: { ...devices["Desktop Chrome"], viewport: { width: 1920, height: 1080 } } }
   ]
 });
