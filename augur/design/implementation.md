@@ -601,6 +601,12 @@ Vor Release 1.0, aus den Prüfungen auf dem iPad und am Desktop (2026-12-21), Ve
 - [x] Gegner: feste Stärke je Bot, „Leicht / Mittel / Schwer“ wählt die Besetzung, Stile aus dem Spiel
       entfernt (PRD 4.3). Die drei Mischungen sind nicht statistisch validiert.
 
+Arbeitsweise Version 4: entwickelt in der Sandbox auf Branch `augur-v4`, Tests abgeschlossen auf dem Laptop
+(Ablauf in [../CLAUDE.md](../CLAUDE.md), „Version 4“). Je Punkt eine Zeile **Sandbox:** mit Commit und Prüfstand;
+das Kästchen wird erst abgehakt, wenn auch die WebKit-Projekte auf dem Laptop grün sind.
+Ausgangsstand in der Sandbox (2026-12-23, `5d38011`): Unit-Tests und Typprüfung grün, E2E `desktop` 51/51 grün
+(Screenshot-Tests gegen Linux-Baselines der Sandbox).
+
 Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Design-Fläche
 <https://claude.ai/artifact/Dhq4nSw7P4EF4igt3Whs5e> (privat):
 

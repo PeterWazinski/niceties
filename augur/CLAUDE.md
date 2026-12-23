@@ -15,7 +15,7 @@ auch hier.
 - **Referenzmaterial:** [design/reference/](design/reference/) (Screenshots der alten App; in Phase 0
   ergänzt um vollständige Aufnahmen, Bot-Vergleichswerte und Spielverläufe).
 
-## Stand (2026-12-20)
+## Stand (2026-12-20; Version 4 siehe unten)
 
 Phasen 0–11 und 13 sind umgesetzt (Kernlogik, Bots mit drei validierten Stufen, Karten, Spieltisch, Dialoge,
 offline-fähige PWA, Stirnrunde, spielbares Hochformat auf dem iPad); die Seite ist unter
@@ -43,6 +43,37 @@ Gearbeitet wird auf dem Windows-Laptop in VS Code (`augur.code-workspace` öffne
   bzw. Narrenkappe, vom Nutzer ausgewählt) plus Farbsymbol, Buchstaben Z/N (de) bzw. W/J (en). Rückseite
   selbst gestaltet. Alle fremden Ressourcen in `assets/LICENSES.md` und unter „Credits“ in den Einstellungen. Flaticon verworfen
   (Weitergabeverbot, öffentliches Repo); die PNGs der Python-App (Byron Knoll) werden nicht übernommen.
+
+## Version 4: Entwicklung in der Sandbox, Tests auf dem Laptop (ab 2026-12-23)
+
+Vereinbart mit dem Nutzer: Claude entwickelt Version 4 in einer Linux-Sandbox (claude.ai), der Nutzer schließt
+die Tests auf dem Windows-Laptop ab. Grund: In der Sandbox gibt es nur Chromium, WebKit (iPhone/iPad-Projekte)
+lässt sich dort nicht laden.
+
+- **Branch `augur-v4`.** Alle Arbeit von Version 4 läuft dort; `main` (= GitHub Pages) bleibt unberührt, bis
+  der Laptop die volle Testsuite grün meldet. So gilt „nie rot committen“ weiter für `main`.
+- **In der Sandbox geprüft** vor jedem Commit: `npm test`, `npm run typecheck`, E2E der Projekte `desktop`
+  und `desktop-fullhd` (mit vorinstalliertem Chromium und Linux-Screenshot-Baselines außerhalb des Repos).
+  Layouts für iPhone und iPad werden dort nur in Chromium mit passender Fenstergröße angesehen.
+- **Ein Commit je Feature** auf `augur-v4`, Nachricht `Augur: v4 – <feature>`, danach Push. Im Plan
+  (`design/implementation.md`, Abschnitt „Version 4“) steht bei jedem Punkt eine Zeile **Sandbox:** mit Commit,
+  geprüften Projekten und dem, was auf dem Laptop noch offen ist. Das Kästchen bleibt leer, bis alle Tests
+  (auch WebKit) grün sind (Repo-Regel 2).
+- **Auf dem Laptop** (Git Bash im Ordner `augur`):
+
+  ```
+  git fetch && git switch augur-v4 && git pull
+  npm ci
+  npm test && npm run typecheck
+  npm run test:e2e                                  # alle Projekte; Laufzeit ca. 10 min
+  npx playwright test --update-snapshots <spec>     # nur wo der Plan „Baseline neu“ nennt; Bilder ansehen!
+  ```
+
+  Bei Fehlern: Ursache beheben (oder Claude mit Log und Screenshot fragen), dann Kästchen abhaken, Commit
+  `Augur: v4 – laptop tests for <feature>`, Push. Wenn alle Punkte von Version 4 grün sind: `git switch main`,
+  `git merge --ff-only augur-v4`, `sw.js`-`VERSION` prüfen, Push (= Auslieferung).
+- Die Windows-Baselines (`*-win32.png`) erzeugt nur der Laptop. Ändert ein Feature das Layout, schlagen die
+  betroffenen Screenshot-Tests dort zunächst erwartbar fehl; der Plan nennt sie beim jeweiligen Punkt.
 
 ## Spielregeln und Voreinstellungen in Kürze
 
