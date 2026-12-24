@@ -224,7 +224,7 @@ Tests:
       Mensch wählt
 - [x] `tools/bot-eval.mjs`: Simulator, feste Seeds, Plätze rotiert, CSV
 - [x] H1 und H2 gemessen, Ergebnis unter „Bot-Validierung“; die Startwerte bleiben
-- [ ] **Vorschau 3** nach `main` ausgeliefert
+- [x] **Vorschau 3** nach `main` ausgeliefert
 - [ ] Vorschau 3 vom Nutzer geprüft: alle drei Schwierigkeiten gespielt
 
 Tests:
