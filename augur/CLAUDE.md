@@ -22,7 +22,7 @@ offline-fähige PWA, Stirnrunde, spielbares Hochformat auf dem iPad); die Seite 
 <https://peterwazinski.github.io/niceties/augur/> ausgeliefert. Den genauen Stand zeigt
 [design/implementation.md](design/implementation.md). **Offen:** Phase 12 – die Prüfungen auf dem echten iPad
 (Leistung, Prüfliste, Homescreen und Flugmodus) und die Abnahme der Screenshots durch den Nutzer; danach Release 1.0.
-Gearbeitet wird auf dem Windows-Laptop in VS Code (`augur.code-workspace` öffnen).
+Gearbeitet wird auf dem Windows-Laptop in VS Code (`augur.code-workspace` öffnen) oder in der Claude-Sandbox; getestet wird auf GitHub Actions (siehe unten).
 
 ## Verbindliche Vorgaben des Nutzers
 
@@ -44,36 +44,37 @@ Gearbeitet wird auf dem Windows-Laptop in VS Code (`augur.code-workspace` öffne
   selbst gestaltet. Alle fremden Ressourcen in `assets/LICENSES.md` und unter „Credits“ in den Einstellungen. Flaticon verworfen
   (Weitergabeverbot, öffentliches Repo); die PNGs der Python-App (Byron Knoll) werden nicht übernommen.
 
-## Version 4: Entwicklung in der Sandbox, Tests auf dem Laptop (ab 2026-12-23)
+## Tests auf GitHub Actions (ab 2026-12-24)
 
-Vereinbart mit dem Nutzer: Claude entwickelt Version 4 in einer Linux-Sandbox (claude.ai), der Nutzer schließt
-die Tests auf dem Windows-Laptop ab. Grund: In der Sandbox gibt es nur Chromium, WebKit (iPhone/iPad-Projekte)
-lässt sich dort nicht laden.
+Die volle Testsuite (Unit, Typprüfung, alle Playwright-Projekte in Chromium und WebKit) läuft auf GitHub
+Actions: [../.github/workflows/augur.yml](../.github/workflows/augur.yml). Damit kann von überall entwickelt
+werden (Laptop, iPad mit Claude, Claude-Sandbox); das Test-Gate ist der Lauf auf GitHub, nicht ein Rechner.
 
-- **Branch `augur-v4`.** Alle Arbeit von Version 4 läuft dort; `main` (= GitHub Pages) bleibt unberührt, bis
-  der Laptop die volle Testsuite grün meldet. So gilt „nie rot committen“ weiter für `main`.
-- **In der Sandbox geprüft** vor jedem Commit: `npm test`, `npm run typecheck`, E2E der Projekte `desktop`
-  und `desktop-fullhd` (mit vorinstalliertem Chromium und Linux-Screenshot-Baselines außerhalb des Repos).
-  Layouts für iPhone und iPad werden dort nur in Chromium mit passender Fenstergröße angesehen.
-- **Ein Commit je Feature** auf `augur-v4`, Nachricht `Augur: v4 – <feature>`, danach Push. Im Plan
-  (`design/implementation.md`, Abschnitt „Version 4“) steht bei jedem Punkt eine Zeile **Sandbox:** mit Commit,
-  geprüften Projekten und dem, was auf dem Laptop noch offen ist. Das Kästchen bleibt leer, bis alle Tests
-  (auch WebKit) grün sind (Repo-Regel 2).
-- **Auf dem Laptop** (Git Bash im Ordner `augur`):
+- **Auslöser:** jeder Push und jeder Pull Request, der etwas unter `augur/` oder den Workflow ändert. Andere
+  Projekte des Repos lösen ihn nicht aus. Kein Branch-Schutz (Entscheidung des Nutzers).
+- **Ablauf:** größere Arbeit auf einem Branch (Version 4: `augur-v4`), Commit, Push, Lauf grün abwarten, erst
+  dann nach `main` mergen (= Auslieferung auf GitHub Pages). Repo-Regel „nie rot committen“ gilt für `main`;
+  auf dem Branch darf ein roter Lauf stehen, solange er im selben Feature behoben wird.
+- **Status ansehen:** Reiter „Actions“ im Repo; fehlgeschlagene Tests erscheinen dort als Annotationen
+  (Reporter `github`), die Spuren als Artefakt `playwright-results`. Ohne Anmeldung lesbar über
+  `https://api.github.com/repos/PeterWazinski/niceties/actions/runs?branch=<branch>` und die
+  Check-Run-Annotationen (so liest Claude in der Sandbox die Ergebnisse; dort ist kein gültiges GitHub-Token).
+- **Screenshot-Baselines nur für Linux** (`*-linux.png`), erzeugt auf GitHub Actions: ein Push, dessen
+  Commit-Nachricht `[update-snapshots]` enthält, lässt die Suite mit `--update-snapshots` laufen und committet die
+  Bilder auf denselben Branch, als Peter Wazinski. Danach `git pull` und die Bilder ansehen. Lokal (Windows,
+  Sandbox) vergleicht Playwright keine Screenshots (`ignoreSnapshots` ohne `CI`); alle anderen Prüfungen dieser
+  Tests laufen trotzdem. Die früheren `*-win32.png` sind entfernt.
+- **Lokal** bleibt alles wie gehabt (`npm test`, `npm run typecheck`, `npx playwright test --project=…`), zum
+  Iterieren. Ein vollständiger lokaler Lauf vor dem Push ist nicht mehr nötig.
+- **Echte Geräte:** WebKit unter Linux ist nicht Safari. Vor einer Auslieferung einmal auf iPad und iPhone
+  ansehen (Prüfliste Phase 12).
 
-  ```
-  git fetch && git switch augur-v4 && git pull
-  npm ci
-  npm test && npm run typecheck
-  npm run test:e2e                                  # alle Projekte; Laufzeit ca. 10 min
-  npx playwright test --update-snapshots <spec>     # nur wo der Plan „Baseline neu“ nennt; Bilder ansehen!
-  ```
+### Version 4: Entwicklung in der Sandbox (2026-12-23/24)
 
-  Bei Fehlern: Ursache beheben (oder Claude mit Log und Screenshot fragen), dann Kästchen abhaken, Commit
-  `Augur: v4 – laptop tests for <feature>`, Push. Wenn alle Punkte von Version 4 grün sind: `git switch main`,
-  `git merge --ff-only augur-v4`, `sw.js`-`VERSION` prüfen, Push (= Auslieferung).
-- Die Windows-Baselines (`*-win32.png`) erzeugt nur der Laptop. Ändert ein Feature das Layout, schlagen die
-  betroffenen Screenshot-Tests dort zunächst erwartbar fehl; der Plan nennt sie beim jeweiligen Punkt.
+Version 4 entstand in der Claude-Sandbox auf dem Branch `augur-v4`, je Feature ein Commit
+(`Augur: v4 – <feature>`); im Plan steht bei jedem Punkt eine Zeile **Sandbox:** mit den geänderten Dateien. Die
+ursprünglich geplante Übergabe an den Laptop für die WebKit-Tests entfällt, das übernimmt GitHub Actions.
+In der Sandbox liefen zusätzlich Chromium-Nachbildungen der WebKit-Projekte (Konfiguration außerhalb des Repos).
 
 ## Spielregeln und Voreinstellungen in Kürze
 
