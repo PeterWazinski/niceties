@@ -28,9 +28,9 @@ body{margin:0}
 </div>
 </sc-for>
 </div>
-<div style="width: 710px; align-self: center; display: flex; flex-direction: column; gap: 10px">
+<div style="width: 710px; align-self: center; display: flex; flex-direction: column; gap: 10px; padding-top: 12px">
 <sc-for list="{{reihen}}" as="r" hint-placeholder-count="4">
-<dc-import name="Reihe" karten="{{r.karten}}" luecke="{{r.luecke}}" hint-size="100%,132px"></dc-import>
+<dc-import name="Reihe" karten="{{r.karten}}" kopf="{{r.kopf}}" zaehler="{{zaehler}}" karte="{{r.karte}}" luecke="{{r.luecke}}" zb="{{r.zb}}" hint-size="100%,132px"></dc-import>
 </sc-for>
 </div>
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 4px">
@@ -44,11 +44,12 @@ body{margin:0}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":820,"height":1180}}'>
+<script type="text/x-dc" data-dc-script data-props='{"zaehler":{"editor":"boolean","default":true},"$preview":{"width":820,"height":1180}}'>
 class Component extends DCLogic {
 renderVals() {
 return {
-reihen: [[8, 9, 13], [27, 31, 33, 38, 41], [55, 58], [72, 76, 80, 84]].map((karten) => ({ karten, luecke: 10 })),
+zaehler: this.props.zaehler !== false,
+reihen: [[8, 9, 13], [27, 31, 33, 38, 41], [55, 58], [72, 76, 80, 84]].map((karten, i) => ({ karten, kopf: i === 0, karte: 110, luecke: 10, zb: 66 })),
 hand: [4, 17, 35, 44, 60, 77, 99].map((n) => ({ n, label: `Karte ${n} spielen` })),
 bots: [{ name: 'Bot 1', stufe: 'Anfänger', nest: 0, stand: 9 }, { name: 'Bot 2', stufe: 'Geübt', nest: 4, stand: 21 }, { name: 'Bot 3', stufe: 'Experte', nest: 0, stand: 17 }]
 };

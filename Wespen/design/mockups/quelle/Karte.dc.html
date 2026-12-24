@@ -15,7 +15,7 @@ body{margin:0}
 <div style="width: 100%; line-height: 0">
 <svg viewBox="{{box}}" role="img" aria-label="{{label}}" style="display: block; width: 100%; height: auto; overflow: visible">
 <sc-if value="{{istWabe}}" hint-placeholder-val="{{ false }}">
-<path d="M50 5L96 31V85L50 111L4 85V31Z" fill="{{grund}}" stroke="{{rand}}" stroke-width="3" stroke-linejoin="round"></path>
+<path d="M50 5L96 31V85L50 111L4 85V31Z" fill="{{grund}}"></path>
 </sc-if>
 <sc-if value="{{istKarte}}" hint-placeholder-val="{{ true }}">
 <rect x="1" y="1" width="98" height="{{hoehe}}" rx="9" fill="{{grund}}" stroke="#2B2A33" stroke-width="1.6"></rect>
@@ -62,12 +62,11 @@ return { out, s, breite: (x - 144) * s };
 const wz = (k) => k === 55 ? 7 : k % 11 === 0 ? 5 : k % 10 === 0 ? 3 : k % 5 === 0 ? 2 : 1;
 const istWabe = form === 'wabe', istRuecken = form === 'ruecken', istKarte = !istWabe;
 const w = wz(n), H = form === 'hand' ? 140 : 116;
-let ziffern = [], wespen = [], grund = '#FFFFFF', rand = '#8FB4C4';
+let ziffern = [], wespen = [], grund = '#FFFFFF';
 if (istWabe) {
-const z = setze(n, 38);
-ziffern = z.out.map((o) => ({ d: o.d, t: `translate(${50 - z.breite / 2 + o.x} 74) scale(${z.s})` }));
-wespen = [{ t: 'translate(50 33) scale(.36)' }];
-grund = voll ? '#FFC21F' : '#FFFFFF'; rand = voll ? '#2B2A33' : '#8FB4C4';
+const z = setze(n, n > 9 ? 46 : 52);
+ziffern = z.out.map((o) => ({ d: o.d, t: `translate(${50 - z.breite / 2 + o.x} 58) scale(${z.s})` }));
+grund = voll ? '#FFC21F' : '#FFFFFF';
 } else if (istRuecken) { grund = '#FFE08A'; }
 else {
 const hand = form === 'hand', h = hand ? 42 : 38;
@@ -79,7 +78,7 @@ const my = hand ? 95 : 82, dehnung = hand ? 1.4 : 1;
 wespen = L[w].map((p, i) => ({ t: `translate(${50 + p[0]} ${my + p[1] * dehnung}) rotate(${w === 1 ? 0 : [-10, 10, 6, -8, 9, -6, 8][i]}) scale(${S[w]})` }));
 grund = { 1: '#FFFFFF', 2: '#FFF6D2', 3: '#FFEBA3', 5: '#FFD0A0', 7: '#FF9E80' }[w];
 }
-return { box: `0 0 100 ${H}`, hoehe: H - 2, istWabe, istKarte, istRuecken, ziffern, wespen, grund, rand,
+return { box: `0 0 100 ${H}`, hoehe: H - 2, istWabe, istKarte, istRuecken, ziffern, wespen, grund,
 label: istRuecken ? 'Verdeckte Karte' : istWabe ? `${n} Stiche in dieser Reihe` : `Karte ${n}, ${w} ${w === 1 ? 'Wespe' : 'Wespen'}` };
 }
 }

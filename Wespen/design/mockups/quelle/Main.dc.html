@@ -28,9 +28,9 @@ body{margin:0}
 </div>
 </sc-for>
 </div>
-<div style="display: flex; flex-direction: column; gap: 5px">
+<div style="display: flex; flex-direction: column; gap: 5px; padding-top: 12px">
 <sc-for list="{{reihen}}" as="r" hint-placeholder-count="4">
-<dc-import name="Reihe" karten="{{r.karten}}" wahl="{{wahl}}" luecke="{{r.luecke}}" hint-size="100%,68px"></dc-import>
+<dc-import name="Reihe" karten="{{r.karten}}" kopf="{{r.kopf}}" zaehler="{{zaehler}}" karte="{{r.karte}}" luecke="{{r.luecke}}" zb="{{r.zb}}" wahl="{{wahl}}" hint-size="100%,68px"></dc-import>
 </sc-for>
 </div>
 <div style="display: flex; align-items: center; justify-content: space-between; height: 26px; padding: 0 4px">
@@ -44,16 +44,16 @@ body{margin:0}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"szene":{"editor":"enum","options":["waehlen","start","nehmen"],"default":"waehlen"},"$preview":{"width":390,"height":664}}'>
+<script type="text/x-dc" data-dc-script data-props='{"szene":{"editor":"enum","options":["waehlen","start","nehmen"],"default":"waehlen"},"zaehler":{"editor":"boolean","default":true},"$preview":{"width":390,"height":664}}'>
 class Component extends DCLogic {
 renderVals() {
 const s = this.props.szene ?? 'waehlen', start = s === 'start', nehmen = s === 'nehmen';
 const reihen = start ? [[47], [27], [55], [72]] : [[8, 9, 13], [27, 31, 33, 38, 41], [55, 58], [72, 76, 80, 84]];
 const hand = start ? [4, 13, 17, 33, 35, 44, 58, 60, 77, 99] : [4, 17, 35, 44, 60, 77, 99];
 return {
-runde: start ? 1 : 4, wahl: nehmen, 
+runde: start ? 1 : 4, wahl: nehmen, zaehler: this.props.zaehler !== false, 
 status: nehmen ? 'Zu niedrig: Wähle eine Reihe' : 'Wähle eine Karte',
-reihen: reihen.map((karten) => ({ karten, luecke: 6 })),
+reihen: reihen.map((karten, i) => ({ karten, kopf: i === 0, karte: 58, luecke: 6, zb: 38 })),
 hand: hand.map((n) => ({ n, label: `Karte ${n} spielen`, deckung: nehmen && n !== 4 ? 0.4 : 1 })),
 bots: [['Bot 1', 0, 9, 15], ['Bot 2', start ? 0 : 4, 21, 62], ['Bot 3', 0, 17, 90]].map((b) => ({ name: b[0], nest: b[1], stand: b[2], karte: b[3], form: nehmen ? 'reihe' : 'ruecken' }))
 };

@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel – Product Requirements Document
 
-Stand: **Entwurf 2** · 2026-12-24 · noch nicht umgesetzt (im Ordner liegt das lauffähige Gerüst der Vorlage)
+Stand: **Entwurf 3** · 2026-12-24 · noch nicht umgesetzt (im Ordner liegt das lauffähige Gerüst der Vorlage)
 
 „6 Wespen sind zu viel“ ist ein Karten-Ablegespiel für den Browser: ein Mensch gegen drei Bots. Alle
 wählen gleichzeitig eine Karte, die Karten wandern der Größe nach an vier Reihen; wer die sechste Karte an eine
@@ -36,7 +36,8 @@ Entscheidungsgeschichte (die steht in Git). Umsetzung: [implementation.md](imple
 | Punkt | Festlegung |
 |---|---|
 | Spieler | fest 4: eine Person gegen 3 Bots |
-| Geräte | iPad quer und hoch (Safari, Homescreen-App); iPhone hoch und quer; Desktop-Browser bis Full HD |
+| Geräte | iPad quer und hoch (Safari, Homescreen-App); iPhone ab 6 Zoll hoch und quer; Desktop-Browser bis Full HD |
+| Nicht unterstützt | Handys unter 6 Zoll (z. B. iPhone SE, iPhone mini): keine Anpassung, keine Tests |
 | Eingabe | Touch zuerst; Maus; Tastenkürzel am Desktop (N neues Spiel, S Einstellungen, H Regeln) |
 | Netz | nur beim ersten Laden |
 
@@ -119,7 +120,7 @@ Eigene Beispiele als Vorlage für Unit-Tests. Endkarten der Reihen in Klammern:
 
 | Gruppe | Einstellung | Werte | Voreinstellung |
 |---|---|---|---|
-| Anzeige | Stichsumme je Reihe | an / aus | an |
+| Anzeige | Stichzähler | an / aus | an |
 | Bots | Gegner | Leicht / Mittel / Schwer (4.3) | Mittel |
 | | Tempo | langsam / normal / schnell (5.3) | normal |
 | Allgemein | Sprache | Deutsch / English | Gerätesprache |
@@ -191,9 +192,12 @@ Tests; ein kurzer geseedeter Unit-Test prüft nur, dass der Simulator läuft.
 - **Titelzeile:** Wespen-Wappen und Titel; rechts Regeln und Einstellungen. Auf dem iPhone Kurztitel „6 Wespen“.
 - **Info:** „Durchgang 2 · Runde 4 / 10“ und Statuszeile („Wähle eine Karte“, „Bots überlegen“, „Bot 2 nimmt Reihe 3“,
   „Wähle eine Reihe“).
-- **Vier Reihen** untereinander, je 5 Kartenplätze und am Ende eine **Wabe als sechster Platz**. Sie zeigt eine Wespe und die
-  Stichsumme der Reihe; ist „Stichsumme je Reihe“ aus, nur die Wespe. Bei 5 Karten färben sich Wabe und Reihe gelb: Die nächste
-  Karte nimmt die Reihe.
+- **Vier Reihen** untereinander mit je 5 Kartenplätzen auf einer eigenen Fläche. Bei 5 Karten färbt sich die Fläche gelb: Die
+  nächste Karte nimmt die Reihe.
+- **Stichzähler:** eigene schmale Spalte rechts **neben** den Reihenflächen, mit Abstand abgesetzt und mit „Stiche“ überschrieben. Je
+  Reihe eine kleine Wabe ohne Rahmen mit der Stichsumme, deutlich kleiner als eine Karte (höchstens etwa 70 % der Kartenbreite), bei voller
+  Reihe gelb. Mit der Einstellung „Stichzähler: aus“ entfällt die ganze Spalte, auch bei der Reihenwahl; die Reihen rücken in
+  die Mitte, die Kartengröße bleibt gleich.
 - **Plätze der Bots:** Name, Stufe, „Nest“ (Stiche in diesem Durchgang), „Stand“ (Stiche aus den gewerteten Durchgängen)
   und die Karte der laufenden Runde (verdeckt, dann offen).
 - **Eigener Platz:** Nest und Stand neben der Statuszeile, im iPad-Querformat in der Spielstandtabelle.
@@ -209,8 +213,8 @@ Tests; ein kurzer geseedeter Unit-Test prüft nur, dass der Simulator läuft.
 4. Bei „Volle Reihe“ und „Zu niedrig“ fliegen die Karten der Reihe zum Platz des Spielers, dort steigt die Stichzahl
    („+8“).
 5. Ist die Karte des Menschen zu niedrig, sind alle vier Reihen grün umrandet und antippbar. Die gespielte Karte bleibt
-   deutlich sichtbar, die übrige Hand ist abgeblendet. Bei der Reihenwahl erscheint die Stichsumme immer, auch wenn sie sonst
-   ausgeschaltet ist. Eine Vorauswahl gibt es nicht.
+   deutlich sichtbar, die übrige Hand ist abgeblendet.
+   Eine Vorauswahl gibt es nicht.
 
 ### 5.3 Tempo und Animation
 
@@ -242,11 +246,10 @@ Entwurfsfläche, nicht direkt im Browser lauffähig).
 
 - Karten in den Reihen dürfen flacher sein als Handkarten (**kompakte Kartenform**), damit vier Reihen in die Höhe
   passen. Zahl und Wespenzahl bleiben vollständig sichtbar, Karten in Reihen überlappen nicht.
-- Bezugsgrößen iPhone: hoch 390 × 664, 390 × 844, 375 × 553; quer 844 × 390, 667 × 375. Auf 375 × 553 dürfen Handkarten
-  einander überlappen.
-- Kartenbreiten im Mockup (Reihe / Hand): iPhone hoch 390 × 664 etwa 55 / 57 px, iPhone quer 844 × 390 etwa 62 / 58 px,
-  iPad quer 1180 × 820 etwa 103 / 98 px, iPad hoch 820 × 1180 etwa 108 / 104 px.
-- Noch nicht im Mockup geprüft: 375 × 553 und 667 × 375; dort zuerst Kartenhöhe und Abstände verkleinern.
+- Bezugsgrößen iPhone (6,1 Zoll, kleinste unterstützte Größe): hoch 390 × 664 (Safari) und 390 × 844 (App); quer 750 × 342
+  (Safari) und 844 × 390 (App).
+- Kartenbreiten im Mockup (Reihe / Hand / Stichzähler), in px: iPhone hoch 390 × 664: 58 / 57 / 38; iPhone quer 844 × 390:
+  56 / 66 / 38; iPhone quer 750 × 342: 47 / 70 / 34; iPad quer 1180 × 820: 100 / 98 / 60; iPad hoch 820 × 1180: 110 / 104 / 66.
 - Schrift mindestens 11 px, Knöpfe mindestens 44 × 44 px, antippbare Reihen über die ganze Zeile.
 
 ### 5.5 Kartengestaltung
@@ -277,12 +280,12 @@ Release 1, als CSS-Variablen in `css/themes.css`:
 | `--panel` | Reihen, Plätze, Tafeln | `#EEF7FA` |
 | `--line` | leere Plätze, Trennlinien | `#C3DCE6` |
 | `--text` / `--muted` | Text / Beschriftungen | `#2B2A33` / `#3F4F59` |
-| `--wasp` | Wespengelb, volle Reihe (Wabe) | `#FFC21F` |
-| `--warn` | Grund der vollen Reihe | `#FFF0B8` |
+| `--wasp` | Wespengelb, Stichzähler der vollen Reihe | `#FFC21F` |
+| `--warn` | Fläche der vollen Reihe | `#FFE48F` |
 | `--action` / `--status` | wählbare Reihe / Statuszeile | `#1F7A55` / `#17603F` |
 
 Überschriften in **Baloo 2** Bold (SIL OFL, mit ausgeliefert), sonst Systemschrift. Wespe als App-Icon, Waben für Rückseite und
-sechsten Platz. Kontraste nach WCAG AA.
+Stichzähler. Kontraste nach WCAG AA.
 
 ### 5.7 Sprache
 
@@ -361,7 +364,7 @@ Gegnerhände; Töne (abschaltbar).
 - Die Bot-Sicht enthält keine verdeckten Karten (4.2).
 - H1 und H2 sind belegt (4.5).
 - Nach einem Neuladen in jeder Phase geht das Spiel unverändert weiter.
-- Mit 10 Handkarten ist auf 375 × 553 und 667 × 375 alles sichtbar und bedienbar, ohne zu scrollen.
+- Mit 10 Handkarten ist auf 390 × 664 und 750 × 342 alles sichtbar und bedienbar, ohne zu scrollen.
 - axe-Prüfung ohne Verstöße in allen Layouts; keine Netzwerkanfrage nach dem ersten Laden.
 
 ## 11. Quellen
