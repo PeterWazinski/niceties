@@ -260,7 +260,7 @@ th, td {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  column-gap: .3rem;
+  column-gap: 0;
   font-weight: 700;
   font-size: 1rem;
   white-space: nowrap;
@@ -275,7 +275,7 @@ th, td {
 }
 
 .dealer {
-  margin-left: 0;
+  margin-left: .3rem;
   padding: 0 .4rem;
   border-radius: 1rem;
   border: 1px solid var(--highlight);
@@ -1266,7 +1266,9 @@ dialog.modal::backdrop {
     grid-template-areas: "name name" "bubble count" "card card";
   }
 
-  #seat1 .seat-card, #seat3 .seat-card { justify-self: center; margin-top: .2rem; }
+  #seat1 .seat-card, #seat3 .seat-card { margin-top: .2rem; }
+  #seat1 .seat-card { justify-self: start; }
+  #seat3 .seat-card { justify-self: end; }
   .seat .count { grid-area: count; font-size: 1rem; white-space: nowrap; }
   .seat .seat-card { grid-area: card; }
 
@@ -1287,6 +1289,7 @@ dialog.modal::backdrop {
     color: var(--text);
     font-size: max(10px, .8rem);
     font-weight: 600;
+    white-space: nowrap;
   }
 
   .bubble.over {
@@ -1380,11 +1383,18 @@ dialog.modal::backdrop {
     margin: .3rem auto;
   }
 
+  /* Forehead round: the window stays below the top seat and between the open cards of the side seats, which
+     lie at the outer edges; if its text needs more room, it scrolls. */
   .table:has(.seat-card) dialog.game {
     top: auto;
     bottom: .2rem;
-    max-width: min(17rem, calc(100% - 1rem));
+    max-width: calc(100% - 6.4rem);
+    max-height: calc(100% - 3.8rem);
+    font-size: .85rem;
   }
+
+  .table:has(.seat-card) #seat1 { justify-self: start; }
+  .table:has(.seat-card) #seat3 { justify-self: end; }
 
   #roundDialog, #gameOverDialog {
     top: .2rem;
