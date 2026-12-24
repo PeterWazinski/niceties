@@ -11,7 +11,11 @@ export default defineConfig({
   workers: 2,
   // No retries: a flaky test must be fixed, not rerun (implementation.md, working rules).
   retries: 0,
-  reporter: [["list"]],
+  // On GitHub Actions failures also become annotations of the run (readable without logging in).
+  reporter: process.env.CI ? [["list"], ["github"]] : [["list"]],
+  // Screenshot baselines exist for Linux only and are made on GitHub Actions (.github/workflows/augur.yml);
+  // elsewhere the screenshot comparisons are left out, all other checks of those tests still run.
+  ignoreSnapshots: !process.env.CI,
   use: {
     baseURL: "http://localhost:" + PORT + "/",
     trace: "retain-on-failure"

@@ -1,0 +1,65 @@
+# Tests for Augur (augur/): unit tests, type check and all Playwright projects (Chromium and WebKit).
+# Runs only when something under augur/ or this file changes. No branch protection depends on it.
+#
+# Screenshot baselines are made here (Linux) and nowhere else: a push whose commit message contains
+# "[update-snapshots]" runs the suite with --update-snapshots and commits the new images to the same branch,
+# as Peter Wazinski (the repository's commit identity). Look at the images before relying on them.
+name: Augur tests
+
+on:
+  push:
+    paths: ["augur/**", ".github/workflows/augur.yml"]
+  pull_request:
+    paths: ["augur/**", ".github/workflows/augur.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: augur-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: augur
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: "true"
+      UPDATE: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[update-snapshots]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: augur/package-lock.json
+      - run: npm ci
+      - name: Unit tests and type check
+        run: npm test && npm run typecheck
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium webkit
+      - name: End-to-end tests
+        if: env.UPDATE != 'true'
+        run: npx playwright test
+      - name: End-to-end tests, writing new screenshot baselines
+        if: env.UPDATE == 'true'
+        run: npx playwright test --update-snapshots
+      # Also after failed tests, so that one run yields all images; failing tests are fixed separately.
+      - name: Commit the new baselines
+        if: always() && env.UPDATE == 'true'
+        run: |
+          git add -A tests/e2e
+          if git diff --cached --quiet; then echo "No baseline changed."; exit 0; fi
+          git -c user.name="Peter Wazinski" -c user.email="p.wazinski@gmx.de" \
+            commit -m "Augur: v4 – Linux screenshot baselines from CI"
+          git push
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: augur/test-results
+          retention-days: 7
