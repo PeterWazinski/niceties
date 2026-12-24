@@ -266,6 +266,11 @@ th, td {
   white-space: nowrap;
 }
 
+/* Flex items lose their outer spaces: the dot between name and strength gets its room here. */
+.name .sep {
+  padding: 0 .3em;
+}
+
 .seat.turn .name::before {
   display: inline-block;
   width: 1.15em;
