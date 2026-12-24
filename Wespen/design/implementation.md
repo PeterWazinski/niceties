@@ -125,21 +125,21 @@ Tests:
 
 ### Phase 2 – Regeln und Zustand
 
-- [ ] `cards.js`: Wespen je Karte (PRD 3.2)
-- [ ] `deal.js`: 10 Karten je Spieler, 4 Startreihen, geseedet (PRD 3.3)
-- [ ] `rules.js`: Zielreihe, drei Fälle des Anlegens (PRD 3.5)
-- [ ] `scoring.js`: Durchgangswertung, Spielende ab 66, Rangliste mit geteilten Plätzen (PRD 3.6)
-- [ ] `state.js`: Zustandsmaschine, `event`, `serialize`/`restore`
+- [x] `cards.js`: Wespen je Karte (PRD 3.2)
+- [x] `deal.js`: 10 Karten je Spieler, 4 Startreihen, geseedet (PRD 3.3)
+- [x] `rules.js`: Zielreihe, drei Fälle des Anlegens (PRD 3.5)
+- [x] `scoring.js`: Durchgangswertung, Spielende ab 66, Rangliste mit geteilten Plätzen (PRD 3.6)
+- [x] `state.js`: Zustandsmaschine, `event`, `serialize`/`restore`
 
 Tests (Unit):
-- [ ] Kartentabelle: 104 Karten, 171 Stiche, Anzahl je Wespenzahl
-- [ ] alle Prüfbeispiele aus PRD 3.7, dazu Grenzfälle: Karte 1, Karte 104, Reihe wechselt innerhalb einer Runde das Ende, volle
+- [x] Kartentabelle: 104 Karten, 171 Stiche, Anzahl je Wespenzahl
+- [x] alle Prüfbeispiele aus PRD 3.7, dazu Grenzfälle: Karte 1, Karte 104, Reihe wechselt innerhalb einer Runde das Ende, volle
       Reihe direkt nach „Zu niedrig“
-- [ ] unerlaubte Aktionen: fremde oder schon gespielte Karte, zweimal wählen, Reihenwahl zur falschen Zeit
-- [ ] Spielende bei 65, 66 und mehr; Gleichstand beim Sieg; kein Ende mitten im Durchgang
-- [ ] 1000 zufällige Partien mit 4 und je 100 mit 3 und 5 Spielern: jede ausgeteilte Karte existiert genau einmal, Reihen 1–5
+- [x] unerlaubte Aktionen: fremde oder schon gespielte Karte, zweimal wählen, Reihenwahl zur falschen Zeit
+- [x] Spielende bei 65, 66 und mehr; Gleichstand beim Sieg; kein Ende mitten im Durchgang
+- [x] 1000 zufällige Partien mit 4 und je 100 mit 3 und 5 Spielern: jede ausgeteilte Karte existiert genau einmal, Reihen 1–5
       Karten und aufsteigend, höchstens ein „Zu niedrig“ je Runde, jede Partie endet
-- [ ] Speichern und Laden nach **jeder** Aktion einer Partie ergibt denselben weiteren Verlauf
+- [x] Speichern und Laden nach **jeder** Aktion einer Partie ergibt denselben weiteren Verlauf
 
 ### Phase 3 – Karten
 

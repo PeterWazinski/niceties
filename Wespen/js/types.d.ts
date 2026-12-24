@@ -1,6 +1,11 @@
 // Shared types, imported in JSDoc with `@import`.
 export type Language = "de" | "en";
 
+/** The number on the card, 1–104. */
+export type Card = number;
+/** 0 is the human. */
+export type PlayerId = number;
+
 export interface Settings {
   /** null = language of the device */
   language: Language | null;
@@ -11,4 +16,63 @@ export interface Rng {
   int(n: number): number;
   shuffle<T>(array: T[]): T[];
   getState(): number;
+}
+
+export type Phase = "DEAL" | "CHOOSE" | "PLACE" | "CHOOSE_ROW" | "ROUND_DONE" | "GAME_OVER";
+
+/** A card that was played and is not placed yet. */
+export interface Played {
+  player: PlayerId;
+  card: Card;
+}
+
+/** One placed card. add: put at the end; full: took a row of five; low: fitted nowhere, took a chosen row. */
+export interface PlaceEvent extends Played {
+  row: number;
+  kind: "add" | "full" | "low";
+  taken: Card[];
+  stings: number;
+}
+
+/** Names in the code: turn = "Runde" (everybody plays one card), round = "Durchgang" (ten turns). */
+export interface GameState {
+  version: 1;
+  seed: number;
+  rng: number;
+  phase: Phase;
+  round: number;
+  /** 1–10 */
+  turn: number;
+  hands: Card[][];
+  rows: Card[][];
+  /** Chosen cards that still lie face down. */
+  chosen: (Card | null)[];
+  /** Revealed cards that are not placed yet, ascending. */
+  queue: Played[];
+  /** All cards of the current turn, ascending; stays until the next turn is complete. */
+  played: Played[];
+  /** Cards taken in this round. */
+  nests: Card[][];
+  /** Stings per round and player. */
+  history: number[][];
+  totals: number[];
+  event: PlaceEvent | null;
+}
+
+export type Action =
+  | { type: "next" }
+  | { type: "choose"; player: PlayerId; card: Card }
+  | { type: "chooseRow"; player: PlayerId; row: number };
+
+/** What a player may know (PRD 4.2). */
+export interface BotView {
+  player: PlayerId;
+  turn: number;
+  hand: Card[];
+  handSizes: number[];
+  rows: Card[][];
+  /** Revealed cards that are not placed yet. */
+  queue: Played[];
+  nests: Card[][];
+  totals: number[];
 }
