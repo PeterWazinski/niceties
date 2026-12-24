@@ -5,13 +5,11 @@ export const TEXTS = Object.freeze({
   de: {
     roll: "Würfeln",
     version: "Version",
-    theme: "Farbthema wechseln",
     language: "Sprache wechseln",
   },
   en: {
     roll: "Roll",
     version: "Version",
-    theme: "Change color theme",
     language: "Change language",
   },
 });

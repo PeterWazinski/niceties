@@ -12,14 +12,14 @@ const memory = () => {
 test("settings are saved and loaded", () => {
   const backend = memory();
   const storage = createStorage(() => backend);
-  storage.saveSettings({ theme: "darkgreen", language: "en" });
-  assert.deepEqual(storage.loadSettings(), { theme: "darkgreen", language: "en" });
+  storage.saveSettings({ language: "en" });
+  assert.deepEqual(storage.loadSettings(), { language: "en" });
 });
 
 test("a failing or broken storage gives the defaults", () => {
   const throwing = createStorage(() => { throw new Error("blocked"); });
   assert.deepEqual(throwing.loadSettings(), { ...DEFAULT_SETTINGS });
-  throwing.saveSettings({ theme: "navy", language: null });
+  throwing.saveSettings({ language: null });
   const backend = memory();
   backend.setItem("x", "y");
   const broken = createStorage(() => ({ getItem: () => "{not json", setItem: () => {} }));

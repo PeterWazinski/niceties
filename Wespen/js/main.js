@@ -1,8 +1,8 @@
 /**
- * Entry point and view. `?seed=` makes the dice reproducible (tests), `?lang=` and `?theme=` preset settings.
+ * Entry point and view. `?seed=` makes the dice reproducible (tests), `?lang=` presets the language.
  * Replace the dice demo by the game; keep logic in modules without DOM.
  */
-import { APP_VERSION, LANGUAGE_OPTIONS, THEME_OPTIONS } from "./config.js";
+import { APP_VERSION, LANGUAGE_OPTIONS } from "./config.js";
 import { deviceLanguage, translator } from "./i18n.js";
 import { createRng } from "./rng.js";
 import { createStorage } from "./storage.js";
@@ -10,7 +10,6 @@ import { createStorage } from "./storage.js";
 const query = new URLSearchParams(location.search);
 const storage = createStorage();
 const settings = storage.loadSettings();
-settings.theme = THEME_OPTIONS.find((theme) => theme === query.get("theme")) ?? settings.theme;
 settings.language = LANGUAGE_OPTIONS.find((language) => language === query.get("lang")) ?? settings.language;
 const seed = query.has("seed") ? Number(query.get("seed")) : crypto.getRandomValues(new Uint32Array(1))[0];
 const rng = createRng(seed);
@@ -22,7 +21,6 @@ function render() {
   const language = settings.language ?? deviceLanguage();
   const t = translator(language);
   document.documentElement.lang = language;
-  document.documentElement.dataset.theme = settings.theme;
   for (const element of document.querySelectorAll("[data-text]")) {
     element.textContent = t(/** @type {any} */ (element.getAttribute("data-text")));
   }
@@ -34,11 +32,6 @@ function render() {
 
 byId("rollButton").addEventListener("click", () => {
   byId("result").textContent = String(rng.int(6) + 1);
-});
-byId("themeButton").addEventListener("click", () => {
-  settings.theme = settings.theme === "navy" ? "darkgreen" : "navy";
-  storage.saveSettings(settings);
-  render();
 });
 byId("languageButton").addEventListener("click", () => {
   settings.language = (settings.language ?? deviceLanguage()) === "de" ? "en" : "de";

@@ -3,7 +3,7 @@
  * the app then goes on without saving.
  */
 /** @import { Settings } from "./types" */
-import { DEFAULT_SETTINGS, LANGUAGE_OPTIONS, STORAGE_PREFIX, THEME_OPTIONS } from "./config.js";
+import { DEFAULT_SETTINGS, LANGUAGE_OPTIONS, STORAGE_PREFIX } from "./config.js";
 
 const KEY = STORAGE_PREFIX + "settings";
 
@@ -15,7 +15,6 @@ export function createStorage(backend = () => globalThis.localStorage) {
       try {
         const stored = JSON.parse(backend().getItem(KEY) ?? "{}");
         return {
-          theme: THEME_OPTIONS.includes(stored.theme) ? stored.theme : DEFAULT_SETTINGS.theme,
           language: LANGUAGE_OPTIONS.includes(stored.language) ? stored.language : DEFAULT_SETTINGS.language,
         };
       } catch {

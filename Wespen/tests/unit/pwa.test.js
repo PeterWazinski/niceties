@@ -58,3 +58,11 @@ test("sw.js has a version equal to APP_VERSION and only cleans up its own caches
   assert.equal(/const VERSION = "(\d+)";/.exec(source)?.[1], APP_VERSION, "the page shows the version of the app");
   assert.match(source, /key\.startsWith\("[^"]+-"\)/);
 });
+
+test("every file under assets/ is named in LICENSES.md", () => {
+  const licenses = read("assets/LICENSES.md");
+  const files = fs.readdirSync(path.join(ROOT, "assets"), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name !== "LICENSES.md").map((entry) => entry.name);
+  assert.ok(files.length > 0);
+  for (const file of files) assert.ok(licenses.includes(file), file);
+});

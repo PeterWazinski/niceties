@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel – Product Requirements Document
 
-Stand: **Entwurf 4** · 2026-12-24 · noch nicht umgesetzt (im Ordner liegt das lauffähige Gerüst der Vorlage)
+Stand: **Entwurf 4** · 2026-12-24 · freigegeben, in Umsetzung
 
 „6 Wespen sind zu viel“ ist ein Karten-Ablegespiel für den Browser: ein Mensch gegen drei Bots. Alle
 wählen gleichzeitig eine Karte, die Karten wandern der Größe nach an vier Reihen; wer die sechste Karte an eine
@@ -240,6 +240,10 @@ Entwurfsfläche, nicht direkt im Browser lauffähig).
 | **iPhone hoch** | `orientation: portrait` und Breite < 700 px | Bots als kompakte Leiste oben, Reihen über die volle Breite, Hand in zwei Reihen zu 5 |
 | **iPhone quer** | `orientation: landscape` und Höhe < 500 px | Info und Bots als eine Zeile oben, Reihen links, Hand rechts in zwei Reihen zu 5 |
 
+- **Installierte iPad-App:** iPadOS legt die Statusleiste über die Seite und verwischt auch den Streifen darunter. Die
+  Titelzeile beginnt dort deshalb 25 px unter der Statusleiste (`env(safe-area-inset-top) + 25px`, wie in Augur). Der Tisch gleicht die
+  fehlende Höhe durch kleinere Karten aus. Im Browser und auf dem iPhone gilt nur der Sicherheitsabstand.
+- Bezugsgröße iPad: iPad Air 4 (10,9 Zoll), 1180 × 820 und 820 × 1180.
 - Karten in den Reihen dürfen flacher sein als Handkarten (**kompakte Kartenform**), damit vier Reihen in die Höhe
   passen. Zahl und Wespenzahl bleiben vollständig sichtbar, Karten in Reihen überlappen nicht.
 - Bezugsgrößen iPhone (6,1 Zoll, kleinste unterstützte Größe): hoch 390 × 664 (Safari) und 390 × 844 (App); quer 750 × 342

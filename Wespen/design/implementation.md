@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel – Implementationsplan
 
-Stand: **Entwurf 1 zur Durchsicht** · 2026-12-24 · Phase 1 teilweise erledigt, sonst noch nichts umgesetzt
+Stand: 2026-12-24 · freigegeben, Phasen 1–4 in Arbeit
 
 Setzt [wespen-prd.md](wespen-prd.md) um; „PRD 3.5“ verweist auf deren Abschnitte. Zeigt nur, was gilt und was offen
 ist; der Verlauf steht in Git.
@@ -101,8 +101,8 @@ Aktionen: `next`, `choose { player, card }`, `chooseRow { player, row }`. Die Sp
 | `ipad-landscape` | iPad gen 7 quer (1080 × 810), WebKit | alle Specs |
 | `desktop` | Chromium 1280 × 800 | alle Specs, Kartenblatt |
 
-- Weitere Größen prüft `layout.spec.js` durch Ändern des Fensters: iPhone-App 390 × 844 und 844 × 390, iPad 820 × 1180 und
-  1180 × 820 (Mockup), Full HD 1920 × 1080.
+- Weitere Größen prüft `layout.spec.js` durch Ändern des Fensters: iPhone-App 390 × 844 und 844 × 390, iPad Air 4 820 × 1180 und
+  1180 × 820 (Mockup und Testgerät des Nutzers), Full HD 1920 × 1080.
 - `tests/e2e/helpers.js`: Spiel mit Seed öffnen, bis zu einem Zustand spielen, `assertLayout` (nichts überlappt, ragt
   hinaus oder scrollt; Tippflächen ≥ 44 px; Schrift ≥ 11 px).
 - Testschalter in der Adresse: `?seed=`, `?speed=instant`, `?auto` (ein Bot spielt für den Menschen).
@@ -114,14 +114,14 @@ Aktionen: `next`, `choose { player, card }`, `chooseRow { player, row }`. Die Sp
 
 - [x] Projekt aus der Vorlage angelegt, Workflow läuft auf GitHub Actions
 - [x] PRD und Layout-Mockup
-- [ ] PRD und dieser Plan vom Nutzer freigegeben
-- [ ] Thema „Sommertag“ (PRD 5.6) in `css/themes.css`; Umschalter und zweites Thema der Vorlage entfernt
-- [ ] Baloo 2 Bold als Datei unter `assets/fonts/` (aus `@fontsource/baloo-2`), Lizenztext und `assets/LICENSES.md`
-- [ ] App-Icon mit Wespe (`tools/make-icons.mjs`), Farben in Manifest und `index.html`
+- [x] PRD und dieser Plan vom Nutzer freigegeben
+- [x] Thema „Sommertag“ (PRD 5.6) in `css/themes.css`; Umschalter und zweites Thema der Vorlage entfernt
+- [x] Baloo 2 Bold als Datei unter `assets/fonts/` (aus `@fontsource/baloo-2`), Lizenztext und `assets/LICENSES.md`
+- [x] App-Icon mit Wespe (`tools/make-icons.mjs`), Farben in Manifest und `index.html`
 
 Tests:
-- [ ] Unit: jede Datei unter `assets/` steht in `LICENSES.md`; Schrift im Precache
-- [ ] E2E: Smoke-Test der Vorlage ohne Themenwechsel
+- [x] Unit: jede Datei unter `assets/` steht in `LICENSES.md`; Schrift im Precache
+- [x] E2E: Smoke-Test der Vorlage ohne Themenwechsel
 
 ### Phase 2 – Regeln und Zustand
 
@@ -156,6 +156,8 @@ Tests:
 
 - [ ] `view.js` und `css/base.css`: vier Layouts nach PRD 5.4 und Mockup, Maße aus CSS-Variablen und Container-Einheiten;
       Demo der Vorlage entfernt
+- [ ] Installierte iPad-App: Titelzeile 25 px unter der Statusleiste wie in Augur (PRD 5.4); auf dem iPhone und im
+      Browser keine Verschiebung
 - [ ] iPad 1080 × 810: schmaler als das Mockup (1180 × 820); Reihen und Seitenspalten skalieren mit
 - [ ] Stichzähler als eigene Spalte (PRD 5.1), vorerst immer an
 - [ ] `controller.js`: volles Spiel mit einem Tipp je Karte, Reihenwahl, Statuszeile; Ergebnisse zunächst sofort sichtbar
@@ -169,6 +171,7 @@ Tests:
 - [ ] E2E alle Projekte: `assertLayout` mit 10 Handkarten und mit einer vollen Reihe, in allen Größen der Testumgebung
 - [ ] E2E alle Projekte: Reihenwahl bei zu niedriger Karte (fester Seed), gespielte Karte sichtbar, alle vier Reihen
       antippbar
+- [ ] E2E: mit Statusleiste und 25 px Abstand passt der Tisch auf das iPad Air 4 (hoch und quer)
 - [ ] E2E `iphone`, `iphone-landscape`, `ipad-landscape`, `desktop`: ein volles Spiel bis zum Ende
 
 ### Phase 5 – Ablauf und Animation

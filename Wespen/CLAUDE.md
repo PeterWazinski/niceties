@@ -1,8 +1,8 @@
 # 6 Wespen sind zu viel
 
 Karten-Ablegespiel für den Browser nach dem Prinzip von „6 nimmt!“: ein Mensch gegen 3 Bots, offline-fähige PWA.
-Stand: PRD im Entwurf, der Code ist noch die Demo der Vorlage; vieles wird aus [../augur/](../augur/) übernommen. Die allgemeinen Regeln des Repos (falls vorhanden:
-[../CLAUDE.md](../CLAUDE.md)) gelten auch hier.
+Umsetzung in Phasen (Stand im Plan); manches ist aus [../augur/](../augur/) übernommen. Die allgemeinen Regeln des Repos
+([../CLAUDE.md](../CLAUDE.md)) gelten auch hier.
 
 - **Spezifikation:** [design/wespen-prd.md](design/wespen-prd.md) – aktueller Soll-Stand, ohne Entscheidungsgeschichte. Vor
   jeder Verhaltensänderung den passenden Abschnitt lesen und im selben Commit mitpflegen.
@@ -15,7 +15,7 @@ Stand: PRD im Entwurf, der Code ist noch die Demo der Vorlage; vieles wird aus [
   Oberfläche zweisprachig (de/en), Startsprache = Gerätesprache.
 - **Git:** Author und Committer immer `Peter Wazinski <p.wazinski@gmx.de>`. **Keine** `Co-Authored-By`- oder
   Claude-Zeilen in Commit-Nachrichten; Claude wird nur einmal im `README.md` erwähnt. Nachricht:
-  `6 Wespen sind zu viel: <imperativ, kurz>`.
+  `Wespen: <imperativ, kurz>`, je Phase `Wespen: phase N – <title>`.
 - **Technik:** statisches HTML/CSS + ES-Module, JSDoc-Typen mit `checkJs`/`strict` (`tsc --noEmit`), kein
   Framework, kein Build-Schritt, keine neuen Abhängigkeiten ohne Grund. Keine Werbung, kein Tracking, keine
   Netzwerkanfragen nach dem ersten Laden.
