@@ -55,7 +55,7 @@ test("a tap before the bots have decided counts, and the game goes on", async ({
     };
   });
   await page.goto("index.html?seed=11&lang=de&speed=instant");
-  await question(page);
+  await question(page, { bots: false });
   await page.locator("#hand button").nth(4).click();
   await expect(page.locator("#status")).toHaveText("Bots überlegen");
   await expect(page.locator("#hand .own")).toHaveCount(1);

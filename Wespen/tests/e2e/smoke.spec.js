@@ -19,8 +19,10 @@ test("the page loads without errors and asks for a card", async ({ page }) => {
 
 test("the same seed deals the same cards", async ({ page }) => {
   await page.goto(address(7));
+  await question(page);
   const first = await stateOf(page);
   await page.goto(address(7));
+  await question(page);
   expect(await stateOf(page)).toEqual(first);
 });
 
