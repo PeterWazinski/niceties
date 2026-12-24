@@ -10,3 +10,16 @@
   `{2-9,T,J,Q,K,A}{S,H,D,C}.svg`
 
 Die Bilder der Zauberer und Narren und die Rückseite sind eigene Zeichnungen (`js/cardart.js`).
+
+## Schrift: Cormorant SC
+
+- Autor: Christian Thalmann (Catharsis Fonts), „The Cormorant Project Authors“,
+  <https://github.com/CatharsisFonts/Cormorant>; Datei aus dem npm-Paket `@fontsource/cormorant-sc` 5.3.1
+- Lizenz: SIL Open Font License 1.1, Text in [fonts/OFL.txt](fonts/OFL.txt)
+- Datei: [fonts/cormorant-sc-latin-700-normal.woff2](fonts/) (Schnitt Bold, Zeichensatz Latin), unverändert
+
+## Bussard und Federn
+
+Eigene Zeichnungen (2026-12-23) für Version 4: [bussard/head.svg](bussard/head.svg) (Bussardkopf: Wappen,
+Wasserzeichen, Kopf am Spieler am Zug), [bussard/feather.svg](bussard/feather.svg) und
+[bussard/feather-open.svg](bussard/feather-open.svg) (Stichanzeige).

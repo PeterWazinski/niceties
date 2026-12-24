@@ -11,7 +11,11 @@ export default defineConfig({
   workers: 2,
   // No retries: a flaky test must be fixed, not rerun (implementation.md, working rules).
   retries: 0,
-  reporter: [["list"]],
+  // On GitHub Actions failures also become annotations of the run (readable without logging in).
+  reporter: process.env.CI ? [["list"], ["github"]] : [["list"]],
+  // Screenshot baselines exist for Linux only and are made on GitHub Actions (.github/workflows/augur.yml);
+  // elsewhere the screenshot comparisons are left out, all other checks of those tests still run.
+  ignoreSnapshots: !process.env.CI,
   use: {
     baseURL: "http://localhost:" + PORT + "/",
     trace: "retain-on-failure"
@@ -22,15 +26,17 @@ export default defineConfig({
     reuseExistingServer: true,
     env: { PORT: String(PORT) }
   },
-  // The iPhone cannot be played yet (release 2); the iPad in portrait has its own file (portrait.spec.js) because
+  // The iPhone in portrait cannot be played yet (release 2); in landscape it has its own file (phone-landscape.spec.js,
+  // PRD 5.2); the iPad in portrait has its own file (portrait.spec.js) because
   // the layout differs from the other *.play.spec.js files. The card sheet has its screenshot baseline for one
   // browser only.
   // The iOS device descriptors run WebKit, the closest stand-in for Safari.
   projects: [
-    { name: "iphone", testIgnore: /cards-visual|\.play\.|portrait/, use: { ...devices["iPhone 13"] } },
-    { name: "ipad-portrait", testIgnore: /cards-visual|\.play\./, use: { ...devices["iPad (gen 7)"] } },
-    { name: "ipad-landscape", testIgnore: /visual|portrait/, use: { ...devices["iPad (gen 7) landscape"] } },
-    { name: "desktop", testIgnore: /portrait/, use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
-    { name: "desktop-fullhd", testIgnore: /cards-visual|portrait/, use: { ...devices["Desktop Chrome"], viewport: { width: 1920, height: 1080 } } }
+    { name: "iphone", testIgnore: /cards-visual|\.play\.|portrait|phone-landscape/, use: { ...devices["iPhone 13"] } },
+    { name: "iphone-landscape", testIgnore: /visual|\.play\.|portrait/, use: { ...devices["iPhone 13 landscape"] } },
+    { name: "ipad-portrait", testIgnore: /cards-visual|\.play\.|phone-landscape/, use: { ...devices["iPad (gen 7)"] } },
+    { name: "ipad-landscape", testIgnore: /visual|portrait|phone-landscape/, use: { ...devices["iPad (gen 7) landscape"] } },
+    { name: "desktop", testIgnore: /portrait|phone-landscape/, use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
+    { name: "desktop-fullhd", testIgnore: /cards-visual|portrait|phone-landscape/, use: { ...devices["Desktop Chrome"], viewport: { width: 1920, height: 1080 } } }
   ]
 });

@@ -91,7 +91,6 @@ export function createDialogs({ t, lang, onResume }) {
   function bid(state) {
     const allowed = allowedBids(state.round, state.bids, state.settings);
     const values = Array.from({ length: state.round + 1 }, (_, i) => i);
-    const sum = state.bids.reduce((/** @type {number} */ total, value) => total + (value ?? 0), 0);
     return new Promise((resolve) => show(() => {
       const tr = t();
       const done = state.bids.flatMap((value, player) => (value === null ? [] : [`${playerName(player, tr)}: ${value}`]));
@@ -106,7 +105,8 @@ export function createDialogs({ t, lang, onResume }) {
       gameDialog("bidDialog", tr("bidTitle"), [
         el("p", {}, tr("bidPosition", { n: done.length + 1 })),
         ...(headbandBidding(state) ? [el("p", { class: "note" }, tr("headbandNote"))] : []),
-        el("p", {}, `${tr("bidsSoFar")}: ${done.join(", ") || tr("nobody")} · ${tr("bidSumValue", { sum, round: state.round })}`),
+        // No running total here (PRD 3.4): the player adds up the bids so far, the info panel keeps the sum.
+        el("p", { class: "bids-so-far" }, `${tr("bidsSoFar")}: ${done.join(", ") || tr("nobody")}`),
         el("div", { class: "choices" }, ...choices),
         ...values.filter((value) => !allowed.includes(value))
           .map((value) => el("p", { class: "note" }, tr("blocked", { value, round: state.round }))),
@@ -179,6 +179,14 @@ export function createDialogs({ t, lang, onResume }) {
     modal("historyDialog", tr("history"), [
       tricks.length ? el("ol", { class: "history" }, ...tricks) : el("p", {}, tr("historyEmpty")),
     ]);
+  }
+
+  /** The whole score table, opened from the score line of the portrait layout (PRD 5.2). */
+  function scoreTable() {
+    const table = /** @type {HTMLElement} */ (document.getElementById("score")?.cloneNode(true));
+    table.removeAttribute("id");
+    table.className = "score-full";
+    modal("scoreDialog", t()("scoreTitle"), [table]);
   }
 
   /** @param {() => void} restart */
@@ -322,7 +330,7 @@ export function createDialogs({ t, lang, onResume }) {
   }
 
   return {
-    bid, trump, roundEnd, gameOver, history, confirmNewGame, resume, help, closeGame, settings: settingsDialog,
+    bid, trump, roundEnd, gameOver, history, scoreTable, confirmNewGame, resume, help, closeGame, settings: settingsDialog,
     refresh: () => redraw?.(),
     /** A modal dialog is open, so the bots wait. */
     get paused() {

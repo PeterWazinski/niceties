@@ -217,6 +217,7 @@ export function createController({ settings, seed, storage, instant = false, aut
 
   const actions = /** @type {Record<string, () => void>} */ ({
     historyButton: () => dialogs.history(state),
+    scoreLine: () => dialogs.scoreTable(),
     helpButton: openHelp,
     settingsButton: openSettings,
   });

@@ -33,7 +33,47 @@ test("a bubble instead of trick boxes says what is left to do", async ({ page })
     const expected = left > 0 ? `noch ${left}` : left === 0 ? "genau" : `${-left} zu viel`;
     await expect(page.locator(`#seat${player} .bubble`)).toHaveText(expected);
   }
-  await expect(page.locator("#score tbody tr:visible")).toHaveCount(1);
+});
+
+test("one score line instead of the score panel; a tap opens the whole table", async ({ page }) => {
+  await page.goto(address(5, "&rounds=10"));
+  await playOn(page, (state) => state.round === 3 && state.phase === "BID" && state.bids[0] === null);
+  await expect(page.locator(".scores")).toBeHidden();
+  const totals = (await stateOf(page)).totals;
+  await expect(page.locator("#scoreLine")).toHaveText(
+    `Spielstand ▾Du ${totals[0]} · B1 ${totals[1]} · B2 ${totals[2]} · B3 ${totals[3]}`);
+  await page.locator("#scoreLine").click();
+  await expect(page.locator("#scoreDialog tbody tr")).toHaveCount(10);
+  await expect(page.locator("#scoreDialog tfoot td")).toHaveText(["Σ", ...totals.map(String)]);
+  await page.locator("#scoreDialog .icon").click();
+  await expect(page.locator("#scoreDialog")).toHaveCount(0);
+});
+
+/** The rows of the hand: the cards grouped by their top edge. */
+async function handRows(page) {
+  const boxes = await page.locator("#hand button").evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect())
+    .map((box) => ({ top: Math.round(box.top), width: box.width })));
+  const tops = [];
+  for (const box of boxes) if (!tops.some((top) => Math.abs(top - box.top) < 20)) tops.push(box.top);
+  return { rows: tops.length, perRow: tops.map((top) => boxes.filter((box) => Math.abs(box.top - top) < 20).length), width: boxes[0].width };
+}
+
+test("the hand lies in two rows from 6 cards, and the cards are larger the fewer there are (PRD 5.2)", async ({ page }) => {
+  test.setTimeout(150000);
+  await page.goto(address(5, "&rounds=15"));
+  await playOn(page, (state) => state.round === 5 && state.phase === "BID" && state.bids[0] === null);
+  expect((await handRows(page)).rows).toBe(1);
+  await playOn(page, (state) => state.round === 10 && state.phase === "BID" && state.bids[0] === null);
+  const ten = await handRows(page);
+  expect(ten.perRow).toEqual([5, 5]);
+  await playOn(page, (state) => state.round === 15 && state.phase === "BID" && state.bids[0] === null);
+  const fifteen = await handRows(page);
+  expect(fifteen.perRow).toEqual([8, 7]);
+  // Before the revision the cards of round 15 were about 60 px wide; at most 150 px.
+  expect(fifteen.width).toBeGreaterThan(95);
+  expect(ten.width).toBeGreaterThan(fifteen.width);
+  expect(ten.width).toBeLessThanOrEqual(150.5);
+  await assertLayout(page);
 });
 
 test("a whole game of 3 rounds can be played by touch", async ({ page }) => {

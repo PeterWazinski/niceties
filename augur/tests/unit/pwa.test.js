@@ -25,6 +25,13 @@ function usedFiles() {
   for (const icon of JSON.parse(read("manifest.webmanifest")).icons) files.add(icon.src);
   while (queue.length) {
     const file = queue.pop();
+    if (file.endsWith(".css")) {
+      // Fonts and pictures of the style sheets (PRD 5.7): url("../assets/...").
+      for (const [, ref] of read(file).matchAll(/url\("(\.{1,2}\/[^"]+)"\)/g)) {
+        files.add(path.posix.normalize(path.posix.join(path.posix.dirname(file), ref)));
+      }
+      continue;
+    }
     if (!file.endsWith(".js")) continue;
     // Types are only imported in comments.
     const source = read(file).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
