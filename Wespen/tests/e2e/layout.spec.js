@@ -1,0 +1,77 @@
+import { test, expect } from "@playwright/test";
+import { address, assertLayout, playOn, question, stateOf } from "./helpers.js";
+
+/** Further sizes of the same kind of device (implementation.md, "Testumgebung"). */
+const MORE = {
+  "iphone": [{ width: 390, height: 844 }, { width: 430, height: 932 }],
+  "iphone-landscape": [{ width: 844, height: 390 }, { width: 932, height: 430 }],
+  "ipad-portrait": [{ width: 820, height: 1180 }, { width: 1024, height: 1366 }],
+  "ipad-landscape": [{ width: 1180, height: 820 }, { width: 1366, height: 1024 }],
+  "desktop": [{ width: 1920, height: 1080 }, { width: 1024, height: 700 }],
+};
+
+/** Checks the page as it is in every size of the device. */
+async function inAllSizes(page, name) {
+  const own = page.viewportSize();
+  for (const size of [own, ...MORE[name]]) {
+    await page.setViewportSize(size);
+    await test.step(`${size.width} × ${size.height}`, () => assertLayout(page));
+  }
+  await page.setViewportSize(own);
+}
+
+test("ten cards in the hand fit on the screen", async ({ page }, { project }) => {
+  await page.goto(address(5));
+  await question(page);
+  await inAllSizes(page, project.name);
+  await page.locator("#languageButton").click();
+  await inAllSizes(page, project.name);
+});
+
+test("a full row fits and is marked", async ({ page }, { project }) => {
+  await page.goto(address(5));
+  await playOn(page, (asked, state) => asked === "card" && state.rows.some((row) => row.length === 5));
+  const { rows } = await stateOf(page);
+  const full = rows.findIndex((row) => row.length === 5);
+  await expect(page.locator(".row").nth(full)).toHaveClass(/full/);
+  await expect(page.locator(".row").nth(full).locator(".card")).toHaveCount(5);
+  await inAllSizes(page, project.name);
+});
+
+test("a card that is too low lets the player choose a row", async ({ page }, { project }) => {
+  await page.goto(address(5));
+  await playOn(page, (asked) => asked === "row");
+  const before = await stateOf(page);
+  const low = before.queue[0].card;
+  await expect(page.locator("#status")).toHaveText("Zu niedrig: Wähle eine Reihe");
+  await expect(page.locator("button.row")).toHaveCount(4);
+  await expect(page.locator("#hand .own")).toHaveAttribute("data-card", String(low));
+  await expect(page.locator("#hand .dim")).toHaveCount(before.hands[0].length);
+  await inAllSizes(page, project.name);
+
+  await page.locator("button.row").nth(2).click();
+  await question(page);
+  const after = await stateOf(page);
+  expect(after.nests[0]).toEqual([...before.nests[0], ...before.rows[2]]);
+  await expect(page.locator(".row").nth(2)).toHaveAttribute("data-row", "2");
+  expect(after.rows.flat()).toContain(low);
+});
+
+test("the installed app keeps clear of the status bar", async ({ page }, { project }) => {
+  test.info().annotations.push({ type: "note", description: "the inset of iPadOS cannot be emulated and is set by hand" });
+  await page.goto(address(5));
+  await question(page);
+  const ipad = project.name.startsWith("ipad");
+  // iPad: status bar of 24 px and the 25 px of Augur; iPhone: 47 px at the top in portrait, none in landscape.
+  const [safe, gap] = ipad ? [24, 25] : project.name === "iphone" ? [47, 0] : [0, 0];
+  await page.evaluate(([top, extra]) => {
+    document.documentElement.style.setProperty("--safe-top", `${top}px`);
+    document.documentElement.style.setProperty("--top-gap", `${extra}px`);
+  }, [safe, gap]);
+  const app = ipad ? MORE[project.name][0] : project.name === "iphone" ? { width: 390, height: 844 } : page.viewportSize();
+  await page.setViewportSize(app);
+  await assertLayout(page);
+  const top = await page.evaluate(() => Math.min(...[...document.querySelectorAll(".titlebar > *")]
+    .filter((e) => e.getBoundingClientRect().width > 1).map((e) => e.getBoundingClientRect().top)));
+  expect(top).toBeGreaterThanOrEqual(safe + gap);
+});

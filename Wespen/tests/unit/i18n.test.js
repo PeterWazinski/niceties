@@ -16,3 +16,8 @@ test("the device language is German or English", () => {
   assert.equal(deviceLanguage(["de-CH", "en"]), "de");
   assert.equal(deviceLanguage(["fr-FR"]), "en");
 });
+
+test("both languages use the same placeholders", () => {
+  const names = (text) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+  for (const key of Object.keys(TEXTS.de)) assert.deepEqual(names(TEXTS.de[key]), names(TEXTS.en[key]), key);
+});

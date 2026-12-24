@@ -1,44 +1,25 @@
 /**
- * Entry point and view. `?seed=` makes the dice reproducible (tests), `?lang=` presets the language.
- * Replace the dice demo by the game; keep logic in modules without DOM.
+ * Entry point. For tests: `?seed=` makes the game reproducible, `?lang=` presets the language,
+ * `?speed=instant` drops all pauses and `?auto` lets a bot play for the human.
  */
-import { APP_VERSION, LANGUAGE_OPTIONS } from "./config.js";
-import { deviceLanguage, translator } from "./i18n.js";
-import { createRng } from "./rng.js";
+import { LANGUAGE_OPTIONS } from "./config.js";
+import { createController } from "./controller.js";
 import { createStorage } from "./storage.js";
 
 const query = new URLSearchParams(location.search);
 const storage = createStorage();
 const settings = storage.loadSettings();
 settings.language = LANGUAGE_OPTIONS.find((language) => language === query.get("lang")) ?? settings.language;
-const seed = query.has("seed") ? Number(query.get("seed")) : crypto.getRandomValues(new Uint32Array(1))[0];
-const rng = createRng(seed);
 
-/** @param {string} id */
-const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
-
-function render() {
-  const language = settings.language ?? deviceLanguage();
-  const t = translator(language);
-  document.documentElement.lang = language;
-  for (const element of document.querySelectorAll("[data-text]")) {
-    element.textContent = t(/** @type {any} */ (element.getAttribute("data-text")));
-  }
-  for (const element of document.querySelectorAll("[data-label]")) {
-    element.setAttribute("aria-label", t(/** @type {any} */ (element.getAttribute("data-label"))));
-  }
-  byId("version").textContent = APP_VERSION;
-}
-
-byId("rollButton").addEventListener("click", () => {
-  byId("result").textContent = String(rng.int(6) + 1);
+const game = createController({
+  settings,
+  saveSettings: storage.saveSettings,
+  seed: query.has("seed") ? Number(query.get("seed")) : null,
+  instant: query.get("speed") === "instant",
+  auto: query.has("auto"),
 });
-byId("languageButton").addEventListener("click", () => {
-  settings.language = (settings.language ?? deviceLanguage()) === "de" ? "en" : "de";
-  storage.saveSettings(settings);
-  render();
-});
-render();
+// Tests look at the state of a seeded game.
+if (query.has("seed")) Object.assign(globalThis, { wespen: game });
 
 // Offline support (needs https or localhost). A new version reloads the page once when it takes over.
 const secure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";

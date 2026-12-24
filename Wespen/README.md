@@ -3,7 +3,7 @@
 Kartenspiel gegen drei Bots: Alle wählen gleichzeitig eine Karte, die Karten wandern an vier Reihen. Wer die
 sechste Karte an eine Reihe legt, nimmt die Reihe und kassiert Stiche. Die wenigsten Stiche gewinnen.
 
-**Stand:** in Planung; die Seite zeigt noch die Demo der Vorlage.
+**Stand:** spielbare Vorschau mit einfachen Bots; Animationen, Einstellungen, Speichern und Hilfe folgen.
 
 Läuft im Browser und nach dem ersten Laden offline; auf iPad und iPhone über „Teilen → Zum Home-Bildschirm“
 als App installierbar. Keine Werbung, kein Tracking.

@@ -95,9 +95,9 @@ Aktionen: `next`, `choose { player, card }`, `chooseRow { player, row }`. Die Sp
 
 | Projekt | Gerät | Was läuft |
 |---|---|---|
-| `iphone` | iPhone 13 hoch (390 × 664), WebKit | Layout, Smoke, PWA, ein volles Spiel |
-| `iphone-landscape` | iPhone 13 quer (750 × 342), WebKit | wie `iphone` |
-| `ipad-portrait` | iPad gen 7 hoch (810 × 1080), WebKit | Layout, Smoke, PWA |
+| `iphone` | iPhone 13 hoch (390 × 664), WebKit | alle Specs |
+| `iphone-landscape` | iPhone 13 quer (750 × 342), WebKit | alle Specs |
+| `ipad-portrait` | iPad gen 7 hoch (810 × 1080), WebKit | alle Specs |
 | `ipad-landscape` | iPad gen 7 quer (1080 × 810), WebKit | alle Specs |
 | `desktop` | Chromium 1280 × 800 | alle Specs, Kartenblatt |
 
@@ -154,25 +154,27 @@ Tests:
 
 ### Phase 4 – Spieltisch
 
-- [ ] `view.js` und `css/base.css`: vier Layouts nach PRD 5.4 und Mockup, Maße aus CSS-Variablen und Container-Einheiten;
+- [x] `view.js` und `css/base.css`: vier Layouts nach PRD 5.4 und Mockup, Maße aus CSS-Variablen und Container-Einheiten;
       Demo der Vorlage entfernt
-- [ ] Installierte iPad-App: Titelzeile 25 px unter der Statusleiste wie in Augur (PRD 5.4); auf dem iPhone und im
+- [x] Installierte iPad-App: Titelzeile 25 px unter der Statusleiste wie in Augur (PRD 5.4); auf dem iPhone und im
       Browser keine Verschiebung
-- [ ] iPad 1080 × 810: schmaler als das Mockup (1180 × 820); Reihen und Seitenspalten skalieren mit
-- [ ] Stichzähler als eigene Spalte (PRD 5.1), vorerst immer an
-- [ ] `controller.js`: volles Spiel mit einem Tipp je Karte, Reihenwahl, Statuszeile; Ergebnisse zunächst sofort sichtbar
-- [ ] `bots/heuristics.js` und `bots/view.js`: einfache Bots, damit das Spiel spielbar ist
-- [ ] Texte in `i18n.js` (de/en)
-- [ ] Vorläufiges Durchgangs- und Spielende (schlicht, Phase 6 ersetzt es)
-- [ ] **Vorschau 1** nach `main`; Nutzer prüft auf iPad und iPhone 13
+- [x] iPad 1080 × 810: schmaler als das Mockup (1180 × 820); Reihen und Seitenspalten skalieren mit
+- [x] Stichzähler als eigene Spalte (PRD 5.1), vorerst immer an
+- [x] `controller.js`: volles Spiel mit einem Tipp je Karte, Reihenwahl, Statuszeile; die Karten erscheinen nacheinander mit kurzer
+      Pause an ihrer Reihe, noch ohne Bewegung
+- [x] `bots/heuristics.js` und `bots/view.js`: einfache Bots, damit das Spiel spielbar ist
+- [x] Texte in `i18n.js` (de/en)
+- [x] Vorläufiges Durchgangs- und Spielende sowie Knöpfe für neues Spiel und Sprache anstelle von Hilfe und Einstellungen
+      (Phasen 6 und 8 ersetzen sie)
+- [ ] **Vorschau 1** nach `main` ausgeliefert; Nutzer prüft auf iPad und iPhone 13
 
 Tests:
-- [ ] Unit: Bot-Sicht enthält weder fremde Hände noch `chosen`; Bots wählen immer eine erlaubte Karte
-- [ ] E2E alle Projekte: `assertLayout` mit 10 Handkarten und mit einer vollen Reihe, in allen Größen der Testumgebung
-- [ ] E2E alle Projekte: Reihenwahl bei zu niedriger Karte (fester Seed), gespielte Karte sichtbar, alle vier Reihen
+- [x] Unit: Bot-Sicht enthält weder fremde Hände noch `chosen`; Bots wählen immer eine erlaubte Karte
+- [x] E2E alle Projekte: `assertLayout` mit 10 Handkarten und mit einer vollen Reihe, in allen Größen der Testumgebung
+- [x] E2E alle Projekte: Reihenwahl bei zu niedriger Karte (fester Seed), gespielte Karte sichtbar, alle vier Reihen
       antippbar
-- [ ] E2E: mit Statusleiste und 25 px Abstand passt der Tisch auf das iPad Air 4 (hoch und quer)
-- [ ] E2E `iphone`, `iphone-landscape`, `ipad-landscape`, `desktop`: ein volles Spiel bis zum Ende
+- [x] E2E: mit Statusleiste und 25 px Abstand passt der Tisch auf das iPad Air 4 (hoch und quer)
+- [x] E2E `iphone`, `iphone-landscape`, `ipad-landscape`, `desktop`: ein volles Spiel bis zum Ende
 
 ### Phase 5 – Ablauf und Animation
 
@@ -295,6 +297,7 @@ Ergebnisse für H1 und H2 kommen in Phase 7 hierher.
 
 ## Risiken
 
+- **Statusleiste der iPad-App:** Die 25 px stammen aus Augur und lassen sich nur am Gerät prüfen; der Test setzt den Abstand von Hand.
 - **Safari auf dem Gerät weicht von WebKit unter Linux ab** (Safe Areas, Browserleisten, Container-Einheiten). Darum schon in Phase 4 eine
   Vorschau auf echten Geräten.
 - **iPhone 13 quer in Safari** hat nur 342 px Höhe, der knappste Fall. Reicht der Platz nicht, werden zuerst Abstände und

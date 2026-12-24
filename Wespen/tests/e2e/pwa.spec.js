@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { address } from "./helpers.js";
+import { address, playOn, question } from "./helpers.js";
 
 test("after the first visit the app works offline", async ({ page, context }) => {
   await page.goto(address(1));
@@ -9,8 +9,10 @@ test("after the first visit the app works offline", async ({ page, context }) =>
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await context.setOffline(true);
   await page.reload();
-  await page.locator("#rollButton").click();
-  await expect(page.locator("#result")).not.toHaveText("–");
+  await question(page);
+  await playOn(page, (asked, state) => state.turn === 3);
+  // The font of the headings comes from the cache too.
+  expect(await page.evaluate(() => document.fonts.load("700 20px 'Baloo 2'").then((fonts) => fonts.length))).toBe(1);
   await context.setOffline(false);
 });
 

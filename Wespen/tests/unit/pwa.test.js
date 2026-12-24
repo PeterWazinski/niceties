@@ -66,3 +66,11 @@ test("every file under assets/ is named in LICENSES.md", () => {
   assert.ok(files.length > 0);
   for (const file of files) assert.ok(licenses.includes(file), file);
 });
+
+test("the installed iPad app starts 25 px below the status bar, as Augur does", () => {
+  const css = read("css/base.css");
+  assert.match(css, /@media \(display-mode: standalone\) and \(pointer: coarse\) \{\s*:root \{\s*--top-gap: 25px;/);
+  assert.match(css, /--safe-top: env\(safe-area-inset-top, 0px\)/);
+  assert.match(css, /padding: max\(1rem, var\(--safe-top\) \+ var\(--top-gap\)\)/);
+  assert.match(read("index.html"), /viewport-fit=cover/);
+});

@@ -22,5 +22,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   language: null,
 });
 
+/** Pauses in ms, so that every step can be followed. @type {Readonly<{ reveal: number, place: number, take: number }>} */
+export const PACE = Object.freeze({ reveal: 800, place: 800, take: 800 });
+
 /** Prefix of every localStorage key of this app. */
 export const STORAGE_PREFIX = "wespen.";

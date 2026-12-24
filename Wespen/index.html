@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="6 Wespen">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/themes.css">
   <link rel="stylesheet" href="css/base.css">
@@ -19,16 +20,23 @@
 <body>
   <main id="app">
     <header class="titlebar">
-      <h1>6 Wespen sind zu viel</h1>
+      <h1><span class="long" data-text="title"></span><span class="short" data-text="shortTitle"></span></h1>
+      <p id="progress"></p>
       <nav>
-        <button type="button" id="languageButton" class="icon" data-label="language">⇄</button>
+        <button type="button" id="newGameButton" class="icon" data-label="newGame">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.8-4.3M16 3v3.5h-3.500"/></svg>
+        </button>
+        <button type="button" id="languageButton" class="icon" data-label="language"></button>
       </nav>
     </header>
-    <section class="board" aria-live="polite">
-      <p id="result" class="result">–</p>
-      <button type="button" id="rollButton" class="action" data-text="roll"></button>
-      <p class="version"><span data-text="version"></span> <span id="version"></span></p>
-    </section>
+    <section id="bots"></section>
+    <section id="rows"><div class="inner"></div></section>
+    <aside id="scores"></aside>
+    <div class="line">
+      <p id="status" role="status"></p>
+      <p id="me"></p>
+    </div>
+    <section id="hand" data-label="hand"><div class="inner"></div></section>
   </main>
 </body>
 </html>
