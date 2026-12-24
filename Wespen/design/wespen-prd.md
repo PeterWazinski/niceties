@@ -1,16 +1,15 @@
 # 6 Wespen sind zu viel – Product Requirements Document
 
-Stand: **Entwurf 1** · 2026-12-24 · noch nicht umgesetzt (im Ordner liegt das lauffähige Gerüst der Vorlage)
+Stand: **Entwurf 2** · 2026-12-24 · noch nicht umgesetzt (im Ordner liegt das lauffähige Gerüst der Vorlage)
 
-„6 Wespen sind zu viel“ ist ein Karten-Ablegespiel für den Browser: ein Mensch gegen zwei bis vier Bots. Alle
+„6 Wespen sind zu viel“ ist ein Karten-Ablegespiel für den Browser: ein Mensch gegen drei Bots. Alle
 wählen gleichzeitig eine Karte, die Karten wandern der Größe nach an vier Reihen; wer die sechste Karte an eine
 Reihe legt, nimmt die Reihe und kassiert Stiche. Statisches HTML, CSS und ES-Module ohne Server, offline-fähig,
 installierbar als Homescreen-App. Technische Grundlage: [template-js-pwa](https://github.com/PeterWazinski/template-js-pwa)
 und Module aus [Augur](../../augur/). Referenzregel: AMIGO, *6 nimmt!*, Art.-Nr. 04910.
 
 Dieses Dokument beschreibt den **aktuellen Soll-Stand** und die geplante Weiterentwicklung, ohne
-Entscheidungsgeschichte (die steht in Git). Umsetzung: [implementation.md](implementation.md). Annahmen, die der
-Nutzer noch nicht bestätigt hat, stehen in Abschnitt 12.
+Entscheidungsgeschichte (die steht in Git). Umsetzung: [implementation.md](implementation.md).
 
 ---
 
@@ -19,16 +18,16 @@ Nutzer noch nicht bestätigt hat, stehen in Abschnitt 12.
 **Ziele**
 
 - Regelkonform nach dem Grundspiel der Referenz.
-- 3, 4 oder 5 Spieler (Mensch und 2 bis 4 Bots).
+- Release 1: fest 4 Spieler (Mensch und 3 Bots).
 - Jeder Schritt am Tisch ist nachvollziehbar: Man sieht immer, warum welche Karte wohin kommt und wer eine Reihe nimmt.
-- Eigenständige Gestaltung mit Wespen; Karten im Stil von Augur.
+- Eigenständige, helle und luftige Gestaltung mit Wespen, ausdrücklich keine Pokertisch-Anmutung.
 - Läuft nach dem ersten Laden offline; installierbar auf iPad und iPhone.
-- Zwei Sprachen (Deutsch, Englisch), zwei Farbthemen.
+- Zwei Sprachen (Deutsch, Englisch), ein Farbthema.
 
 **Nicht-Ziele**
 
 - Keine Profivariante (reduzierter Kartensatz, offene Kartenauswahl) und keine weiteren Hausregeln.
-- Nicht mehr als 5 und nicht weniger als 3 Spieler.
+- Keine wählbare Spielerzahl in Release 1 (3 und 5 Spieler: 9).
 - Kein Mehrspieler, weder über das Netz noch an einem Gerät; keine Konten, kein Server, keine Bestenlisten.
 - Keine Werbung, kein Tracking, keine Netzwerkanfragen nach dem ersten Laden (Repo-Regel).
 
@@ -36,7 +35,7 @@ Nutzer noch nicht bestätigt hat, stehen in Abschnitt 12.
 
 | Punkt | Festlegung |
 |---|---|
-| Spieler | eine Person gegen 2, 3 oder 4 Bots |
+| Spieler | fest 4: eine Person gegen 3 Bots |
 | Geräte | iPad quer und hoch (Safari, Homescreen-App); iPhone hoch und quer; Desktop-Browser bis Full HD |
 | Eingabe | Touch zuerst; Maus; Tastenkürzel am Desktop (N neues Spiel, S Einstellungen, H Regeln) |
 | Netz | nur beim ersten Laden |
@@ -70,8 +69,7 @@ Sonderkarten. Die Zahl der Wespen folgt aus der Kartenzahl; es gilt die erste pa
 ### 3.3 Austeilen
 
 - Alle 104 Karten werden gemischt. Jeder Spieler erhält 10 Karten; 4 weitere Karten eröffnen offen die vier Reihen.
-- Die übrigen Karten bleiben unbekannt und bis zum nächsten Durchgang aus dem Spiel: 70 bei 3, 60 bei 4,
-  50 bei 5 Spielern.
+- Die übrigen Karten bleiben unbekannt und bis zum nächsten Durchgang aus dem Spiel: 60 bei 4 Spielern.
 - Es gibt keinen Geber und keine Sitzreihenfolge mit Wirkung auf das Spiel.
 
 ### 3.4 Ausspielen
@@ -121,13 +119,12 @@ Eigene Beispiele als Vorlage für Unit-Tests. Endkarten der Reihen in Klammern:
 
 | Gruppe | Einstellung | Werte | Voreinstellung |
 |---|---|---|---|
-| Spiel | Spielerzahl | 3 / 4 / 5 | 4 |
+| Anzeige | Stichsumme je Reihe | an / aus | an |
 | Bots | Gegner | Leicht / Mittel / Schwer (4.3) | Mittel |
 | | Tempo | langsam / normal / schnell (5.3) | normal |
-| Allgemein | Farbthema | Navy / Dunkelgrün | Navy |
-| | Sprache | Deutsch / English | Gerätesprache |
+| Allgemein | Sprache | Deutsch / English | Gerätesprache |
 
-Spielerzahl und Gegner gelten ab dem nächsten Spiel; Tempo, Thema und Sprache sofort. Darunter „Credits“ (8) und klein
+Die Wahl der Gegner gilt ab dem nächsten Spiel, alles andere sofort. Darunter „Credits“ (8) und klein
 die Version.
 
 ## 4. Bots
@@ -152,16 +149,17 @@ Durchgänge gemessen (4.5), nicht am Einzelspiel.
 | Stufe | Kartenwahl | Reihenwahl bei „Zu niedrig“ |
 |---|---|---|
 | Anfänger | Heuristik (4.4) mit einem Anteil zufälliger Züge | Reihe mit den wenigsten Stichen |
-| Fortgeschritten | Monte-Carlo mit kleinem Budget | Reihe mit den wenigsten Stichen |
+| Geübt | Monte-Carlo mit kleinem Budget | Reihe mit den wenigsten Stichen |
 | Experte | Monte-Carlo mit großem Budget | Simulation über alle vier Reihen |
 
-| Gegner | 2 Bots | 3 Bots | 4 Bots |
+| Gegner | Bot 1 | Bot 2 | Bot 3 |
 |---|---|---|---|
-| Leicht | Anfänger, Anfänger | Anfänger, Anfänger, Fortgeschritten | Anfänger, Anfänger, Anfänger, Fortgeschritten |
-| **Mittel** | Fortgeschritten, Experte | Anfänger, Fortgeschritten, Experte | Anfänger, Fortgeschritten, Fortgeschritten, Experte |
-| Schwer | alle Experte | alle Experte | alle Experte |
+| Leicht | Anfänger | Anfänger | Geübt |
+| **Mittel** | Anfänger | Geübt | Experte |
+| Schwer | Experte | Experte | Experte |
 
-Die Stufe steht am Platz hinter dem Namen („Bot 2 · Experte“).
+Die Stufe steht auf iPad und Desktop am Platz unter dem Namen; auf dem iPhone ist sie in den Einstellungen und im Spielstand
+zu sehen.
 
 ### 4.4 Verfahren
 
@@ -178,11 +176,10 @@ Die Stufe steht am Platz hinter dem Namen („Bot 2 · Experte“).
 ### 4.5 Statistische Validierung
 
 Simulator `tools/bot-eval.mjs` (Node, gleiche Module wie das Spiel, feste Seeds, Plätze rotiert). Messgröße: Stiche je
-Durchgang. Niveau 1 %, je Vergleich mindestens 2000 Durchgänge, bei 4 Spielern:
+Durchgang. Niveau 1 %, je Vergleich mindestens 2000 Durchgänge:
 
-- **H1** Experte erhält im Mittel weniger Stiche als Fortgeschritten, Fortgeschritten weniger als Anfänger.
+- **H1** Experte erhält im Mittel weniger Stiche als Geübt, Geübt weniger als Anfänger.
 - **H2** Jede Stufe erhält weniger Stiche als ein Bot, der rein zufällig spielt.
-- **H3** H1 gilt der Richtung nach auch bei 3 und bei 5 Spielern.
 
 Lässt sich H1 nicht belegen, werden die Parameter angepasst oder zwei Stufen zusammengelegt. Die langen Läufe sind nicht Teil der
 Tests; ein kurzer geseedeter Unit-Test prüft nur, dass der Simulator läuft.
@@ -194,11 +191,12 @@ Tests; ein kurzer geseedeter Unit-Test prüft nur, dass der Simulator läuft.
 - **Titelzeile:** Wespen-Wappen und Titel; rechts Regeln und Einstellungen. Auf dem iPhone Kurztitel „6 Wespen“.
 - **Info:** „Durchgang 2 · Runde 4 / 10“ und Statuszeile („Wähle eine Karte“, „Bots überlegen“, „Bot 2 nimmt Reihe 3“,
   „Wähle eine Reihe“).
-- **Vier Reihen** untereinander, je 5 Kartenplätze und ein optisch abgesetzter **sechster Platz als Warnfeld**. Am Ende jeder Reihe
-  steht ihre Stichsumme. Reihen mit 5 Karten sind hervorgehoben.
-- **Plätze der Bots:** Name, Stufe, Stiche in diesem Durchgang, Spielstand und die Karte der laufenden Runde
-  (verdeckt, dann offen). Aufbau für 2, 3 und 4 Bots ohne eigene Layouts.
-- **Eigener Platz:** Stiche in diesem Durchgang und Spielstand.
+- **Vier Reihen** untereinander, je 5 Kartenplätze und am Ende eine **Wabe als sechster Platz**. Sie zeigt eine Wespe und die
+  Stichsumme der Reihe; ist „Stichsumme je Reihe“ aus, nur die Wespe. Bei 5 Karten färben sich Wabe und Reihe gelb: Die nächste
+  Karte nimmt die Reihe.
+- **Plätze der Bots:** Name, Stufe, „Nest“ (Stiche in diesem Durchgang), „Stand“ (Stiche aus den gewerteten Durchgängen)
+  und die Karte der laufenden Runde (verdeckt, dann offen).
+- **Eigener Platz:** Nest und Stand neben der Statuszeile, im iPad-Querformat in der Spielstandtabelle.
 - **Hand:** bis 10 Karten, aufsteigend sortiert, alle spielbar.
 - **Dialoge:** Durchgangsende, Spielende, Spielstand (je Durchgang), Einstellungen, Regeln, „Spiel läuft – fortsetzen oder neu?“.
 
@@ -210,8 +208,9 @@ Tests; ein kurzer geseedeter Unit-Test prüft nur, dass der Simulator läuft.
    vorher kurz markiert.
 4. Bei „Volle Reihe“ und „Zu niedrig“ fliegen die Karten der Reihe zum Platz des Spielers, dort steigt die Stichzahl
    („+8“).
-5. Ist die Karte des Menschen zu niedrig, sind alle vier Reihen antippbar und zeigen ihre Stichsumme. Eine Vorauswahl
-   gibt es nicht.
+5. Ist die Karte des Menschen zu niedrig, sind alle vier Reihen grün umrandet und antippbar. Die gespielte Karte bleibt
+   deutlich sichtbar, die übrige Hand ist abgeblendet. Bei der Reihenwahl erscheint die Stichsumme immer, auch wenn sie sonst
+   ausgeschaltet ist. Eine Vorauswahl gibt es nicht.
 
 ### 5.3 Tempo und Animation
 
@@ -230,39 +229,60 @@ Animation und zeigt sofort das Ergebnis der Runde, hält aber an, wenn der Mensc
 Die Reihen haben Vorrang vor allem anderen; die Hand bleibt immer sichtbar. Größen über CSS Grid und
 Container-Einheiten, Sicherheitsabstände über `env(safe-area-inset-*)`, nichts scrollt am Spieltisch.
 
+**Verbindliche Vorlage:** [mockups/iphone.png](mockups/iphone.png), [mockups/ipad.png](mockups/ipad.png),
+[mockups/bausteine.png](mockups/bausteine.png); Markup und Maße in [mockups/quelle/](mockups/quelle/) (Dateien der
+Entwurfsfläche, nicht direkt im Browser lauffähig).
+
 | Layout | Bedingung (CSS) | Aufbau |
 |---|---|---|
 | **Querformat** (iPad, Desktop) | Standard | Bots als Leiste links, Reihen in der Mitte, Spielstand rechts; Hand in einer Reihe unten |
-| **iPad hoch** | `orientation: portrait` und Breite ≥ 700 px | Bots als Leiste oben, Reihen darunter, Hand in einer Reihe oder zwei Reihen zu 5 |
-| **iPhone hoch** | `orientation: portrait` und Breite < 700 px | Bots als kompakte Leiste oben (bis 4 nebeneinander), Reihen über die volle Breite, Hand in zwei Reihen zu 5 |
+| **iPad hoch** | `orientation: portrait` und Breite ≥ 700 px | Bots als Leiste oben, Reihen darunter, Hand in zwei Reihen zu 5 |
+| **iPhone hoch** | `orientation: portrait` und Breite < 700 px | Bots als kompakte Leiste oben, Reihen über die volle Breite, Hand in zwei Reihen zu 5 |
 | **iPhone quer** | `orientation: landscape` und Höhe < 500 px | Info und Bots als eine Zeile oben, Reihen links, Hand rechts in zwei Reihen zu 5 |
 
 - Karten in den Reihen dürfen flacher sein als Handkarten (**kompakte Kartenform**), damit vier Reihen in die Höhe
   passen. Zahl und Wespenzahl bleiben vollständig sichtbar, Karten in Reihen überlappen nicht.
 - Bezugsgrößen iPhone: hoch 390 × 664, 390 × 844, 375 × 553; quer 844 × 390, 667 × 375. Auf 375 × 553 dürfen Handkarten
   einander überlappen.
-- Schrift mindestens 10 px, Knöpfe mindestens 44 × 44 px, antippbare Reihen über die ganze Zeile.
+- Kartenbreiten im Mockup (Reihe / Hand): iPhone hoch 390 × 664 etwa 55 / 57 px, iPhone quer 844 × 390 etwa 62 / 58 px,
+  iPad quer 1180 × 820 etwa 103 / 98 px, iPad hoch 820 × 1180 etwa 108 / 104 px.
+- Noch nicht im Mockup geprüft: 375 × 553 und 667 × 375; dort zuerst Kartenhöhe und Abstände verkleinern.
+- Schrift mindestens 11 px, Knöpfe mindestens 44 × 44 px, antippbare Reihen über die ganze Zeile.
 
 ### 5.5 Kartengestaltung
 
-- Rahmen, Eckenradius und Strichstärken wie die Augur-Karten; Zahlen in der **Ziffernform der Augur-Karten**. Von
-  dort gibt es 2–9; 0 und 1 werden als eigene Pfade im selben Stil ergänzt.
-- **Zahl** links oben und gedreht rechts unten, dazu groß lesbar in der kompakten Form. Dreistellige Zahlen
-  (100–104) werden schmaler gesetzt.
-- **Mitte:** 1, 2, 3, 5 oder 7 kleine Wespen, angeordnet wie die Zeichen eines Kartenblatts. Pik, Herz, Karo und Kreuz kommen
-  nicht vor.
-- **Wespe:** eigene Zeichnung als SVG, Aufsicht, gelb-schwarz gestreift, Flügel hell; bei 10 px Breite noch als Wespe
-  erkennbar.
-- **Gefahrenfarbe:** Kartengrund oder Rahmen in fünf Stufen von hell (1 Wespe) bis kräftig (7 Wespen). Die Farbe wiederholt nur, was die
-  Wespenzahl zeigt; sie ist nie die einzige Information.
-- **Rückseite:** eigenes Motiv aus Waben, in den Farben des Themas.
+- **Zwei Formate:** Handkarte 100 : 140, Reihenkarte 100 : 116. Weiße Karte mit dünnem dunklem Rahmen und runden Ecken.
+- **Zahl** groß links oben, in der **Ziffernform der Augur-Karten**; die Pfade für 0 und 1 lassen sich aus dem Eckzeichen „10“
+  ableiten. Es gibt **keine gedrehte zweite Zahl**, sonst wären etwa 66 und 99 verwechselbar.
+- **Darunter** 1, 2, 3, 5 oder 7 kleine Wespen. Pik, Herz, Karo und Kreuz kommen nicht vor.
+- **Wespe:** eigene Zeichnung als SVG, Aufsicht, gelb-schwarz gestreift, Flügel hellblau (Pfade in
+  `mockups/quelle/Karte.dc.html`).
+- **Gefahrenfarbe** als Kartengrund; sie wiederholt nur die Wespenzahl und ist nie die einzige Information:
+
+  | Wespen | 1 | 2 | 3 | 5 | 7 |
+  |---|---|---|---|---|---|
+  | Grund | `#FFFFFF` | `#FFF6D2` | `#FFEBA3` | `#FFD0A0` | `#FF9E80` |
+
+- **Rückseite:** Wabenmuster auf hellem Gelb.
 - Alle Karten werden in `js/cardart.js` erzeugt, ohne DOM und ohne Bilddateien; `aria-label` „Karte 55, 7 Wespen“.
 
-### 5.6 Farbthemen und Schmuck
+### 5.6 Gestaltung „Sommertag“
 
-Navy und Dunkelgrün mit den Farbwerten aus Augur (PRD Augur 5.3), als CSS-Variablen in `css/themes.css`. Titelschrift Cormorant
-SC Bold wie in Augur. Wespe als Wappen und App-Icon, Waben als zurückhaltendes Tischmuster. Schmuck nur dort, wo er
-keine Information verdeckt.
+Leitidee: Wespen am Gartentisch im Sommer. Hell, viel Luft, flache Flächen ohne Schatten, kein Filz und kein Gold. Ein Thema in
+Release 1, als CSS-Variablen in `css/themes.css`:
+
+| Variable | Rolle | Wert |
+|---|---|---|
+| `--bg` | Himmel, Grund | `#D3EAF3` |
+| `--panel` | Reihen, Plätze, Tafeln | `#EEF7FA` |
+| `--line` | leere Plätze, Trennlinien | `#C3DCE6` |
+| `--text` / `--muted` | Text / Beschriftungen | `#2B2A33` / `#3F4F59` |
+| `--wasp` | Wespengelb, volle Reihe (Wabe) | `#FFC21F` |
+| `--warn` | Grund der vollen Reihe | `#FFF0B8` |
+| `--action` / `--status` | wählbare Reihe / Statuszeile | `#1F7A55` / `#17603F` |
+
+Überschriften in **Baloo 2** Bold (SIL OFL, mit ausgeliefert), sonst Systemschrift. Wespe als App-Icon, Waben für Rückseite und
+sechsten Platz. Kontraste nach WCAG AA.
 
 ### 5.7 Sprache
 
@@ -305,12 +325,13 @@ Taste H; das Spiel wartet, solange die Hilfe offen ist.
 
   Jeder Anlegeschritt liefert ein Ereignis (Spieler, Karte, Reihe, genommene Karten, Stiche), aus dem die Ansicht die
   Animation ableitet. Die Ansicht enthält keine Regeln.
-- **Spielerzahl** ist überall ein Wert des Zustands, keine Konstante.
+- **Spielerzahl:** Regeln, Zustand und Bots leiten sie aus dem Zustand ab (keine Konstante), damit 3 und 5 Spieler später ohne Umbau
+  der Logik möglich sind. Oberfläche und Einstellungen kennen in Release 1 nur 4.
 - **Aus Augur übernehmen** (Kopie, kein gemeinsames Paket): `bot-client.js`, `bot.worker.js`, Grundgerüst von `dialogs.js`,
-  `controller.js` und `storage.js`, Kartenrahmen und Ziffern aus `cardart.js`, Schrift. **Neu:** `state.js`, `rules.js`,
+  `controller.js` und `storage.js`, Ziffern aus `cardart.js`. **Neu:** `state.js`, `rules.js`,
   `deal.js`, `scoring.js`, `cards.js`, `view.js`, Simulation und Heuristik der Bots, Regeltexte.
 - **PWA:** Manifest, Icons, Service Worker mit Precache und `VERSION` wie in der Vorlage.
-- **Zufall:** geseedet (`js/rng.js`); `?seed=`, `?players=` und `?speed=instant` für Tests.
+- **Zufall:** geseedet (`js/rng.js`); `?seed=` und `?speed=instant` für Tests.
 - **Tests:** Unit (`node --test`), E2E (Playwright: iPhone und iPad, jeweils hoch und quer, in WebKit; Desktop in Chromium),
   `retries: 0`, volle Suite auf GitHub Actions (`.github/workflows/wespen.yml`).
 - **Hosting:** GitHub Pages aus `main`, Unterpfad `/niceties/Wespen/`.
@@ -321,44 +342,31 @@ Taste H; das Spiel wartet, solange die Hilfe offen ist.
 
 - **Name:** Vor einer breiteren Veröffentlichung in DPMAregister und EUIPO/TMview prüfen (bisher nicht geprüft). Im Spiel, Titel
   und in Begleittexten weder „6 nimmt!“ noch andere AMIGO-Begriffe, keine Hornochsen, keine AMIGO-Grafiken; Regeltext in eigenen Worten.
-- **Eigene Zeichnungen:** Wespe, Waben, Rückseite, Icon, Ziffern 0 und 1.
-- **Fremde Ressourcen:** Kartenrahmen und Ziffern auf Basis von RevK (Adrian Kennard, CC0, Nennung gewünscht), Schrift Cormorant SC
+- **Eigene Zeichnungen:** Wespe, Waben, Kartenrahmen, Rückseite, Icon.
+- **Fremde Ressourcen:** Ziffern auf Basis von RevK (Adrian Kennard, CC0, Nennung gewünscht), Schrift Baloo 2
   (SIL OFL 1.1). Alles in `assets/LICENSES.md` und unter „Credits“.
 
 ## 9. Weiterentwicklung
 
-Ohne feste Reihenfolge: lokale Statistik (Spiele, Siege, mittlere Stiche); stärkere Bots mit Rückschlüssen auf
+Ohne feste Reihenfolge: 3 und 5 Spieler; lokale Statistik (Spiele, Siege, mittlere Stiche); stärkere Bots mit Rückschlüssen auf
 Gegnerhände; Töne (abschaltbar).
 
 ## 10. Akzeptanzkriterien
 
-- Ein volles Spiel mit 3, 4 und 5 Spielern läuft offline auf iPad, iPhone (hoch und quer) und Desktop.
+- Ein volles Spiel mit 4 Spielern läuft offline auf iPad, iPhone (hoch und quer) und Desktop.
 - Alle Regeln aus 3 sind als Unit-Tests abgedeckt, einschließlich der Beispiele 3.7 und der Kartentabelle 3.2 (104 Karten,
   171 Stiche).
 - In zufällig gespielten Partien sind zu jedem Zeitpunkt alle 104 Karten genau einmal vorhanden, und jede Reihe hat 1 bis 5
   Karten in aufsteigender Folge.
 - Die Bot-Sicht enthält keine verdeckten Karten (4.2).
-- H1 bis H3 sind belegt (4.5).
+- H1 und H2 sind belegt (4.5).
 - Nach einem Neuladen in jeder Phase geht das Spiel unverändert weiter.
-- Bei 5 Spielern ist auf 375 × 553 und 667 × 375 alles sichtbar und bedienbar, ohne zu scrollen.
-- axe-Prüfung ohne Verstöße in allen Layouts und beiden Themen; keine Netzwerkanfrage nach dem ersten Laden.
+- Mit 10 Handkarten ist auf 375 × 553 und 667 × 375 alles sichtbar und bedienbar, ohne zu scrollen.
+- axe-Prüfung ohne Verstöße in allen Layouts; keine Netzwerkanfrage nach dem ersten Laden.
 
 ## 11. Quellen
 
 - AMIGO: *6 nimmt!*, Spielregel Art.-Nr. 04910, Version 2.10 (PDF, vom Nutzer bereitgestellt; nicht im Repo).
 - [PRD Augur](../../augur/design/augur-prd.md) und Code unter [augur/](../../augur/), Version 5.
 - Adrian Kennard (RevK): SVG-Spielkarten, <https://www.me.uk/cards/>, CC0.
-
-## 12. Offene Fragen
-
-Die Vorschläge sind oben bereits eingearbeitet.
-
-| Nr. | Frage | Vorschlag |
-|---|---|---|
-| F1 | Spielende fest bei 66 Stichen oder zusätzlich eine kurze Partie? | fest 66 |
-| F2 | Karte mit einem Tipp spielen oder erst auswählen, dann bestätigen? | ein Tipp, wie in Augur |
-| F3 | Heißen die Minuspunkte „Stiche“? | ja |
-| F4 | Stichsumme je Reihe ständig anzeigen oder selbst zählen lassen? | ständig anzeigen |
-| F5 | Farbthemen aus Augur oder ein eigenes Wespen-Thema? | zunächst wie Augur |
-
-Beantwortete Fragen werden in die Abschnitte oben eingearbeitet und hier gelöscht.
+- Baloo 2 (Ek Type), Google Fonts, SIL OFL 1.1; Lizenztext beim Einbinden prüfen und nach `assets/` übernehmen.

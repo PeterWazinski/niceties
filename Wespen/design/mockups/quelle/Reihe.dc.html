@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Baustein Reihe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 100%; box-sizing: border-box; padding: 4px; border-radius: 12px; background: {{flaeche}}; box-shadow: {{ring}}; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: {{luecke}}px">
+<sc-for list="{{plaetze}}" as="p" hint-placeholder-count="5">
+<div style="position: relative">
+<sc-if value="{{p.n}}" hint-placeholder-val="{{ true }}">
+<dc-import name="Karte" n="{{p.n}}" form="reihe" hint-size="100%,60px"></dc-import>
+</sc-if>
+<sc-if value="{{p.leer}}" hint-placeholder-val="{{ false }}">
+<div style="width: 100%; aspect-ratio: 100 / 116; box-sizing: border-box; border: 1.5px solid #C3DCE6; border-radius: 9%"></div>
+</sc-if>
+</div>
+</sc-for>
+<dc-import name="Karte" n="{{summe}}" form="wabe" voll="{{voll}}" hint-size="100%,60px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"karten":{"editor":null},"wahl":{"editor":"boolean","default":false},"luecke":{"editor":"int","default":6},"$preview":{"width":600,"height":130}}'>
+class Component extends DCLogic {
+renderVals() {
+const k = this.props.karten ?? [27, 31, 33, 38, 41];
+const wz = (n) => n === 55 ? 7 : n % 11 === 0 ? 5 : n % 10 === 0 ? 3 : n % 5 === 0 ? 2 : 1;
+const voll = k.length === 5, wahl = this.props.wahl === true;
+return {
+plaetze: [0, 1, 2, 3, 4].map((i) => ({ n: k[i], leer: k[i] === undefined })),
+summe: k.reduce((s, n) => s + wz(n), 0), voll, luecke: this.props.luecke ?? 6,
+flaeche: wahl ? '#FFFFFF' : voll ? '#FFF0B8' : '#EEF7FA',
+ring: wahl ? '0 0 0 3px #1F7A55' : 'none'
+};
+}
+}
+</script>
+</body>
+</html>

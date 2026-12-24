@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel
 
-Karten-Ablegespiel für den Browser nach dem Prinzip von „6 nimmt!“: ein Mensch gegen 2–4 Bots, offline-fähige PWA.
+Karten-Ablegespiel für den Browser nach dem Prinzip von „6 nimmt!“: ein Mensch gegen 3 Bots, offline-fähige PWA.
 Stand: PRD im Entwurf, der Code ist noch die Demo der Vorlage; vieles wird aus [../augur/](../augur/) übernommen. Die allgemeinen Regeln des Repos (falls vorhanden:
 [../CLAUDE.md](../CLAUDE.md)) gelten auch hier.
 

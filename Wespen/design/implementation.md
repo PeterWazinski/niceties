@@ -29,7 +29,7 @@ Specs, die nur auf bestimmten Geräten Sinn ergeben, bekommen eigene Dateien und
 ### Phase 1 – Gerüst (aus der Vorlage)
 
 - [x] Projekt aus der Vorlage angelegt (`tools/init.mjs`)
-- [ ] PRD vom Nutzer freigegeben (offene Fragen in PRD 12)
+- [ ] PRD vom Nutzer freigegeben (Entwurf 2 mit Mockup)
 - [ ] Icons gezeichnet (`tools/make-icons.mjs`; bisher Platzhalter „6“)
 
 Die folgenden Phasen sind noch die Platzhalter der Vorlage; sie werden nach der Freigabe der PRD ausgearbeitet.
