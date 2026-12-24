@@ -1,6 +1,6 @@
 # Augur – Product Requirements Document
 
-Stand: **Version 4** · 2026-12-24 · ausgeliefert unter <https://peterwazinski.github.io/niceties/augur/>
+Stand: **Version 5** · 2026-12-24 · ausgeliefert unter <https://peterwazinski.github.io/niceties/augur/>
 
 Augur ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Statisches HTML, CSS und
 ES-Module ohne Server, offline-fähig, installierbar als Homescreen-App. Entstanden als Re-Engineering der
@@ -32,7 +32,7 @@ Entwürfe und Entscheidungswege stehen in der Git-Historie. Umsetzung und Stand:
 | Punkt | Festlegung |
 |---|---|
 | Spieler | fest 4: eine Person gegen 3 Bots |
-| Geräte | iPad quer und hoch (Safari, Homescreen-App); Desktop-Browser bis Full HD; iPhone quer. iPhone hoch zeigt „Gerät drehen“ (9) |
+| Geräte | iPad quer und hoch (Safari, Homescreen-App); Desktop-Browser bis Full HD; iPhone quer und hoch |
 | Eingabe | Touch zuerst; Maus; Tastenkürzel am Desktop (N neues Spiel, S Einstellungen, H Regeln) |
 | Netz | nur beim ersten Laden |
 
@@ -205,7 +205,7 @@ Neuronale Verfahren sind eine Option für später (9).
 - **Stichanzeige je Spieler:** im Querformat Federn (Umriss = offen, gefüllt = gewonnen, grün bei genau
   getroffener Ansage, rot über der Ansage), Runden 1–10 gleich breit, 11–15 schmaler; dazu „gewonnen /
   angesagt“ als Zahl. Im iPad-Hochformat und auf dem iPhone statt Federn eine Info-Blase („noch 2“, „genau“,
-  „1 zu viel“).
+  „1 zu viel“). Auf dem iPhone hoch steht die Stärke der seitlichen Gegner in einer eigenen Zeile.
 - **Spielstand:** Tabelle je Runde, laufende Runde hervorgehoben; im Hochformat und auf dem iPhone eine Zeile
   „Spielstand ▾ / Du 120 · B1 80 · B2 95 · B3 60“, ein Tipp öffnet die volle Tabelle.
 - **Dialoge:** Ansage, Trumpfwahl, Rundenende, Spielende, Einstellungen, Regeln (5.6), Stichübersicht,
@@ -223,7 +223,7 @@ Rundeninfo links bzw. oben, Spielstand rechts bzw. als Zeile. Größen skalieren
 | **Querformat** (iPad, Desktop) | Standard | Rundeninfo links, Tisch Mitte, Spielstand rechts; Hand in einer Reihe, bis 15 Karten überlappend |
 | **iPad hoch** | `orientation: portrait` und Breite ≥ 700 px | eine Info-Zeile (Runde/Status, Trumpf als kleine Karte, Bedienfarbe, Ansagen, Spielstand-Zeile); Tisch 42 % der Höhe, Stich als kompaktes Kreuz; Hand ab 6 Karten in **zwei Reihen** |
 | **iPhone quer** | `orientation: landscape` und Höhe < 500 px | Info-Zeile mit den Knöpfen, Titel nur für Screenreader; kompakter Tisch mit Namensschildern und Info-Blasen; Hand in einer Reihe; Rundenergebnis über dem ganzen Tisch |
-| iPhone hoch | Hochformat, Breite < 700 px | Hinweis „Gerät drehen“ (iPhone hoch: 9) |
+| **iPhone hoch** | `orientation: portrait` und Breite < 700 px | Titelzeile mit Knöpfen; Info-Block (Runde/Status, Trumpf, Bedienfarbe, Ansagen, darunter die Spielstand-Zeile); Tisch ein Drittel der Höhe (mindestens 13,5rem) mit Namensschildern, Info-Blasen und Stich als Kreuz; Hand bis 10 Karten in **zwei**, ab 11 Karten in **drei Reihen**. Ansage-, Trumpf- und Rundenfenster liegen über dem Tisch (die Hand bleibt sichtbar); Spielstand, Stichübersicht, Regeln und Einstellungen kommen als Blatt von unten |
 
 Kartenbreiten werden in CSS aus Platz und Kartenzahl berechnet (`view.js` setzt `--count`, `--rows`,
 `--per-row` an `#hand`):
@@ -232,10 +232,15 @@ Kartenbreiten werden in CSS aus Platz und Kartenzahl berechnet (`view.js` setzt 
   Reihe und r Reihen; die zweite Reihe überlappt die erste um ¼ Kartenbreite. Bei 820 px Breite: bis 10 Karten
   150 px, 15 Karten (8 + 7) etwa 100 px.
 - **iPhone quer:** `min(4.2rem, (100cqw + (n−1)·1.1rem)/n)`, etwa 50–56 px breit; 15 Karten passen in eine Reihe.
+- **iPhone hoch:** wie iPad hoch mit Obergrenze 5.6rem, 0.8rem Überlappung und eigener Reihenzahl
+  (`--rows-phone`, `--per-row-phone`; Umbrüche `.row-break.r2` bzw. `.r3`, Klasse `three` ab 11 Karten). Bei
+  390 × 664: 10 Karten etwa 70 px, 15 Karten (5 + 5 + 5) etwa 57 px breit.
 
-iPhone quer, Mindestgrößen: Grundschrift 12–14 px, Beschriftungen, Statuszeile, Geber-Abzeichen und
-Info-Blasen mindestens 10 px, Knöpfe mindestens 44 × 44 px. Bis 720 px Breite (iPhone SE, Safari mit Leisten)
-stehen die Beschriftungen zweizeilig. Bezugsgrößen: 844 × 390, 750 × 342, 667 × 375.
+iPhone, Mindestgrößen: Grundschrift 12–15 px, Beschriftungen, Statuszeile, Geber-Abzeichen und Info-Blasen
+mindestens 10 px, Knöpfe mindestens 44 × 44 px. Quer: bis 720 px Breite stehen die Beschriftungen zweizeilig;
+Bezugsgrößen 844 × 390, 750 × 342, 667 × 375. Hoch: Bezugsgrößen 390 × 664 (Safari), 390 × 844 (App),
+375 × 553 (iPhone SE in Safari, dort kleinere Stichkarten). In der Stirnrunde liegen die offenen Karten der
+seitlichen Gegner unter dem Namen, das schmale Ansagefenster unten im Tisch lässt sie frei.
 
 ### 5.3 Farbthemen
 
@@ -339,15 +344,12 @@ Leitidee: Ein Augur deutet den Vogelflug. In beiden Farbthemen:
 Ohne feste Reihenfolge:
 
 - **Lokale Statistik:** Spiele, Siege, Trefferquote der Ansagen (Daten werden schon gespeichert, 6).
-- **iPhone hoch** (optional): Titelzeile, Info-Zeile, Tisch mit Namensschildern und Stich als Kreuz, Hand in
-  zwei Reihen à 5 (Karten ca. 80 × 116 px) bis 10 Karten, ab 11 Karten in drei Reihen; Spielstand,
-  Stichübersicht und Dialoge als Blatt von unten. Bezugsgröße 390 × 844.
 - **Bots:** tiefere Suche für Experte; die Besetzungen „Leicht“ und „Schwer“ statistisch prüfen; neuronale
   Verfahren als Option.
 
 ## 10. Akzeptanzkriterien
 
-- Ein volles Spiel mit 3, 10 und 15 Runden läuft offline auf iPad (Homescreen-App), iPhone quer und Desktop.
+- Ein volles Spiel mit 3, 10 und 15 Runden läuft offline auf iPad (Homescreen-App), iPhone (quer und hoch) und Desktop.
 - Alle Regeln aus 3 sind als Unit-Tests abgedeckt, jede Einstellung aus 3.8 in beiden Stellungen.
 - Hilfe-Popup mit allen Regeln in beiden Sprachen und den aktiven Einstellungen.
 - H1–H3 und H8 sind belegt (4.5).

@@ -4,12 +4,11 @@ import { address, assertLayout, playOn, stateOf, watchErrors } from "./helpers.j
 
 // The iPad in portrait (PRD 5.2): runs only in the project ipad-portrait.
 
-test("there is no rotate hint, and nothing sticks out", async ({ page }) => {
+test("nothing sticks out", async ({ page }) => {
   test.setTimeout(150000);
   const errors = watchErrors(page);
   await page.goto(address(5, "&rounds=15"));
   await page.locator("#bidDialog .choice:not(:disabled)").first().waitFor();
-  await expect(page.locator(".rotate")).toBeHidden();
   await assertLayout(page);
   await playOn(page, (state) => state.round === 15 && state.phase === "BID" && state.bids[0] === null);
   await expect(page.locator("#hand button")).toHaveCount(15);

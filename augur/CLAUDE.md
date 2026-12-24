@@ -18,8 +18,8 @@ auch hier.
 
 ## Stand (2026-12-24)
 
-Version 4 ist umgesetzt und getestet: Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,
-offline-fähige PWA) plus iPad hoch überarbeitet, iPhone quer, Bussard-Gestaltung in beiden Themen. Ausgeliefert
+Version 5 ist umgesetzt und getestet: Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,
+offline-fähige PWA) plus iPad hoch überarbeitet, iPhone quer und hoch, Bussard-Gestaltung in beiden Themen. Ausgeliefert
 unter <https://peterwazinski.github.io/niceties/augur/>. **Offen** (implementation.md, „Offen“): Prüfung auf
 echten Geräten, Leistung auf dem iPad, Abnahme der Screenshots, danach Release 1.0. Gearbeitet wird auf dem
 Windows-Laptop in VS Code (`augur.code-workspace`) oder in der Claude-Sandbox; getestet wird auf GitHub Actions.
@@ -58,7 +58,7 @@ werden (Laptop, iPad mit Claude, Claude-Sandbox); das Test-Gate ist der Lauf auf
 - **Ohne Testlauf pushen** (nur für Doku oder wenn der Stand schon getestet ist): `[skip ci]` in die
   Commit-Nachricht. Für die Auslieferung den Branch mit `git merge --no-ff` nach `main` bringen, damit der
   Merge-Commit ohne `[skip ci]` oben liegt (sonst überspringt GitHub womöglich auch den Pages-Build).
-- **Ablauf:** größere Arbeit auf einem Branch (Version 4: `augur-v4`), Commit, Push, Lauf grün abwarten, erst
+- **Ablauf:** größere Arbeit auf einem Branch (z. B. `augur-v5`), Commit, Push, Lauf grün abwarten, erst
   dann nach `main` mergen (= Auslieferung auf GitHub Pages). Repo-Regel „nie rot committen“ gilt für `main`;
   auf dem Branch darf ein roter Lauf stehen, solange er im selben Feature behoben wird.
 - **Status ansehen:** Reiter „Actions“ im Repo; fehlgeschlagene Tests erscheinen dort als Annotationen
@@ -90,7 +90,7 @@ Referenz: AMIGO *Wizard*, Regel 02454 (PRD 3). Abweichungen und Einstellungen:
 | Stirnrunde | Variante für Runde 1 (eigene Karte verdeckt, Bot-Karten offen), umgesetzt in Phase 13, Voreinstellung an |
 | Gegner | Leicht / **Mittel** / Schwer wählt die Besetzung aus Bots fester Stärke (PRD 4.3), keine Stile am Tisch |
 | Farbthema | Navy (Voreinstellung, Gold), Dunkelgrün (Kupfer), beide mit Bussard-Verzierungen – Werte in PRD 5.3 |
-| Grundaufteilung | Tisch Mitte, Hand unten, Rundeninfo links, Punkte rechts (PRD 5.2); Federn als Stichanzeige, Runden 1–10 gleich breit; iPad hoch und iPhone quer mit Info-Blase und Spielstand-Zeile |
+| Grundaufteilung | Tisch Mitte, Hand unten, Rundeninfo links, Punkte rechts (PRD 5.2); Federn als Stichanzeige, Runden 1–10 gleich breit; iPad hoch und iPhone (quer und hoch) mit Info-Blase und Spielstand-Zeile |
 | Statistik | Release 2 |
 
 ## Wissen aus der Analyse der Python-App
@@ -138,7 +138,8 @@ npm test                                   # Unit-Tests
 npm run typecheck                          # JSDoc-Typprüfung
 npm run check:version                      # VERSION gegenüber origin/main erhöht?
 npx playwright test --project=desktop      # E2E, ein Projekt
-npx playwright test --project=iphone-landscape   # iPhone quer (Version 4, nur phone-landscape.spec.js)
+npx playwright test --project=iphone-landscape   # iPhone quer (phone-landscape.spec.js)
+npx playwright test --project=iphone             # iPhone hoch (phone-portrait.spec.js)
 npm run test:e2e                           # E2E, alle Projekte
 node tests/e2e/server.js                   # Dev-Server, z. B. http://localhost:4175/
 npm run bot-eval -- --help                 # Bot-Simulator (Phase 6)
