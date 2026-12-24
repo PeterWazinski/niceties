@@ -99,13 +99,28 @@ h1 .short {
   display: none;
 }
 
+/* Opens the score of all rounds. */
 #progress {
+  min-height: 44px;
+  padding: 0 .9rem;
+  border: 0;
+  border-radius: 22px;
+  background: var(--card);
   font-size: 1.06rem;
   color: var(--muted);
+  white-space: nowrap;
 }
 
-#progress span:first-child::after {
+#roundText::after {
   content: ",";
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 nav {
@@ -260,6 +275,21 @@ nav {
   box-shadow: 0 0 0 3px var(--action);
 }
 
+/* Without the counter the rows move to the middle; the cards keep their size. */
+#app[data-counter="off"] #rows .inner {
+  grid-template-columns: auto;
+  justify-content: center;
+}
+
+#app[data-counter="off"] #rows .head {
+  grid-column: 1;
+  visibility: hidden;
+}
+
+#app[data-counter="off"] .comb {
+  display: none;
+}
+
 /* Scores */
 #scores {
   grid-area: scores;
@@ -298,7 +328,7 @@ thead th {
   color: var(--muted);
 }
 
-tbody th, thead th:first-child, .places thead th:nth-child(2), .places td:first-child {
+tbody th, tfoot th, thead th:first-child, .places thead th:nth-child(2), .places td:first-child {
   text-align: left;
 }
 
@@ -487,6 +517,156 @@ dialog h2 {
   margin-bottom: .7rem;
 }
 
+dialog p {
+  line-height: 1.45;
+}
+
+.sheet h2 {
+  padding-right: 3.2rem;
+}
+
+.close {
+  position: absolute;
+  top: .8rem;
+  right: .8rem;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 1rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: .35rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.choice div {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 1rem;
+  background: var(--line);
+}
+
+.choice label {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+}
+
+.choice input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border-radius: .8rem;
+}
+
+.choice input:checked + span {
+  background: var(--card);
+  color: var(--status);
+  font-weight: 700;
+}
+
+.choice input:focus-visible + span {
+  outline: 3px solid var(--action);
+}
+
+.note {
+  margin-top: .35rem;
+  font-size: max(.88rem, 13px);
+  color: var(--muted);
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+  margin-top: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.switch input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 54px;
+  height: 32px;
+  margin: 0;
+  border-radius: 16px;
+  background: #6b7f8a;
+  cursor: pointer;
+}
+
+.switch input::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  transition: translate .15s;
+}
+
+.switch input:checked {
+  background: var(--action);
+}
+
+.switch input:checked::before {
+  translate: 22px 0;
+}
+
+.switch input:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+
+details {
+  margin-top: 1rem;
+}
+
+summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+details p {
+  margin-bottom: .4rem;
+  font-size: max(.88rem, 13px);
+}
+
+.history thead th:not(:first-child), .history td {
+  padding-left: .5rem;
+}
+
+.history .running > * {
+  color: var(--muted);
+}
+
+.history tfoot tr {
+  border-top: 2.5px solid var(--text);
+}
+
 dialog .version {
   margin-top: .6rem;
   font-size: max(.82rem, 11px);
@@ -535,15 +715,14 @@ dialog .version {
   }
 
   #progress {
-    text-align: right;
     line-height: 1.3;
   }
 
-  #progress span {
+  #roundText, #turnText {
     display: block;
   }
 
-  #progress span:first-child::after {
+  #roundText::after {
     content: none;
   }
 
@@ -606,6 +785,8 @@ dialog .version {
   }
 
   #progress {
+    margin-left: auto;
+    padding: 0 .75rem;
     font-size: .75rem;
     line-height: 1.25;
   }
@@ -710,16 +891,16 @@ dialog .version {
   }
 
   #progress {
-    text-align: right;
+    padding: 0 .75rem;
     font-size: .75rem;
     line-height: 1.3;
   }
 
-  #progress span {
+  #roundText, #turnText {
     display: block;
   }
 
-  #progress span:first-child::after {
+  #roundText::after {
     content: none;
   }
 
@@ -808,6 +989,19 @@ dialog .version {
   #hand .inner {
     align-content: flex-end;
     justify-content: flex-start;
+  }
+}
+
+/* On iPhones the sheets come from below and may scroll. */
+@media (max-width: 699px), (max-height: 499px) {
+  .sheet {
+    width: 100%;
+    max-width: 34rem;
+    max-height: 94%;
+    margin: auto auto 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+    padding-bottom: max(1.2rem, env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
   }
 }
 

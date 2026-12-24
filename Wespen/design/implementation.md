@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel – Implementationsplan
 
-Stand: 2026-12-24 · Phasen 1–5 umgesetzt, Vorschau 2 zur Prüfung beim Nutzer
+Stand: 2026-12-24 · Phasen 1–7 umgesetzt, Vorschau 3 zur Prüfung beim Nutzer
 
 Setzt [wespen-prd.md](wespen-prd.md) um; „PRD 3.5“ verweist auf deren Abschnitte. Zeigt nur, was gilt und was offen
 ist; der Verlauf steht in Git.
@@ -106,7 +106,7 @@ Aktionen: `next`, `choose { player, card }`, `chooseRow { player, row }`. Die Sp
   1180 × 820 (Mockup und Testgerät des Nutzers), Full HD 1920 × 1080.
 - `tests/e2e/helpers.js`: Spiel mit Seed öffnen, bis zu einem Zustand spielen, `assertLayout` (nichts überlappt, ragt
   hinaus oder scrollt; Tippflächen ≥ 44 px; Schrift ≥ 11 px).
-- Testschalter in der Adresse: `?seed=`, `?speed=slow|fast|instant`, `?auto` (ein Bot spielt für den Menschen).
+- Testschalter in der Adresse: `?seed=`, `?speed=slow|fast|instant`, `?auto` (ein Bot spielt für den Menschen), `?test` (gespeichertes Spiel, Zustand für Tests lesbar).
 - Screenshot-Baselines nur auf GitHub Actions (`[update-snapshots]`), danach ansehen.
 
 ## Phasen
@@ -190,7 +190,7 @@ Tests:
 - [x] Beim Drehen des Geräts oder Ändern der Fenstergröße endet die Animation der laufenden Karte, der Tisch stimmt
 - [x] Aus Vorschau 1: „Nest“ und „Stand“ des Menschen und der Bots auch im Querformat neben Statuszeile und Namen
 - [x] **Vorschau 2** nach `main` ausgeliefert
-- [ ] Vorschau 2 vom Nutzer geprüft; Tempo nach dem Probespiel anpassen und PRD 5.3 nachziehen
+- [x] Vorschau 2 vom Nutzer geprüft: Animation gut verständlich, Tempo „normal“ bleibt der Standard
 
 Tests:
 - [x] Unit: Schritte und Zeiten je Art des Anlegens
@@ -200,18 +200,20 @@ Tests:
 
 ### Phase 6 – Dialoge, Einstellungen, Speichern
 
-- [ ] Durchgangsende (Stiche des Durchgangs, Spielstand), Spielende (Rangliste, „Neues Spiel“), Spielstand je Durchgang
-- [ ] Einstellungen nach PRD 3.8: Stichzähler, Schwierigkeit, Tempo, Sprache; Credits und Version
-- [ ] Stichzähler aus: Spalte entfällt, Reihen mittig, Kartengröße unverändert
-- [ ] Speichern nach jeder Aktion, „Spiel läuft – fortsetzen oder neu?“, Ergebnisse für eine spätere Statistik
-- [ ] Tastenkürzel N, S, H; Dialoge auf dem iPhone als Blatt von unten
-- [ ] Das Spiel wartet, solange ein Dialog offen ist
+- [x] Durchgangsende (Stiche des Durchgangs, Spielstand), Spielende (Rangliste, „Neues Spiel“); Spielstand aller Durchgänge über
+      den Knopf „Durchgang …, Runde …“ in der Titelzeile
+- [x] Einstellungen nach PRD 3.8: Schwierigkeit, Tempo, Sprache, Stichzähler; „Neues Spiel“, Credits und Version. Knöpfe für
+      Sprache und neues Spiel in der Titelzeile entfallen
+- [x] Stichzähler aus: Spalte entfällt, Reihen mittig, Kartengröße unverändert
+- [x] Speichern nach jeder Aktion, „Weiterspielen?“ (fortsetzen oder neues Spiel), Ergebnisse für eine spätere Statistik
+- [x] Tastenkürzel N und S (H folgt mit der Hilfe in Phase 8); Dialoge auf dem iPhone als Blatt von unten
+- [x] Das Spiel wartet, solange Einstellungen, Spielstand oder eine Rückfrage offen sind
 
 Tests:
-- [ ] Unit: unbekannte oder fehlerhafte gespeicherte Werte werden ignoriert
-- [ ] E2E: jede Einstellung in jedem Wert; Sprache und Tempo wirken sofort, Schwierigkeit ab dem nächsten Spiel
-- [ ] E2E: Neuladen in `CHOOSE`, `PLACE`, `CHOOSE_ROW`, `ROUND_DONE` und `GAME_OVER`; eine gespielte Karte bleibt gespielt
-- [ ] E2E: `localStorage` gesperrt
+- [x] Unit: unbekannte oder fehlerhafte gespeicherte Werte werden ignoriert
+- [x] E2E: jede Einstellung; Sprache, Tempo und Stichzähler wirken sofort, Schwierigkeit ab dem nächsten Spiel
+- [x] E2E: Neuladen in `CHOOSE`, `PLACE`, `CHOOSE_ROW`, `ROUND_DONE` und `GAME_OVER`; eine gespielte Karte bleibt gespielt
+- [x] E2E: `localStorage` gesperrt oder mit unbrauchbarem Inhalt
 
 ### Phase 7 – Bots
 

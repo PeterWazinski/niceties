@@ -42,6 +42,15 @@ export async function playOn(page, until, { card = "first" } = {}) {
   }
 }
 
+/** Opens the settings, does something there and closes them. @param {(sheet: import("@playwright/test").Locator) => Promise<void>} change */
+export async function inSettings(page, change) {
+  await page.locator("#settingsButton").click();
+  const sheet = page.locator("#settingsDialog");
+  await change(sheet);
+  await page.locator("#settingsDialog .close").click();
+  await expect(page.locator("dialog")).toHaveCount(0);
+}
+
 /**
  * Nothing leaves the screen or scrolls, nothing covers anything else, tap targets have at least 44 px
  * and texts at least 11 px (PRD 5.4).

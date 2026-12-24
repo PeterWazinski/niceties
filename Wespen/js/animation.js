@@ -11,8 +11,11 @@ const EASE = "cubic-bezier(.45, .05, .25, 1)";
 /** Between two cards of a row that leave one after the other, as a share of the step. */
 const STAGGER = 0.09;
 
-/** @param {(card: Card) => HTMLElement} pictureOf a new picture of a card as it lies in a row */
-export function createAnimator(pictureOf) {
+/**
+ * @param {(card: Card) => HTMLElement} pictureOf a new picture of a card as it lies in a row
+ * @param {() => Promise<void>} idle ends when no dialog is open: the game waits behind settings and scores
+ */
+export function createAnimator(pictureOf, idle) {
   const layer = el("div", { id: "flights", "aria-hidden": "true" });
   document.body.append(layer);
   /** Waiting steps; each entry ends its wait at once. @type {Set<() => void>} */
@@ -25,7 +28,13 @@ export function createAnimator(pictureOf) {
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /** @param {number} ms @returns {Promise<void>} */
-  function wait(ms) {
+  async function wait(ms) {
+    await pause(ms);
+    await idle();
+  }
+
+  /** @param {number} ms @returns {Promise<void>} */
+  function pause(ms) {
     // Also without a pause the browser gets a chance to draw and to react to taps.
     const time = cut ? 0 : ms;
     return new Promise((resolve) => {

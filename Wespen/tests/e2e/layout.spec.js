@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { TEXTS } from "../../js/i18n.js";
-import { address, assertLayout, playOn, question, stateOf } from "./helpers.js";
+import { address, assertLayout, inSettings, playOn, question, stateOf } from "./helpers.js";
 
 /** Further sizes of the same kind of device (implementation.md, "Testumgebung"). */
 const MORE = {
@@ -25,7 +25,7 @@ test("ten cards in the hand fit on the screen", async ({ page }, { project }) =>
   await page.goto(address(5));
   await question(page);
   await inAllSizes(page, project.name);
-  await page.locator("#languageButton").click();
+  await inSettings(page, (sheet) => sheet.getByText("English").click());
   await inAllSizes(page, project.name);
 });
 
@@ -104,5 +104,36 @@ test("nest and total of all players are on the screen in every layout", async ({
   for (const [player, place] of ["#me", ...[1, 2, 3].map((n) => `.seat[data-player="${n}"]`)].entries()) {
     await expect(page.locator(place).getByText(`Nest ${nest(player)}`, { exact: true })).toBeVisible();
     await expect(page.locator(place).getByText(`Stand ${totals[player]}`, { exact: true })).toBeVisible();
+  }
+});
+
+test("without the sting counter the cards keep their size and move to the middle", async ({ page }, { project }) => {
+  await page.goto(address(5));
+  await question(page);
+  const box = () => page.locator(".row").first().boundingBox();
+  const before = await box();
+  await expect(page.locator(".comb:visible")).toHaveCount(4);
+  await inSettings(page, (sheet) => sheet.getByRole("switch").click());
+  await expect(page.locator(".comb:visible")).toHaveCount(0);
+  const after = await box();
+  expect(Math.abs(after.width - before.width)).toBeLessThan(1);
+  const area = await page.locator("#rows").boundingBox();
+  expect(Math.abs(after.x + after.width / 2 - (area.x + area.width / 2))).toBeLessThan(2);
+  await inAllSizes(page, project.name);
+});
+
+test("the sheets fit on the screen", async ({ page }) => {
+  await page.goto(address(5));
+  await playOn(page, (asked, state) => asked === "card" && state.round === 3);
+  for (const [button, sheet] of [["#settingsButton", "#settingsDialog"], ["#progress", "#scoresDialog"]]) {
+    await page.locator(button).click();
+    const { x, y, width, height } = await page.locator(sheet).boundingBox();
+    const view = page.viewportSize();
+    expect(x).toBeGreaterThanOrEqual(0);
+    expect(y).toBeGreaterThanOrEqual(0);
+    expect(x + width).toBeLessThanOrEqual(view.width + 0.5);
+    expect(y + height).toBeLessThanOrEqual(view.height + 0.5);
+    expect(await page.locator(sheet).evaluate((dialog) => dialog.scrollWidth - dialog.clientWidth)).toBeLessThanOrEqual(0);
+    await page.locator(`${sheet} .close`).click();
   }
 });

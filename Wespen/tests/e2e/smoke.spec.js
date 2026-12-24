@@ -24,32 +24,6 @@ test("the same seed deals the same cards", async ({ page }) => {
   expect(await stateOf(page)).toEqual(first);
 });
 
-test("the language changes at once and stays after a reload", async ({ page }) => {
-  await page.goto("index.html?seed=1");
-  await question(page);
-  const before = await page.locator("#status").textContent();
-  await page.locator("#languageButton").click();
-  await expect(page.locator("#status")).not.toHaveText(before);
-  const language = await page.evaluate(() => document.documentElement.lang);
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("lang", language);
-});
-
-test("a new game starts only after a question", async ({ page }) => {
-  await page.goto(address(1));
-  await playOn(page, (asked, state) => state.turn === 3);
-  const before = await stateOf(page);
-  await page.locator("#newGameButton").click();
-  await page.locator("#newGameDialog button.second").click();
-  expect(await stateOf(page)).toEqual(before);
-  await page.locator("#newGameButton").click();
-  await page.locator("#newGameDialog button").first().click();
-  await expect.poll(async () => (await stateOf(page)).turn).toBe(1);
-  expect((await stateOf(page)).seed).not.toBe(before.seed);
-  await question(page);
-  await expect(page.locator("#hand button")).toHaveCount(10);
-});
-
 test("there are no accessibility violations", async ({ page }) => {
   await page.goto(address(5));
   await question(page);
@@ -58,4 +32,12 @@ test("there are no accessibility violations", async ({ page }) => {
   expect(await violations(page)).toEqual([]);
   await playOn(page, (asked) => asked === "round");
   expect(await violations(page)).toEqual([]);
+  await page.locator("#roundDialog button").click();
+  await question(page);
+  for (const [button, sheet] of [["#settingsButton", "#settingsDialog"], ["#progress", "#scoresDialog"]]) {
+    await page.locator(button).click();
+    if (sheet === "#settingsDialog") await page.locator("summary").click();
+    expect(await violations(page)).toEqual([]);
+    await page.locator(`${sheet} .close`).click();
+  }
 });
