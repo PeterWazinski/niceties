@@ -186,8 +186,8 @@ Tests; ein kurzer geseedeter Unit-Test prüft nur, dass der Simulator läuft.
 ### 5.1 Elemente des Spieltischs
 
 - **Titelzeile:** Titel; rechts Regeln und Einstellungen. Auf dem iPhone Kurztitel „6 Wespen“.
-- **Info:** „Durchgang 2 · Runde 4 / 10“ und Statuszeile („Wähle eine Karte“, „Bots überlegen“, „Bot 2 nimmt Reihe 3“,
-  „Wähle eine Reihe“).
+- **Info:** „Durchgang 2 · Runde 4 / 10“ und Statuszeile („Wähle eine Karte“, „Bots überlegen“, „Bot 2 nimmt Reihe 3: +8“,
+  „Zu niedrig: Reihe wählen“).
 - **Vier Reihen** untereinander mit je 5 Kartenplätzen auf einer eigenen Fläche. Bei 5 Karten färbt sich die Fläche gelb: Die
   nächste Karte nimmt die Reihe.
 - **Stichzähler:** eigene schmale Spalte rechts **neben** den Reihenflächen, mit Abstand abgesetzt und mit „Stiche“ überschrieben. Je

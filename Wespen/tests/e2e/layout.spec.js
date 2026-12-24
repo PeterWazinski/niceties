@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { TEXTS } from "../../js/i18n.js";
 import { address, assertLayout, playOn, question, stateOf } from "./helpers.js";
 
 /** Further sizes of the same kind of device (implementation.md, "Testumgebung"). */
@@ -43,7 +44,7 @@ test("a card that is too low lets the player choose a row", async ({ page }, { p
   await playOn(page, (asked) => asked === "row");
   const before = await stateOf(page);
   const low = before.queue[0].card;
-  await expect(page.locator("#status")).toHaveText("Zu niedrig: Wähle eine Reihe");
+  await expect(page.locator("#status")).toHaveText("Zu niedrig: Reihe wählen");
   await expect(page.locator("button.row")).toHaveCount(4);
   await expect(page.locator("#hand .own")).toHaveAttribute("data-card", String(low));
   await expect(page.locator("#hand .dim")).toHaveCount(before.hands[0].length);
@@ -74,4 +75,22 @@ test("the installed app keeps clear of the status bar", async ({ page }, { proje
   const top = await page.evaluate(() => Math.min(...[...document.querySelectorAll(".titlebar > *")]
     .filter((e) => e.getBoundingClientRect().width > 1).map((e) => e.getBoundingClientRect().top)));
   expect(top).toBeGreaterThanOrEqual(safe + gap);
+});
+
+test("the longest status texts fit beside high scores", async ({ page }, { project }) => {
+  await page.goto(address(5));
+  await question(page);
+  const values = { name: "Bot 3", card: 104, row: 4, n: 27, of: 10 };
+  const fill = (text, extra = {}) => text.replace(/\{(\w+)\}/g, (_, name) => String({ ...values, ...extra }[name]));
+  for (const texts of [TEXTS.de, TEXTS.en]) {
+    const own = [fill(texts.nest, { n: 88 }), fill(texts.total, { n: 65 })];
+    for (const key of ["chooseCard", "chooseRow", "revealed", "placing", "takes", "youTake", "botChooses"]) {
+      await page.evaluate(([status, [nest, total]]) => {
+        document.querySelector("#status").textContent = status;
+        const spans = document.querySelectorAll("#me span, .seat:last-child .facts span");
+        spans.forEach((span, i) => (span.textContent = i % 2 ? total : nest));
+      }, [fill(texts[key]), own]);
+      await test.step(key, () => inAllSizes(page, project.name));
+    }
+  }
 });

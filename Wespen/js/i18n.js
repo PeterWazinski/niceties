@@ -26,7 +26,7 @@ export const TEXTS = Object.freeze({
     totalHead: "Stand",
     goal: "Das Spiel endet, wenn jemand {target} Stiche hat. Die wenigsten gewinnen.",
     chooseCard: "Wähle eine Karte",
-    chooseRow: "Zu niedrig: Wähle eine Reihe",
+    chooseRow: "Zu niedrig: Reihe wählen",
     revealed: "Aufgedeckt",
     placing: "{name}: {card} an Reihe {row}",
     takes: "{name} nimmt Reihe {row}: +{n}",

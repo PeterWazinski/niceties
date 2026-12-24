@@ -573,16 +573,18 @@ dialog .version {
   }
 
   .line {
+    gap: .4rem;
     min-height: 1.4rem;
-    padding: 0 .2rem;
+    padding: 0;
   }
 
   #status {
-    font-size: .97rem;
+    font-size: .92rem;
   }
 
   #me {
-    font-size: .8125rem;
+    gap: .4em;
+    font-size: .78rem;
   }
 
   #hand {
@@ -645,22 +647,23 @@ dialog .version {
   }
 
   .seat {
-    width: 9.4rem;
+    width: 10rem;
     height: 46px;
-    gap: .5rem;
-    padding: .2rem .5rem;
+    gap: .4rem;
+    padding: .2rem .4rem;
     border-radius: .75rem;
   }
 
   .seat .card, .seat .slot {
-    width: 2.05rem;
+    width: 1.9rem;
   }
 
   .facts {
     display: grid;
     grid-template-columns: auto auto;
-    gap: 0 .5rem;
-    font-size: .75rem;
+    justify-content: start;
+    gap: 0 .4rem;
+    font-size: .72rem;
     line-height: 1.3;
   }
 
