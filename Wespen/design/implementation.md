@@ -143,14 +143,14 @@ Tests (Unit):
 
 ### Phase 3 – Karten
 
-- [ ] `cardart.js`: Handkarte 100 : 140, Reihenkarte 100 : 116, Rückseite, Wabe des Stichzählers (PRD 5.5)
-- [ ] Ziffernpfade 2–9 aus Augur, 0 und 1 wie im Mockup; dreistellige Zahlen passen in die Karte
-- [ ] Wespe und Anordnungen für 1, 2, 3, 5 und 7 aus `mockups/quelle/Karte.dc.html`, Gefahrenfarben
-- [ ] `tools/card-sheet.html`: alle 104 Karten auf einer Seite zum Ansehen
+- [x] `cardart.js`: Handkarte 100 : 140, Reihenkarte 100 : 116, Rückseite, Wabe des Stichzählers (PRD 5.5)
+- [x] Ziffernpfade 2–9 aus Augur, 0 und 1 wie im Mockup; dreistellige Zahlen passen in die Karte
+- [x] Wespe und Anordnungen für 1, 2, 3, 5 und 7 aus `mockups/quelle/Karte.dc.html`, Gefahrenfarben
+- [x] `tools/card-sheet.html`: alle 104 Karten auf einer Seite zum Ansehen
 
 Tests:
-- [ ] Unit: jede Karte ist gültiges SVG, zeichnet die richtige Zahl von Wespen, `aria-label` in beiden Sprachen
-- [ ] E2E (`desktop`): Screenshot des Kartenblatts
+- [x] Unit: jede Karte ist gültiges SVG, zeichnet die richtige Zahl von Wespen, `aria-label` in beiden Sprachen
+- [x] E2E (`desktop`): Screenshot des Kartenblatts
 
 ### Phase 4 – Spieltisch
 

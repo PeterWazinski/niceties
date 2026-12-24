@@ -3,6 +3,9 @@ import { defineConfig, devices } from "@playwright/test";
 // Pick a port no other project in the same repository uses.
 const PORT = 4180;
 
+/** Specs that need only one browser. */
+const DESKTOP_ONLY = /cards-visual\.spec\.js/;
+
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 60000,
@@ -29,10 +32,10 @@ export default defineConfig({
   // The iOS devices run WebKit, the closest stand-in for Safari. Tests that only make sense on some devices
   // go into their own spec files and are assigned here with testIgnore/testMatch (never test.skip).
   projects: [
-    { name: "iphone", use: { ...devices["iPhone 13"] } },
-    { name: "iphone-landscape", use: { ...devices["iPhone 13 landscape"] } },
-    { name: "ipad-portrait", use: { ...devices["iPad (gen 7)"] } },
-    { name: "ipad-landscape", use: { ...devices["iPad (gen 7) landscape"] } },
+    { name: "iphone", testIgnore: DESKTOP_ONLY, use: { ...devices["iPhone 13"] } },
+    { name: "iphone-landscape", testIgnore: DESKTOP_ONLY, use: { ...devices["iPhone 13 landscape"] } },
+    { name: "ipad-portrait", testIgnore: DESKTOP_ONLY, use: { ...devices["iPad (gen 7)"] } },
+    { name: "ipad-landscape", testIgnore: DESKTOP_ONLY, use: { ...devices["iPad (gen 7) landscape"] } },
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } }
   ]
 });

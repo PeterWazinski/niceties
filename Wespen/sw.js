@@ -13,6 +13,7 @@ const PRECACHE = [
   "css/base.css",
   "css/themes.css",
   "assets/fonts/baloo-2-latin-700-normal.woff2",
+  "js/cards.js",
   "js/config.js",
   "js/i18n.js",
   "js/main.js",
