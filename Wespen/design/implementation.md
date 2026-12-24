@@ -1,62 +1,303 @@
 # 6 Wespen sind zu viel – Implementationsplan
 
-Setzt [wespen-prd.md](wespen-prd.md) um; „PRD 3.1“ verweist auf deren Abschnitte. Zeigt nur, was gilt und was offen ist;
-der Verlauf steht in Git.
+Stand: **Entwurf 1 zur Durchsicht** · 2026-12-24 · Phase 1 teilweise erledigt, sonst noch nichts umgesetzt
+
+Setzt [wespen-prd.md](wespen-prd.md) um; „PRD 3.5“ verweist auf deren Abschnitte. Zeigt nur, was gilt und was offen
+ist; der Verlauf steht in Git.
+
+**Überblick**
+
+| Phase | Ergebnis | Sichtbar für den Nutzer |
+|---|---|---|
+| 1 Gerüst | Projekt, Schrift, Farben, Testumgebung | – |
+| 2 Regeln und Zustand | vollständiges Spiel ohne Oberfläche | – |
+| 3 Karten | alle 104 Karten als SVG | Kartenblatt zum Ansehen |
+| 4 Spieltisch | spielbar in allen Layouts, einfache Bots, ohne Animation | **Vorschau 1** auf iPad und iPhone 13 |
+| 5 Ablauf und Animation | nachvollziehbares Aufdecken und Anlegen, Tempo | Vorschau 2 |
+| 6 Dialoge, Einstellungen, Speichern | vollständige Bedienung, Fortsetzen | – |
+| 7 Bots | drei Stärken, Worker, statistischer Nachweis | Vorschau 3 |
+| 8 Hilfe | Spielregeln de/en | – |
+| 9 Abschluss | offline, barrierefrei, auf echten Geräten geprüft | **Release 1.0** |
 
 ## Arbeitsregeln
 
-1. Arbeit auf einem Branch; jeder Push startet die volle Testsuite auf GitHub Actions.
-2. **Testtor je Arbeitspunkt:** `npm test`, `npm run typecheck`, alle Playwright-Projekte grün; keine
-   übersprungenen Tests, `retries: 0`; neue Tests decken den Punkt ab.
-3. Kästchen abhaken, wenn geliefert und grün; diese Datei gehört zum Commit.
-4. Auslieferung: `VERSION`/`APP_VERSION` erhöhen, `git merge --no-ff` nach `main`.
+Es gelten [../../CLAUDE.md](../../CLAUDE.md) und [../CLAUDE.md](../CLAUDE.md), hier so:
+
+1. **Phasen der Reihe nach**, auf dem Branch `wespen`. Jede Phase endet mit einem Commit `Wespen: phase N – <title>`,
+   einem Push und einem grünen Lauf auf GitHub Actions.
+2. **Testtor je Phase:** `npm test`, `npm run typecheck` und alle Playwright-Projekte grün; keine übersprungenen Tests,
+   `retries: 0`; die neuen Tests decken alle Punkte der Phase ab.
+3. **Kästchen** erst abhaken, wenn der Punkt geliefert und grün ist. Diese Datei gehört zum Commit der Phase.
+4. **Vorschau und Auslieferung:** GitHub Pages zeigt nur `main`. Vorschauen und Release kommen mit `git merge --no-ff` nach
+   `main`; ab der zweiten Auslieferung vorher `VERSION` und `APP_VERSION` erhöhen. Bis Release 1.0 steht in der README
+   des Repos kein „Play“-Link.
+5. **Aus Augur kopieren heißt anpassen:** nur übernehmen, was gebraucht wird; keine Reste von Trumpf, Ansage oder Farben.
+   Augur selbst bleibt unverändert.
+6. Ändert sich Verhalten, wird die PRD im selben Commit angepasst.
+
+## Architektur
+
+### Module
+
+| Datei | Aufgabe | Herkunft |
+|---|---|---|
+| `js/config.js`, `js/types.d.ts` | Konstanten, Typen, Voreinstellungen | Vorlage, erweitert |
+| `js/rng.js` | geseedeter Zufall | Vorlage |
+| `js/cards.js` | Karten 1–104, Wespen je Karte | neu |
+| `js/deal.js` | Mischen, Austeilen, Startreihen | neu |
+| `js/rules.js` | Zielreihe, Anlegen, Nehmen | neu |
+| `js/scoring.js` | Wertung, Spielende, Rangliste | neu, Rangliste nach Augur |
+| `js/state.js` | Zustandsmaschine, Speichern/Laden des Zustands | neu, Muster Augur |
+| `js/cardart.js` | Karten, Rückseite, Wabe als SVG-Text | neu, Ziffern aus Augur, Wespe aus `mockups/quelle/` |
+| `js/view.js` | zeichnet den Tisch aus dem Zustand | neu |
+| `js/animation.js` | spielt Anlege-Ereignisse ab, Tempo, Überspringen | neu |
+| `js/controller.js` | fragt Mensch und Bots, hält das Tempo | Muster Augur, Ablauf neu |
+| `js/dialogs.js` | alle Dialoge | Grundgerüst Augur |
+| `js/storage.js`, `js/i18n.js`, `js/main.js` | Speicher, Texte, Start | Vorlage, erweitert |
+| `js/rules-text.js` | Regeltext de/en | neu |
+| `js/bots/` | `bot.js`, `view.js`, `heuristics.js`, `sim.js`, `pimc.js`, `profiles.js`, `bot-client.js`, `bot.worker.js` | Client und Worker aus Augur, Rest neu |
+
+Ohne DOM und unter Node testbar: alles außer `view`, `animation`, `controller`, `dialogs`, `storage`, `main`.
+
+### Begriffe im Code
+
+Runde = `turn` (1–10), Durchgang = `round`, Stiche = `stings`, Wespennest = `nest`, Reihe = `row` (0–3). Spieler 0 ist der Mensch.
+
+### Zustand
+
+Serialisierbares Objekt; `apply(state, action)` gibt einen neuen Zustand zurück und wirft bei unerlaubten Aktionen
+`IllegalActionError` (wie in Augur).
+
+| Feld | Inhalt |
+|---|---|
+| `version`, `seed`, `rng`, `settings` | Format, Zufall, Einstellungen des Spiels |
+| `phase` | `DEAL`, `CHOOSE`, `PLACE`, `CHOOSE_ROW`, `ROUND_DONE`, `GAME_OVER` (PRD 7) |
+| `round`, `turn` | laufender Durchgang, laufende Runde |
+| `hands`, `rows` | Handkarten je Spieler, Karten je Reihe |
+| `chosen` | gewählte, noch verdeckte Karte je Spieler oder `null` |
+| `queue` | aufgedeckte, noch nicht angelegte Karten, aufsteigend |
+| `nests` | genommene Karten je Spieler im laufenden Durchgang |
+| `history`, `totals` | Stiche je Durchgang, Spielstand |
+| `event` | letzter Anlegeschritt: `{ player, card, row, kind: "add" \| "full" \| "low", taken, stings }` |
+
+Aktionen: `next`, `choose { player, card }`, `chooseRow { player, row }`. Die Spielerzahl ist `hands.length`.
+
+### Ablauf im Controller
+
+1. Zu Beginn von `CHOOSE` werden die drei Bots gefragt, aus einer Sicht ohne `chosen`. Ihre Antworten kommen sofort in den
+   Zustand, ohne sichtbar zu werden. Der Mensch kann währenddessen wählen.
+2. Haben alle gewählt: gemeinsam aufdecken, dann `next` je Karte; die Ansicht spielt `event` ab.
+3. Bei `CHOOSE_ROW` wählt der Betroffene; ein Bot sieht dabei alle aufgedeckten Karten der Runde.
+4. Gespeichert wird nach jedem `apply`, nicht erst nach der Animation. Nach dem Laden beginnt die Anzeige beim gespeicherten
+   Zustand, ohne die letzte Animation zu wiederholen.
 
 ## Testumgebung
 
 | Projekt | Gerät | Was läuft |
 |---|---|---|
-| `iphone` | iPhone 13, WebKit | alle Specs |
-| `iphone-landscape` | iPhone 13 quer, WebKit | alle Specs |
-| `ipad-portrait` | iPad gen 7 hoch, WebKit | alle Specs |
-| `ipad-landscape` | iPad gen 7 quer, WebKit | alle Specs |
-| `desktop` | Chromium 1280 × 800 | alle Specs |
+| `iphone` | iPhone 13 hoch (390 × 664), WebKit | Layout, Smoke, PWA, ein volles Spiel |
+| `iphone-landscape` | iPhone 13 quer (750 × 342), WebKit | wie `iphone` |
+| `ipad-portrait` | iPad gen 7 hoch (810 × 1080), WebKit | Layout, Smoke, PWA |
+| `ipad-landscape` | iPad gen 7 quer (1080 × 810), WebKit | alle Specs |
+| `desktop` | Chromium 1280 × 800 | alle Specs, Kartenblatt |
 
-Specs, die nur auf bestimmten Geräten Sinn ergeben, bekommen eigene Dateien und werden in
-`playwright.config.js` per `testIgnore`/`testMatch` zugeordnet.
+- Weitere Größen prüft `layout.spec.js` durch Ändern des Fensters: iPhone-App 390 × 844 und 844 × 390, iPad 820 × 1180 und
+  1180 × 820 (Mockup), Full HD 1920 × 1080.
+- `tests/e2e/helpers.js`: Spiel mit Seed öffnen, bis zu einem Zustand spielen, `assertLayout` (nichts überlappt, ragt
+  hinaus oder scrollt; Tippflächen ≥ 44 px; Schrift ≥ 11 px).
+- Testschalter in der Adresse: `?seed=`, `?speed=instant`, `?auto` (ein Bot spielt für den Menschen).
+- Screenshot-Baselines nur auf GitHub Actions (`[update-snapshots]`), danach ansehen.
 
 ## Phasen
 
-### Phase 1 – Gerüst (aus der Vorlage)
+### Phase 1 – Gerüst
 
-- [x] Projekt aus der Vorlage angelegt (`tools/init.mjs`)
-- [ ] PRD vom Nutzer freigegeben (Entwurf 3 mit Mockup)
-- [ ] Icons gezeichnet (`tools/make-icons.mjs`; bisher Platzhalter „6“)
-
-Die folgenden Phasen sind noch die Platzhalter der Vorlage; sie werden nach der Freigabe der PRD ausgearbeitet.
-
-### Phase 2 – Logik
-
-- [ ] …
+- [x] Projekt aus der Vorlage angelegt, Workflow läuft auf GitHub Actions
+- [x] PRD und Layout-Mockup
+- [ ] PRD und dieser Plan vom Nutzer freigegeben
+- [ ] Thema „Sommertag“ (PRD 5.6) in `css/themes.css`; Umschalter und zweites Thema der Vorlage entfernt
+- [ ] Baloo 2 Bold als Datei unter `assets/fonts/` (aus `@fontsource/baloo-2`), Lizenztext und `assets/LICENSES.md`
+- [ ] App-Icon mit Wespe (`tools/make-icons.mjs`), Farben in Manifest und `index.html`
 
 Tests:
-- [ ] Unit: …
+- [ ] Unit: jede Datei unter `assets/` steht in `LICENSES.md`; Schrift im Precache
+- [ ] E2E: Smoke-Test der Vorlage ohne Themenwechsel
 
-### Phase 3 – Oberfläche
+### Phase 2 – Regeln und Zustand
 
-- [ ] …
+- [ ] `cards.js`: Wespen je Karte (PRD 3.2)
+- [ ] `deal.js`: 10 Karten je Spieler, 4 Startreihen, geseedet (PRD 3.3)
+- [ ] `rules.js`: Zielreihe, drei Fälle des Anlegens (PRD 3.5)
+- [ ] `scoring.js`: Durchgangswertung, Spielende ab 66, Rangliste mit geteilten Plätzen (PRD 3.6)
+- [ ] `state.js`: Zustandsmaschine, `event`, `serialize`/`restore`
+
+Tests (Unit):
+- [ ] Kartentabelle: 104 Karten, 171 Stiche, Anzahl je Wespenzahl
+- [ ] alle Prüfbeispiele aus PRD 3.7, dazu Grenzfälle: Karte 1, Karte 104, Reihe wechselt innerhalb einer Runde das Ende, volle
+      Reihe direkt nach „Zu niedrig“
+- [ ] unerlaubte Aktionen: fremde oder schon gespielte Karte, zweimal wählen, Reihenwahl zur falschen Zeit
+- [ ] Spielende bei 65, 66 und mehr; Gleichstand beim Sieg; kein Ende mitten im Durchgang
+- [ ] 1000 zufällige Partien mit 4 und je 100 mit 3 und 5 Spielern: jede ausgeteilte Karte existiert genau einmal, Reihen 1–5
+      Karten und aufsteigend, höchstens ein „Zu niedrig“ je Runde, jede Partie endet
+- [ ] Speichern und Laden nach **jeder** Aktion einer Partie ergibt denselben weiteren Verlauf
+
+### Phase 3 – Karten
+
+- [ ] `cardart.js`: Handkarte 100 : 140, Reihenkarte 100 : 116, Rückseite, Wabe des Stichzählers (PRD 5.5)
+- [ ] Ziffernpfade 2–9 aus Augur, 0 und 1 wie im Mockup; dreistellige Zahlen passen in die Karte
+- [ ] Wespe und Anordnungen für 1, 2, 3, 5 und 7 aus `mockups/quelle/Karte.dc.html`, Gefahrenfarben
+- [ ] `tools/card-sheet.html`: alle 104 Karten auf einer Seite zum Ansehen
 
 Tests:
-- [ ] E2E: …
+- [ ] Unit: jede Karte ist gültiges SVG, zeichnet die richtige Zahl von Wespen, `aria-label` in beiden Sprachen
+- [ ] E2E (`desktop`): Screenshot des Kartenblatts
 
-## Offen
+### Phase 4 – Spieltisch
 
-- [ ] Prüfung auf echten Geräten (iPad, iPhone): Layout, Offline, Homescreen
+- [ ] `view.js` und `css/base.css`: vier Layouts nach PRD 5.4 und Mockup, Maße aus CSS-Variablen und Container-Einheiten;
+      Demo der Vorlage entfernt
+- [ ] iPad 1080 × 810: schmaler als das Mockup (1180 × 820); Reihen und Seitenspalten skalieren mit
+- [ ] Stichzähler als eigene Spalte (PRD 5.1), vorerst immer an
+- [ ] `controller.js`: volles Spiel mit einem Tipp je Karte, Reihenwahl, Statuszeile; Ergebnisse zunächst sofort sichtbar
+- [ ] `bots/heuristics.js` und `bots/view.js`: einfache Bots, damit das Spiel spielbar ist
+- [ ] Texte in `i18n.js` (de/en)
+- [ ] Vorläufiges Durchgangs- und Spielende (schlicht, Phase 6 ersetzt es)
+- [ ] **Vorschau 1** nach `main`; Nutzer prüft auf iPad und iPhone 13
+
+Tests:
+- [ ] Unit: Bot-Sicht enthält weder fremde Hände noch `chosen`; Bots wählen immer eine erlaubte Karte
+- [ ] E2E alle Projekte: `assertLayout` mit 10 Handkarten und mit einer vollen Reihe, in allen Größen der Testumgebung
+- [ ] E2E alle Projekte: Reihenwahl bei zu niedriger Karte (fester Seed), gespielte Karte sichtbar, alle vier Reihen
+      antippbar
+- [ ] E2E `iphone`, `iphone-landscape`, `ipad-landscape`, `desktop`: ein volles Spiel bis zum Ende
+
+### Phase 5 – Ablauf und Animation
+
+- [ ] `animation.js`: Aufdecken, Markieren von Karte und Zielreihe, Karte an die Reihe, Reihe ins Nest, „+8“ (PRD 5.2)
+- [ ] Zeiten nach PRD 5.3 als Daten in `config.js`
+- [ ] Tippen auf den Tisch überspringt bis zum Ende der Runde oder bis zur Reihenwahl des Menschen; der Tipp, der eine Karte
+      spielt, überspringt nichts
+- [ ] `prefers-reduced-motion`: Ein- und Ausblenden statt Bewegung
+- [ ] Beim Drehen des Geräts oder Ändern der Fenstergröße endet die laufende Animation sauber
+- [ ] **Vorschau 2**; Tempo nach dem Probespiel anpassen und PRD 5.3 nachziehen
+
+Tests:
+- [ ] Unit: Ereignisfolge einer Runde ergibt die erwarteten Animationsschritte und Zeiten
+- [ ] E2E: Reihenfolge der angelegten Karten, Überspringen, Halt bei der Reihenwahl, reduzierte Bewegung, Drehen während der
+      Animation; danach stimmt der Tisch mit dem Zustand überein
+
+### Phase 6 – Dialoge, Einstellungen, Speichern
+
+- [ ] Durchgangsende (Stiche des Durchgangs, Spielstand), Spielende (Rangliste, „Neues Spiel“), Spielstand je Durchgang mit
+      Bot-Stufen
+- [ ] Einstellungen nach PRD 3.8: Stichzähler, Gegner, Tempo, Sprache; Credits und Version
+- [ ] Stichzähler aus: Spalte entfällt, Reihen mittig, Kartengröße unverändert
+- [ ] Speichern nach jeder Aktion, „Spiel läuft – fortsetzen oder neu?“, Ergebnisse für eine spätere Statistik
+- [ ] Tastenkürzel N, S, H; Dialoge auf dem iPhone als Blatt von unten
+- [ ] Das Spiel wartet, solange ein Dialog offen ist
+
+Tests:
+- [ ] Unit: unbekannte oder fehlerhafte gespeicherte Werte werden ignoriert
+- [ ] E2E: jede Einstellung in jedem Wert; Sprache und Tempo wirken sofort, Gegner ab dem nächsten Spiel
+- [ ] E2E: Neuladen in `CHOOSE`, `PLACE`, `CHOOSE_ROW`, `ROUND_DONE` und `GAME_OVER`; eine gespielte Karte bleibt gespielt
+- [ ] E2E: `localStorage` gesperrt
+
+### Phase 7 – Bots
+
+- [ ] `sim.js`: schneller Durchspieler ohne Zustandskopien
+- [ ] `pimc.js`: unbekannte Karten verteilen, Kartenwahl über UCB; Reihenwahl des Experten per Simulation (PRD 4.3)
+- [ ] `profiles.js` mit den Startwerten aus dem Vorversuch, Besetzungen Leicht/Mittel/Schwer
+- [ ] `bot-client.js`, `bot.worker.js` aus Augur: Worker mit Rückfall in den Seiten-Thread
+- [ ] `tools/bot-eval.mjs`: Simulator, feste Seeds, Plätze rotiert, CSV
+- [ ] H1 und H2 messen, Profile anpassen, Ergebnis unter „Bot-Validierung“ eintragen
+- [ ] **Vorschau 3**: Nutzer spielt gegen alle drei Besetzungen
+
+Tests:
+- [ ] Unit: `sim.js` liefert in 1000 zufälligen Durchgängen dieselben Stiche wie `state.js`
+- [ ] Unit: verteilte Karten widersprechen nie dem Sichtbaren; gleicher Seed ergibt gleiche Entscheidung
+- [ ] Unit: die Entscheidung eines Bots bleibt gleich, egal welche Karte der Mensch gewählt hat
+- [ ] Unit: kurzer Simulatorlauf mit festem Seed, Experte vor Zufall
+- [ ] E2E: Spiel läuft mit Worker und mit blockiertem Worker
+
+### Phase 8 – Hilfe
+
+- [ ] `design/spielregeln.md` und `design/rules-en.md` in eigenen Worten, Durchsicht durch den Nutzer
+- [ ] `js/rules-text.js` und Hilfedialog mit kleinen Kartenbildern und den Beispielen aus PRD 3.7
+
+Tests:
+- [ ] Unit: beide Sprachen haben dieselben Abschnitte; keine Begriffe der Referenz (AMIGO, 6 nimmt, Hornochse)
+- [ ] E2E: Öffnen per Knopf und Taste H, Schließen, Spiel wartet
+
+### Phase 9 – Abschluss und Release 1.0
+
+- [ ] Offline-Betrieb: ganzes Spiel ohne Netz; Update über `VERSION`
+- [ ] Barrierefreiheit: axe in allen Layouts und Dialogen, Tastaturbedienung, Ansage der Ereignisse für Screenreader
+- [ ] Screenshot-Baselines erzeugt und vom Nutzer abgenommen
+- [ ] Prüfliste auf echten Geräten (unten) abgearbeitet
+- [ ] Name geprüft (PRD 8), falls eine breitere Veröffentlichung geplant ist
+- [ ] README des Projekts und des Repos mit „Play“-Link, `CLAUDE.md` auf den neuen Stand, Release 1.0
+
+Tests:
+- [ ] E2E alle Projekte: volles Spiel offline, keine Netzwerkanfrage nach dem ersten Laden, axe ohne Verstöße
+
+**Prüfliste echte Geräte** (iPhone 13 und iPad, je Safari und Homescreen-App, hoch und quer):
+
+- [ ] Layout ohne Scrollen und ohne Überdeckung durch Notch oder Home-Balken; iPhone 13 quer in Safari zuerst
+- [ ] Animationen flüssig, auch während die Bots rechnen; Experten-Runde unter 1 s
+- [ ] Kein Zoomen bei schnellem Tippen; keine Textauswahl auf Karten
+- [ ] Flugmodus: Start, volles Spiel, Fortsetzen nach dem Beenden der App
+
+## Vorversuch Bots
+
+Wegwerf-Prototyp [reference/bot-prototype.mjs](reference/bot-prototype.mjs), 2026-12-24, Grundspiel mit 4 Spielern, Plätze rotiert.
+Er sollte nur klären, ob H1 (PRD 4.5) erreichbar ist; der Nachweis selbst folgt in Phase 7.
+
+| Tisch | Durchgänge | Mittlere Stiche je Durchgang |
+|---|---|---|
+| Zufall / Anfänger / Heuristik / MC 100 | 3000 | 17,9 / 12,3 / 10,7 / 9,3 |
+| Zufall / Anfänger / MC 30 / MC 1000 | 600 | 17,3 / 12,6 / 11,5 / 7,7 |
+| Anfänger / MC 30 / MC 300 / MC 1000 | 400 | 14,8 / 13,5 / 10,5 / 9,8 |
+| Heuristik / MC 300 mit Zufalls-Rollouts / MC 300 / MC 3000 | 150 | 15,2 / 12,0 / 11,1 / 10,6 |
+
+Anfänger = Heuristik mit 25 % Zufallszügen, MC n = Monte-Carlo mit n Simulationen und heuristischen Rollouts.
+
+- **Die Stufen lassen sich trennen**, trotz großer Streuung (Standardabweichung etwa 7–9 Stiche je Durchgang). In einem einzelnen
+  Spiel bleibt der Unterschied oft unsichtbar.
+- **Anfänger und MC 30 liegen zu nah beieinander** (z etwa 2). „Geübt“ braucht mehr Simulationen als 30.
+- **Mehr als etwa 1000 Simulationen** brachten keinen erkennbaren Gewinn; die Stichprobe dafür war allerdings klein.
+- **Rechenzeit** in Node auf dem Server: MC 1000 im Mittel 6 ms, höchstens 46 ms je Zug. Auf dem iPad noch nicht gemessen.
+
+Startwerte für `profiles.js`: Anfänger Heuristik mit 25 % Zufallszügen, Geübt MC 100, Experte MC 1000.
+
+## Bot-Validierung
+
+Ergebnisse für H1 und H2 kommen in Phase 7 hierher.
+
+## Akzeptanzkriterien und Tests
+
+| PRD 10 | Phase | Nachweis |
+|---|---|---|
+| Volles Spiel offline auf allen Geräten | 4, 9 | volles Spiel in E2E, Offline-Spec, Prüfliste |
+| Regeln, Beispiele, Kartentabelle | 2 | Unit |
+| Karten vollständig, Reihen gültig | 2 | 1000 zufällige Partien |
+| Bot-Sicht ohne verdeckte Karten | 4, 7 | Unit |
+| H1, H2 | 7 | „Bot-Validierung“ |
+| Neuladen in jeder Phase | 2, 6 | Unit nach jeder Aktion, E2E je Phase |
+| 10 Handkarten auf 390 × 664 und 750 × 342 | 4 | `assertLayout` |
+| axe, keine Netzwerkanfragen | 9 | E2E |
 
 ## Risiken
 
-- …
+- **Safari auf dem Gerät weicht von WebKit unter Linux ab** (Safe Areas, Browserleisten, Container-Einheiten). Darum schon in Phase 4 eine
+  Vorschau auf echten Geräten.
+- **iPhone 13 quer in Safari** hat nur 342 px Höhe, der knappste Fall. Reicht der Platz nicht, werden zuerst Abstände und
+  Kopfzeile kleiner, nicht die Zahlen.
+- **Animation und Zustand laufen auseinander** (Überspringen, Drehen, Neuladen). Gegenmittel: Der Zustand ist immer voraus, die Ansicht
+  lässt sich jederzeit vollständig aus ihm zeichnen.
+- **Bot-Worker offline:** In Playwright-WebKit lud der Modul-Worker in Augur offline nicht; der Rückfall rechnet im
+  Seiten-Thread. Bei den kurzen Rechenzeiten hier voraussichtlich unkritisch, auf dem Gerät prüfen.
+- **Tempo:** Zu langsam wirkt zäh, zu schnell unverständlich. Die Zeiten sind Daten und werden nach Vorschau 2 angepasst.
 
 ## Nach dem Release
 
-Änderungswünsche nach der ersten Auslieferung kommen hierher (abgehakt, wenn erledigt) und, wo sich das Verhalten
-ändert, in die PRD.
+Änderungswünsche nach Release 1.0 kommen hierher (abgehakt, wenn erledigt) und, wo sich das Verhalten ändert, in die PRD.

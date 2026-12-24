@@ -334,7 +334,7 @@ Taste H; das Spiel wartet, solange die Hilfe offen ist.
   `controller.js` und `storage.js`, Ziffern aus `cardart.js`. **Neu:** `state.js`, `rules.js`,
   `deal.js`, `scoring.js`, `cards.js`, `view.js`, Simulation und Heuristik der Bots, Regeltexte.
 - **PWA:** Manifest, Icons, Service Worker mit Precache und `VERSION` wie in der Vorlage.
-- **Zufall:** geseedet (`js/rng.js`); `?seed=` und `?speed=instant` für Tests.
+- **Zufall:** geseedet (`js/rng.js`); `?seed=`, `?speed=instant` und `?auto` für Tests.
 - **Tests:** Unit (`node --test`), E2E (Playwright: iPhone und iPad, jeweils hoch und quer, in WebKit; Desktop in Chromium),
   `retries: 0`, volle Suite auf GitHub Actions (`.github/workflows/wespen.yml`).
 - **Hosting:** GitHub Pages aus `main`, Unterpfad `/niceties/Wespen/`.
@@ -359,7 +359,7 @@ Gegnerhände; Töne (abschaltbar).
 - Ein volles Spiel mit 4 Spielern läuft offline auf iPad, iPhone (hoch und quer) und Desktop.
 - Alle Regeln aus 3 sind als Unit-Tests abgedeckt, einschließlich der Beispiele 3.7 und der Kartentabelle 3.2 (104 Karten,
   171 Stiche).
-- In zufällig gespielten Partien sind zu jedem Zeitpunkt alle 104 Karten genau einmal vorhanden, und jede Reihe hat 1 bis 5
+- In zufällig gespielten Partien existiert zu jedem Zeitpunkt jede ausgeteilte Karte genau einmal, und jede Reihe hat 1 bis 5
   Karten in aufsteigender Folge.
 - Die Bot-Sicht enthält keine verdeckten Karten (4.2).
 - H1 und H2 sind belegt (4.5).
