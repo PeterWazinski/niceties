@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Baustein Karte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 100%; line-height: 0">
+<svg viewBox="{{box}}" role="img" aria-label="{{label}}" style="display: block; width: 100%; height: auto; overflow: visible">
+<sc-if value="{{istWabe}}" hint-placeholder-val="{{ false }}">
+<path d="M50 5L96 31V85L50 111L4 85V31Z" fill="{{grund}}"></path>
+</sc-if>
+<sc-if value="{{istKarte}}" hint-placeholder-val="{{ true }}">
+<rect x="1" y="1" width="98" height="{{hoehe}}" rx="9" fill="{{grund}}" stroke="#2B2A33" stroke-width="1.6"></rect>
+</sc-if>
+<sc-if value="{{istRuecken}}" hint-placeholder-val="{{ false }}">
+<path d="M50 34L70 45.500V68.500L50 80L30 68.500V45.500ZM50 34V12M70 45.500L89 34.500M70 68.500L89 79.500M50 80V104M30 68.500L11 79.500M30 45.500L11 34.500" fill="none" stroke="#C98500" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"></path>
+</sc-if>
+<sc-for list="{{ziffern}}" as="z" hint-placeholder-count="2">
+<path d="{{z.d}}" transform="{{z.t}}" fill="none" stroke="#2B2A33" stroke-width="112" stroke-linecap="round" stroke-linejoin="round"></path>
+</sc-for>
+<sc-for list="{{wespen}}" as="w" hint-placeholder-count="1">
+<g transform="{{w.t}}" stroke="#2B2A33" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-5-14C-20-34-47-34-46-19C-45-7-20-3-5-8ZM5-14C20-34 47-34 46-19C45-7 20-3 5-8ZM-6-7C-22-5-38 4-32 12C-26 18-12 8-5-1ZM6-7C22-5 38 4 32 12C26 18 12 8 5-1Z" fill="#DDF1FA" stroke-width="2.600"></path>
+<path d="M-3-33Q-6-43-14-45M3-33Q6-43 14-45" fill="none" stroke-width="3"></path>
+<path d="M0-3C15-1 16 20 0 45C-16 20-15-1 0-3Z" fill="#FFC21F" stroke-width="3"></path>
+<path d="M-10 9Q0 13 10 9M-9 20Q0 24 9 20M-5 30Q0 33 5 30" fill="none" stroke-width="5.500"></path>
+<ellipse cx="0" cy="-12" rx="8.500" ry="10" fill="#2B2A33" stroke="none"></ellipse>
+<circle cx="0" cy="-27" r="7.500" fill="#FFC21F" stroke-width="3"></circle>
+</g>
+</sc-for>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"n":{"editor":"int","default":55,"min":1,"max":104},"form":{"editor":"enum","options":["hand","reihe","ruecken","wabe"],"default":"hand"},"voll":{"editor":"boolean","default":false},"$preview":{"width":200,"height":280}}'>
+class Component extends DCLogic {
+renderVals() {
+const n = Number(this.props.n ?? 55), form = this.props.form ?? 'hand', voll = this.props.voll === true;
+const D = {
+0: ['M-175 0L-175 -285A175 175 0 0 1 175 -285L175 285A175 175 0 0 1 -175 285Z', 175, 175],
+1: ['M-150 -330L40 -460L40 460', 150, 40],
+2: ['M-225 -225C-245 -265 -200 -460 0 -460C200 -460 225 -325 225 -225C225 -25 -225 160 -225 460L225 460', 225, 225],
+3: ['M-250 -460L200 -460L-110 -80C-100 -90 -50 -120 0 -120C200 -120 250 0 250 150C250 350 170 460 -30 460C-230 460 -260 300 -260 300', 260, 250],
+4: ['M150 460L150 -460L-300 175L-300 200L270 200', 300, 270],
+5: ['M170 -460L-175 -460L-210 -115C-210 -115 -200 -200 0 -200C100 -200 255 -80 255 120C255 320 180 460 -20 460C-220 460 -255 285 -255 285', 255, 255],
+6: ['M-250 100A250 250 0 0 1 250 100L250 210A250 250 0 0 1 -250 210L-250 -210A250 250 0 0 1 0 -460C150 -460 180 -400 200 -375', 250, 250],
+7: ['M-265 -460L265 -460C135 -200 -90 100 -90 460', 265, 265],
+8: ['M-1 -50A205 205 0 1 1 1 -50L-1 -50A255 255 0 1 0 1 -50Z', 255, 255],
+9: ['M250 -100A250 250 0 0 1 -250 -100L-250 -210A250 250 0 0 1 250 -210L250 210A250 250 0 0 1 0 460C-150 460 -180 400 -200 375', 250, 250] };
+const setze = (zahl, h) => {
+const s = h / 1032; let x = 56; const out = [];
+for (const c of String(zahl)) { const g = D[c]; x += g[1]; out.push({ d: g[0], x: x * s }); x += g[2] + 200; }
+return { out, s, breite: (x - 144) * s };
+};
+const wz = (k) => k === 55 ? 7 : k % 11 === 0 ? 5 : k % 10 === 0 ? 3 : k % 5 === 0 ? 2 : 1;
+const istWabe = form === 'wabe', istRuecken = form === 'ruecken', istKarte = !istWabe;
+const w = wz(n), H = form === 'hand' ? 140 : 116;
+let ziffern = [], wespen = [], grund = '#FFFFFF';
+if (istWabe) {
+const z = setze(n, n > 9 ? 46 : 52);
+ziffern = z.out.map((o) => ({ d: o.d, t: `translate(${50 - z.breite / 2 + o.x} 58) scale(${z.s})` }));
+grund = voll ? '#FFC21F' : '#FFFFFF';
+} else if (istRuecken) { grund = '#FFE08A'; }
+else {
+const hand = form === 'hand', h = hand ? 42 : 38;
+const z = setze(n, h);
+ziffern = z.out.map((o) => ({ d: o.d, t: `translate(${8 + o.x} ${8 + h / 2}) scale(${z.s})` }));
+const L = { 1: [[0, 0]], 2: [[-23, 0], [23, 0]], 3: [[0, -14], [-26, 11], [26, 11]], 5: [[-29, -14], [29, -14], [0, 0], [-29, 15], [29, 15]], 7: [[-18, -19], [18, -19], [-32, 0], [0, 0], [32, 0], [-18, 19], [18, 19]] };
+const S = hand ? { 1: .76, 2: .5, 3: .44, 5: .36, 7: .29 } : { 1: .58, 2: .46, 3: .36, 5: .31, 7: .25 };
+const my = hand ? 95 : 82, dehnung = hand ? 1.4 : 1;
+wespen = L[w].map((p, i) => ({ t: `translate(${50 + p[0]} ${my + p[1] * dehnung}) rotate(${w === 1 ? 0 : [-10, 10, 6, -8, 9, -6, 8][i]}) scale(${S[w]})` }));
+grund = { 1: '#FFFFFF', 2: '#FFF6D2', 3: '#FFEBA3', 5: '#FFD0A0', 7: '#FF9E80' }[w];
+}
+return { box: `0 0 100 ${H}`, hoehe: H - 2, istWabe, istKarte, istRuecken, ziffern, wespen, grund,
+label: istRuecken ? 'Verdeckte Karte' : istWabe ? `${n} Stiche in dieser Reihe` : `Karte ${n}, ${w} ${w === 1 ? 'Wespe' : 'Wespen'}` };
+}
+}
+</script>
+</body>
+</html>

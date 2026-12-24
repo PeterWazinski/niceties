@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>iPhone quer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{m.w}}px; height: {{m.h}}px; box-sizing: border-box; padding: {{m.rand}}; background: #D3EAF3; color: #2B2A33; font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 8px; height: 46px">
+<sc-for list="{{bots}}" as="b" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 8px; width: 156px; height: 46px; box-sizing: border-box; padding: 3px 8px; border-radius: 12px; background: #EEF7FA">
+<div style="width: 33px; flex: none"><dc-import name="Karte" n="1" form="ruecken" hint-size="33px,38px"></dc-import></div>
+<div style="font-size: 12px; line-height: 1.3; color: #3F4F59; white-space: nowrap"><b style="font-size: 13px; color: #2B2A33">{{b.name}}</b><br>Nest {{b.nest}} &nbsp;Stand {{b.stand}}</div>
+</div>
+</sc-for>
+<div style="flex: 1; text-align: right; font-size: 12px; line-height: 1.3; color: #3F4F59">Durchgang 2<br>Runde 4 von 10</div>
+<button aria-label="Regeln" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: #FFFFFF; color: #2B2A33; font-size: 19px; font-weight: 700">?</button>
+<button aria-label="Einstellungen" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: #FFFFFF; color: #2B2A33; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h9M15 5h3M2 15h3M9 15h9"></path><circle cx="13" cy="5" r="2"></circle><circle cx="7" cy="15" r="2"></circle></svg></button>
+</div>
+<div style="flex: 1; display: flex; gap: 16px">
+<div style="width: {{m.links}}px; flex: none; display: flex; flex-direction: column; justify-content: space-between; padding-top: 12px">
+<sc-for list="{{reihen}}" as="r" hint-placeholder-count="4">
+<dc-import name="Reihe" karten="{{r.karten}}" kopf="{{r.kopf}}" zaehler="{{zaehler}}" karte="{{r.karte}}" luecke="{{r.luecke}}" zb="{{r.zb}}" hint-size="100%,78px"></dc-import>
+</sc-for>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px">
+<strong style="font-size: 19px; color: #17603F">Wähle eine Karte</strong>
+<span style="font-size: 14px; color: #3F4F59"><b style="color: #2B2A33">Du</b>&nbsp; Nest 0 &nbsp;Stand 14</span>
+</div>
+<div style="height: {{m.hand}}px; display: grid; grid-template-columns: repeat(5, {{m.karte}}px); justify-content: end; align-content: start; gap: 8px">
+<sc-for list="{{hand}}" as="h" hint-placeholder-count="7">
+<button aria-label="{{h.label}}" style="width: 100%; padding: 0; border: 0; background: none"><dc-import name="Karte" n="{{h.n}}" form="hand" hint-size="58px,81px"></dc-import></button>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"modus":{"editor":"enum","options":["app","safari"],"default":"app"},"zaehler":{"editor":"boolean","default":true},"$preview":{"width":844,"height":390}}'>
+class Component extends DCLogic {
+renderVals() {
+const safari = this.props.modus === 'safari';
+const m = safari ? { w: 750, h: 342, rand: '4px 10px 8px', links: 316, reihe: 47, zb: 34, karte: 70, hand: 206 } : { w: 844, h: 390, rand: '6px 47px 12px', links: 366, reihe: 56, zb: 38, karte: 66, hand: 194 };
+return {
+m, zaehler: this.props.zaehler !== false,
+reihen: [[8, 9, 13], [27, 31, 33, 38, 41], [55, 58], [72, 76, 80, 84]].map((karten, i) => ({ karten, kopf: i === 0, karte: m.reihe, luecke: 6, zb: m.zb })),
+hand: [4, 13, 17, 33, 35, 44, 58, 60, 77, 99].filter((n) => ![13, 33, 58].includes(n)).map((n) => ({ n, label: `Karte ${n} spielen` })),
+bots: [{ name: 'Bot 1', nest: 0, stand: 9 }, { name: 'Bot 2', nest: 4, stand: 21 }, { name: 'Bot 3', nest: 0, stand: 17 }]
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>6 Wespen – Kartenbogen</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { margin: 0; padding: 20px; font: 15px system-ui, sans-serif; background: #d3eaf3; color: #2b2a33; }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    h2 { margin: 22px 0 8px; font-size: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .row img { width: 88px; height: auto; }
+    .small img { width: 48px; }
+  </style>
+</head>
+<body>
+  <h1>6 Wespen – Kartenbogen</h1>
+  <main id="sheet"></main>
+  <script type="module">
+    import { CARDS } from "../js/cards.js";
+    import { backSvg, cardSvg, combSvg } from "../js/cardart.js";
+    const img = (svg) => {
+      const image = new Image();
+      image.src = "data:image/svg+xml," + encodeURIComponent(svg);
+      return image;
+    };
+    const section = (title, svgs, kind = "") => {
+      const row = document.createElement("div");
+      row.className = `row ${kind}`;
+      row.append(...svgs.map(img));
+      const heading = document.createElement("h2");
+      heading.textContent = title;
+      document.getElementById("sheet").append(heading, row);
+    };
+    section("Handkarten", CARDS.map((card) => cardSvg(card, "hand")));
+    section("Reihenkarten, 48 px (kleinste Größe: iPhone 13 quer in Safari)", CARDS.map((card) => cardSvg(card, "row")), "small");
+    section("Rückseite und Stichzähler", [backSvg(), combSvg(3, false), combSvg(9, true), combSvg(17, true)]);
+  </script>
+</body>
+</html>

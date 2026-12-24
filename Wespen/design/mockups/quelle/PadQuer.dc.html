@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>iPad quer und Desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&display=swap">
+<style>
+body{margin:0}
+td,th{padding:7px 0;text-align:right;font-weight:400}
+</style>
+</helmet>
+<div style="width: 1180px; height: 820px; box-sizing: border-box; padding: 16px 24px 20px; background: #D3EAF3; color: #2B2A33; font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: flex; align-items: center; gap: 12px; height: 48px">
+<h1 style="margin: 0; flex: 1; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 38px; line-height: 1">6 Wespen sind zu viel</h1>
+<span style="font-size: 17px; color: #3F4F59; margin-right: 8px">Durchgang 2, Runde 4 von 10</span>
+<button aria-label="Regeln" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #FFFFFF; color: #2B2A33; font-size: 21px; font-weight: 700">?</button>
+<button aria-label="Einstellungen" style="width: 48px; height: 48px; border: 0; border-radius: 24px; background: #FFFFFF; color: #2B2A33; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h9M15 5h3M2 15h3M9 15h9"></path><circle cx="13" cy="5" r="2"></circle><circle cx="7" cy="15" r="2"></circle></svg></button>
+</div>
+<div style="display: grid; grid-template-columns: 196px 1fr 214px; gap: 20px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{bots}}" as="b" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 14px; box-sizing: border-box; padding: 14px; border-radius: 16px; background: #EEF7FA">
+<div style="width: 70px; flex: none"><dc-import name="Karte" n="1" form="ruecken" hint-size="70px,81px"></dc-import></div>
+<div style="font-size: 14px; line-height: 1.5; color: #3F4F59"><b style="font-size: 17px; color: #2B2A33">{{b.name}}</b><br>Nest {{b.nest}}</div>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 9px; padding-top: 12px">
+<sc-for list="{{reihen}}" as="r" hint-placeholder-count="4">
+<dc-import name="Reihe" karten="{{r.karten}}" kopf="{{r.kopf}}" zaehler="{{zaehler}}" karte="{{r.karte}}" luecke="{{r.luecke}}" zb="{{r.zb}}" hint-size="100%,126px"></dc-import>
+</sc-for>
+</div>
+<div style="padding: 16px 18px; border-radius: 16px; background: #EEF7FA">
+<h2 style="margin: 0 0 6px; font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.2">Spielstand</h2>
+<table style="width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums">
+<thead><tr style="font-size: 13px; color: #3F4F59"><th style="text-align: left">Name</th><th>Nest</th><th>Stand</th></tr></thead>
+<tbody>
+<tr style="border-top: 1.5px solid #C3DCE6"><td style="text-align: left">Bot 1</td><td>0</td><td>9</td></tr>
+<tr style="border-top: 1.5px solid #C3DCE6"><td style="text-align: left"><b>Du</b></td><td><b>0</b></td><td><b>14</b></td></tr>
+<tr style="border-top: 1.5px solid #C3DCE6"><td style="text-align: left">Bot 3</td><td>0</td><td>17</td></tr>
+<tr style="border-top: 1.5px solid #C3DCE6"><td style="text-align: left">Bot 2</td><td>4</td><td>21</td></tr>
+</tbody>
+</table>
+<p style="margin: 12px 0 0; font-size: 13px; line-height: 1.45; color: #3F4F59">Das Spiel endet, wenn jemand 66 Stiche hat. Die wenigsten gewinnen.</p>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px">
+<strong style="font-size: 20px; color: #17603F">Wähle eine Karte</strong>
+<div style="display: flex; gap: 12px; justify-content: center">
+<sc-for list="{{hand}}" as="h" hint-placeholder-count="7">
+<button aria-label="{{h.label}}" style="width: 98px; padding: 0; border: 0; background: none"><dc-import name="Karte" n="{{h.n}}" form="hand" hint-size="98px,137px"></dc-import></button>
+</sc-for>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"zaehler":{"editor":"boolean","default":true},"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+zaehler: this.props.zaehler !== false,
+reihen: [[8, 9, 13], [27, 31, 33, 38, 41], [55, 58], [72, 76, 80, 84]].map((karten, i) => ({ karten, kopf: i === 0, karte: 100, luecke: 10, zb: 60 })),
+hand: [4, 17, 35, 44, 60, 77, 99].map((n) => ({ n, label: `Karte ${n} spielen` })),
+bots: [{ name: 'Bot 1', nest: 0 }, { name: 'Bot 2', nest: 4 }, { name: 'Bot 3', nest: 0 }]
+};
+}
+}
+</script>
+</body>
+</html>

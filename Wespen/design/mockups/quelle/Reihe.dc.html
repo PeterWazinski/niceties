@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Baustein Reihe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 100%; display: flex; align-items: center; justify-content: center; gap: {{abstand}}px; font-family: system-ui, -apple-system, sans-serif">
+<div style="width: {{panel}}px; flex: none; box-sizing: border-box; padding: 4px; border-radius: 12px; background: {{flaeche}}; box-shadow: {{ring}}; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: {{luecke}}px">
+<sc-for list="{{plaetze}}" as="p" hint-placeholder-count="5">
+<div style="position: relative">
+<sc-if value="{{p.n}}" hint-placeholder-val="{{ true }}">
+<dc-import name="Karte" n="{{p.n}}" form="reihe" hint-size="100%,60px"></dc-import>
+</sc-if>
+<sc-if value="{{p.leer}}" hint-placeholder-val="{{ false }}">
+<div style="width: 100%; aspect-ratio: 100 / 116; box-sizing: border-box; border: 1.5px solid #C3DCE6; border-radius: 9%"></div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{zaehler}}" hint-placeholder-val="{{ true }}">
+<div style="position: relative; width: {{zb}}px; flex: none">
+<sc-if value="{{kopf}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 50%; bottom: {{kopfHoch}}px; transform: translateX(-50%); font-size: {{kopfSchrift}}px; line-height: 1.2; color: #3F4F59">Stiche</div>
+</sc-if>
+<dc-import name="Karte" n="{{summe}}" form="wabe" voll="{{voll}}" hint-size="100%,44px"></dc-import>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"karten":{"editor":null},"wahl":{"editor":"boolean","default":false},"zaehler":{"editor":"boolean","default":true},"kopf":{"editor":null},"karte":{"editor":"int","default":100},"luecke":{"editor":"int","default":6},"zb":{"editor":"int","default":60},"$preview":{"width":640,"height":130}}'>
+class Component extends DCLogic {
+renderVals() {
+const k = this.props.karten ?? [27, 31, 33, 38, 41];
+const wz = (n) => n === 55 ? 7 : n % 11 === 0 ? 5 : n % 10 === 0 ? 3 : n % 5 === 0 ? 2 : 1;
+const voll = k.length === 5, wahl = this.props.wahl === true;
+const b = this.props.karte ?? 100, l = this.props.luecke ?? 6, zb = this.props.zb ?? 60;
+const zeile = b * 1.16 + 8, wabe = zb * 1.16;
+return {
+plaetze: [0, 1, 2, 3, 4].map((i) => ({ n: k[i], leer: k[i] === undefined })),
+summe: k.reduce((s, n) => s + wz(n), 0), voll, luecke: l, zb, panel: 5 * b + 4 * l + 8, abstand: Math.round(zb / 4),
+zaehler: this.props.zaehler !== false, kopf: this.props.kopf === true,
+kopfHoch: Math.round(wabe + (zeile - wabe) / 2 + 1), kopfSchrift: zb > 50 ? 15 : 11,
+flaeche: wahl ? '#FFFFFF' : voll ? '#FFE48F' : '#EEF7FA',
+ring: wahl ? '0 0 0 3px #1F7A55' : 'none'
+};
+}
+}
+</script>
+</body>
+</html>
