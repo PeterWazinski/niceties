@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const base = process.argv[2] ?? "origin/main";
-const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
+const git = (...args) => execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 const versionIn = (source) => /const VERSION = "(\d+)";/.exec(source)?.[1];
 
 /** Files that reach the player: everything except tests, tools, design documents and project files. */
@@ -18,7 +18,15 @@ const problems = [];
 if (!now) problems.push("sw.js has no VERSION");
 if (now !== app) problems.push(`VERSION in sw.js (${now}) differs from APP_VERSION in js/config.js (${app})`);
 
-const changed = git("diff", "--name-only", `${base}...HEAD`, "--relative", "--", ".").split("\n").filter(Boolean).filter(shipped);
+let diff;
+try {
+  diff = git("diff", "--name-only", `${base}...HEAD`, "--relative", "--", ".");
+} catch {
+  // No such base (e.g. a new repository without main yet): nothing to compare with.
+  console.log(`check-version: ${base} not found, only VERSION = APP_VERSION checked`);
+  diff = "";
+}
+const changed = diff.split("\n").filter(Boolean).filter(shipped);
 let before;
 try { before = versionIn(git("show", `${base}:augur/sw.js`)); } catch { before = undefined; }
 if (changed.length && before !== undefined && !(Number(now) > Number(before))) {
