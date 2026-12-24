@@ -189,7 +189,7 @@ Tests:
 - [x] `prefers-reduced-motion`: Ein- und Ausblenden statt Bewegung
 - [x] Beim Drehen des Geräts oder Ändern der Fenstergröße endet die Animation der laufenden Karte, der Tisch stimmt
 - [x] Aus Vorschau 1: „Nest“ und „Stand“ des Menschen und der Bots auch im Querformat neben Statuszeile und Namen
-- [ ] **Vorschau 2** nach `main` ausgeliefert
+- [x] **Vorschau 2** nach `main` ausgeliefert
 - [ ] Vorschau 2 vom Nutzer geprüft; Tempo nach dem Probespiel anpassen und PRD 5.3 nachziehen
 
 Tests:
