@@ -51,7 +51,7 @@ test("a new game starts only after a question", async ({ page }) => {
 });
 
 test("there are no accessibility violations", async ({ page }) => {
-  await page.goto(address(1));
+  await page.goto(address(5));
   await question(page);
   expect(await violations(page)).toEqual([]);
   await playOn(page, (asked) => asked === "row");
