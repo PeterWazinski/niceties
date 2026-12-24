@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel – Implementationsplan
 
-Stand: 2026-12-24 · freigegeben, Phasen 1–4 in Arbeit
+Stand: 2026-12-24 · Phasen 1–4 umgesetzt, Vorschau 1 zur Prüfung beim Nutzer
 
 Setzt [wespen-prd.md](wespen-prd.md) um; „PRD 3.5“ verweist auf deren Abschnitte. Zeigt nur, was gilt und was offen
 ist; der Verlauf steht in Git.
@@ -166,7 +166,8 @@ Tests:
 - [x] Texte in `i18n.js` (de/en)
 - [x] Vorläufiges Durchgangs- und Spielende sowie Knöpfe für neues Spiel und Sprache anstelle von Hilfe und Einstellungen
       (Phasen 6 und 8 ersetzen sie)
-- [ ] **Vorschau 1** nach `main` ausgeliefert; Nutzer prüft auf iPad und iPhone 13
+- [x] **Vorschau 1** nach `main` ausgeliefert
+- [ ] Vorschau 1 vom Nutzer auf iPad Air 4 und iPhone 13 geprüft (Safari und Homescreen-App, auch die 25 px)
 
 Tests:
 - [x] Unit: Bot-Sicht enthält weder fremde Hände noch `chosen`; Bots wählen immer eine erlaubte Karte
