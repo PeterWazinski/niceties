@@ -59,6 +59,26 @@ export interface GameState {
   event: PlaceEvent | null;
 }
 
+/** Times of all steps in ms (PRD 5.3). */
+export interface Pace {
+  flip: number;
+  reveal: number;
+  think: number;
+  mark: number;
+  fly: number;
+  alarm: number;
+  collect: number;
+  settle: number;
+  rest: number;
+}
+export type Speed = "slow" | "normal" | "fast";
+
+/** One step of the animation of a placed card. */
+export interface Step {
+  type: "mark" | "fly" | "alarm" | "collect" | "settle" | "rest";
+  ms: number;
+}
+
 export type Action =
   | { type: "next" }
   | { type: "choose"; player: PlayerId; card: Card }

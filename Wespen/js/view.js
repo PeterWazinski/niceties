@@ -57,6 +57,12 @@ export function createView({ onCard, onRow }) {
     if (button) onRow(Number(button.dataset.row));
   });
 
+  /** The place in the order in which the cards of this turn are placed. @param {GameState} state @param {Card} card */
+  const orderOf = (state, card) => state.played.findIndex((play) => play.card === card) + 1;
+
+  /** @param {number} order */
+  const badge = (order) => el("span", { class: "order", "aria-hidden": "true" }, String(order));
+
   /** The card of the own hand that is on its way to a row. @param {GameState} state */
   const ownPlayed = (state) => state.queue.find((play) => play.player === HUMAN)?.card;
 
@@ -94,7 +100,9 @@ export function createView({ onCard, onRow }) {
         button = el("button", { type: "button", class: "card", "data-card": String(card) }, picture(`hand${card}`, () => cardSvg(card)));
         buttons.set(card, button);
       }
-      button.setAttribute("aria-label", cardName(card, t));
+      button.setAttribute("aria-label", card === own ? t("inOrder", { card: cardName(card, t), n: orderOf(state, card) }) : cardName(card, t));
+      button.querySelector(".order")?.remove();
+      if (card === own) button.append(badge(orderOf(state, card)));
       button.setAttribute("aria-disabled", String(!active));
       button.className = `card${active ? "" : card === own ? " own" : " dim"}`;
       return button;
@@ -112,8 +120,9 @@ export function createView({ onCard, onRow }) {
     if (card === undefined) return el("span", { class: "slot" });
     const waiting = state.queue.some((play) => play.player === player);
     const next = state.queue[0]?.player === player ? " next" : "";
-    return el("span", { class: `card${waiting ? next : " placed"}`, role: "img", "aria-label": cardName(card, t) },
-      picture(`seat${player}/${card}`, () => cardSvg(card, "row")));
+    const label = waiting ? t("inOrder", { card: cardName(card, t), n: orderOf(state, card) }) : cardName(card, t);
+    return el("span", { class: `card${waiting ? next : " placed"}`, role: "img", "aria-label": label },
+      picture(`seat${player}/${card}`, () => cardSvg(card, "row")), ...(waiting ? [badge(orderOf(state, card))] : []));
   }
 
   /** @param {GameState} state @param {Translate} t */
@@ -142,6 +151,8 @@ export function createView({ onCard, onRow }) {
   }
 
   return {
+    /** A further picture of a card as it lies in a row, for the animation. @param {Card} card */
+    pictureOf: (card) => /** @type {HTMLElement} */ (picture(`fly${card}`, () => cardSvg(card, "row")).cloneNode()),
     /**
      * @param {GameState} state
      * @param {{ t: Translate, status: string, ask: "card" | "row" | null }} options `ask`: what the human has to choose now
@@ -155,6 +166,19 @@ export function createView({ onCard, onRow }) {
       hand(state, t, ask === "card");
       scores(state, t);
       byId("app").dataset.ask = ask ?? "";
+    },
+    /** The human has answered: show at once which card was tapped, before anything else moves. @param {"card" | "row"} kind @param {number} value */
+    answered(kind, value) {
+      byId("app").dataset.ask = "";
+      if (kind === "row") return;
+      for (const [card, button] of buttons) {
+        button.setAttribute("aria-disabled", "true");
+        button.className = `card ${card === value ? "own" : "dim"}`;
+      }
+    },
+    /** Changes the status line alone. @param {string} status */
+    say(status) {
+      byId("status").textContent = status;
     },
   };
 }

@@ -196,33 +196,39 @@ Tests; ein kurzer geseedeter Unit-Test prüft nur, dass der Simulator läuft.
   die Mitte, die Kartengröße bleibt gleich.
 - **Plätze der Bots:** Name, „Nest“ (Stiche in diesem Durchgang), „Stand“ (Stiche aus den gewerteten Durchgängen)
   und die Karte der laufenden Runde (verdeckt, dann offen).
-- **Eigener Platz:** Nest und Stand neben der Statuszeile, im iPad-Querformat in der Spielstandtabelle.
+- **Eigener Platz:** Nest und Stand neben der Statuszeile, in allen Layouts.
 - **Hand:** bis 10 Karten, aufsteigend sortiert, alle spielbar.
 - **Dialoge:** Durchgangsende, Spielende, Spielstand (je Durchgang), Einstellungen, Regeln, „Spiel läuft – fortsetzen oder neu?“.
 
 ### 5.2 Ablauf einer Runde
 
-1. Der Mensch tippt eine Karte an; sie ist damit gespielt (ein Tipp, wie in Augur). Die Bots rechnen bereits währenddessen.
-2. Alle Karten der Runde liegen verdeckt an den Plätzen und werden gemeinsam aufgedeckt.
-3. Die Karten wandern einzeln in aufsteigender Reihenfolge an ihre Reihe. Die nächste Karte und ihre Zielreihe sind
-   vorher kurz markiert.
-4. Bei „Volle Reihe“ und „Zu niedrig“ fliegen die Karten der Reihe zum Platz des Spielers, dort steigt die Stichzahl
-   („+8“).
-5. Ist die Karte des Menschen zu niedrig, sind alle vier Reihen grün umrandet und antippbar. Die gespielte Karte bleibt
-   deutlich sichtbar, die übrige Hand ist abgeblendet.
-   Eine Vorauswahl gibt es nicht.
+1. Der Mensch tippt eine Karte an; sie ist damit gespielt (ein Tipp, wie in Augur). Die Karten der Bots liegen schon verdeckt an
+   ihren Plätzen.
+2. Die Bots decken gemeinsam auf. An allen vier Karten steht eine kleine **Nummer 1 bis 4**: die Reihenfolge, in der sie
+   angelegt werden.
+3. Die Karten werden **einzeln** angelegt. Je Karte: Karte und Zielreihe sind grün markiert, der freie Platz gestrichelt; dann
+   fliegt die Karte dorthin. Die Statuszeile nennt Spieler, Karte und Reihe.
+4. **Volle Reihe:** Die Reihe ist rot markiert, die sechste Karte bleibt daneben liegen, die Reihe leuchtet auf und wackelt kurz. Dann
+   fliegen die fünf Karten zum Spieler, an seinem Platz erscheint „+8“, und die sechste Karte rückt an den Anfang.
+5. **Zu niedrig:** Der Spieler wählt eine Reihe; ihre Karten fliegen zu ihm („+8“), danach kommt seine Karte an den Anfang.
+6. Wählt der Mensch, sind alle vier Reihen grün umrandet und antippbar. Die gespielte Karte bleibt deutlich sichtbar, die übrige
+   Hand ist abgeblendet. Eine Vorauswahl gibt es nicht.
 
 ### 5.3 Tempo und Animation
 
 | Schritt | langsam | normal | schnell |
 |---|---|---|---|
-| Aufdecken bis zur ersten Karte | 1,5 s | 0,8 s | 0,3 s |
-| je angelegter Karte | 1,4 s | 0,8 s | 0,3 s |
-| Zuschlag, wenn eine Reihe genommen wird | 1,2 s | 0,8 s | 0,3 s |
+| Aufdecken und Reihenfolge zeigen | 2,1 s | 1,3 s | 0,6 s |
+| Karte und Zielreihe markieren | 0,7 s | 0,45 s | 0,2 s |
+| Flug der Karte | 0,9 s | 0,55 s | 0,25 s |
+| Ergebnis stehen lassen | 0,5 s | 0,3 s | 0,15 s |
+| Bot wählt eine Reihe | 1,4 s | 0,9 s | 0,4 s |
+| Reihe fliegt zum Spieler | 1,3 s | 0,8 s | 0,35 s |
+| zusätzlich bei voller Reihe | 1,5 s | 0,95 s | 0,45 s |
 
-Die Werte sind Startwerte und werden nach dem ersten Probespiel angepasst. Ein Tipp auf den Tisch beendet die laufende
-Animation und zeigt sofort das Ergebnis der Runde, hält aber an, wenn der Mensch eine Reihe wählen muss.
-`prefers-reduced-motion` ersetzt Bewegungen durch kurzes Ein- und Ausblenden.
+Eine Runde dauert damit bei „normal“ ohne Reihennahme etwa 6,5 s. Ein Tipp auf den Tisch überspringt den Rest der Runde, hält
+aber an, wenn der Mensch eine Reihe wählen muss; ein Doppeltipp auf eine Handkarte überspringt nichts.
+`prefers-reduced-motion` ersetzt Bewegungen durch Ein- und Ausblenden.
 
 ### 5.4 Layout
 
@@ -335,7 +341,7 @@ Taste H; das Spiel wartet, solange die Hilfe offen ist.
   `controller.js` und `storage.js`, Ziffern aus `cardart.js`. **Neu:** `state.js`, `rules.js`,
   `deal.js`, `scoring.js`, `cards.js`, `view.js`, Simulation und Heuristik der Bots, Regeltexte.
 - **PWA:** Manifest, Icons, Service Worker mit Precache und `VERSION` wie in der Vorlage.
-- **Zufall:** geseedet (`js/rng.js`); `?seed=`, `?speed=instant` und `?auto` für Tests.
+- **Zufall:** geseedet (`js/rng.js`); `?seed=`, `?speed=slow|fast|instant` und `?auto` für Tests.
 - **Tests:** Unit (`node --test`), E2E (Playwright: iPhone und iPad, jeweils hoch und quer, in WebKit; Desktop in Chromium),
   `retries: 0`, volle Suite auf GitHub Actions (`.github/workflows/wespen.yml`).
 - **Hosting:** GitHub Pages aus `main`, Unterpfad `/niceties/Wespen/`.

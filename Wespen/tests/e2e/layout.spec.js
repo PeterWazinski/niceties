@@ -94,3 +94,15 @@ test("the longest status texts fit beside high scores", async ({ page }, { proje
     }
   }
 });
+
+test("nest and total of all players are on the screen in every layout", async ({ page }) => {
+  await page.goto(address(5));
+  await playOn(page, (asked, state) => asked === "card" && state.nests[0].length > 0 && state.round === 2);
+  const { nests, totals } = await stateOf(page);
+  const wasps = (n) => (n === 55 ? 7 : n % 11 === 0 ? 5 : n % 10 === 0 ? 3 : n % 5 === 0 ? 2 : 1);
+  const nest = (player) => nests[player].reduce((sum, card) => sum + wasps(card), 0);
+  for (const [player, place] of ["#me", ...[1, 2, 3].map((n) => `.seat[data-player="${n}"]`)].entries()) {
+    await expect(page.locator(place).getByText(`Nest ${nest(player)}`, { exact: true })).toBeVisible();
+    await expect(page.locator(place).getByText(`Stand ${totals[player]}`, { exact: true })).toBeVisible();
+  }
+});

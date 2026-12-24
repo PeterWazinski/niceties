@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel – Implementationsplan
 
-Stand: 2026-12-24 · Phasen 1–4 umgesetzt, Vorschau 1 zur Prüfung beim Nutzer
+Stand: 2026-12-24 · Phasen 1–5 umgesetzt, Vorschau 2 zur Prüfung beim Nutzer
 
 Setzt [wespen-prd.md](wespen-prd.md) um; „PRD 3.5“ verweist auf deren Abschnitte. Zeigt nur, was gilt und was offen
 ist; der Verlauf steht in Git.
@@ -50,7 +50,8 @@ Es gelten [../../CLAUDE.md](../../CLAUDE.md) und [../CLAUDE.md](../CLAUDE.md), h
 | `js/state.js` | Zustandsmaschine, Speichern/Laden des Zustands | neu, Muster Augur |
 | `js/cardart.js` | Karten, Rückseite, Wabe als SVG-Text | neu, Ziffern aus Augur, Wespe aus `mockups/quelle/` |
 | `js/view.js` | zeichnet den Tisch aus dem Zustand | neu |
-| `js/animation.js` | spielt Anlege-Ereignisse ab, Tempo, Überspringen | neu |
+| `js/steps.js` | Schritte und Zeiten der Animation | neu |
+| `js/animation.js` | spielt die Schritte ab, Überspringen | neu |
 | `js/controller.js` | fragt Mensch und Bots, hält das Tempo | Muster Augur, Ablauf neu |
 | `js/dialogs.js` | alle Dialoge | Grundgerüst Augur |
 | `js/storage.js`, `js/i18n.js`, `js/main.js` | Speicher, Texte, Start | Vorlage, erweitert |
@@ -105,7 +106,7 @@ Aktionen: `next`, `choose { player, card }`, `chooseRow { player, row }`. Die Sp
   1180 × 820 (Mockup und Testgerät des Nutzers), Full HD 1920 × 1080.
 - `tests/e2e/helpers.js`: Spiel mit Seed öffnen, bis zu einem Zustand spielen, `assertLayout` (nichts überlappt, ragt
   hinaus oder scrollt; Tippflächen ≥ 44 px; Schrift ≥ 11 px).
-- Testschalter in der Adresse: `?seed=`, `?speed=instant`, `?auto` (ein Bot spielt für den Menschen).
+- Testschalter in der Adresse: `?seed=`, `?speed=slow|fast|instant`, `?auto` (ein Bot spielt für den Menschen).
 - Screenshot-Baselines nur auf GitHub Actions (`[update-snapshots]`), danach ansehen.
 
 ## Phasen
@@ -167,7 +168,7 @@ Tests:
 - [x] Vorläufiges Durchgangs- und Spielende sowie Knöpfe für neues Spiel und Sprache anstelle von Hilfe und Einstellungen
       (Phasen 6 und 8 ersetzen sie)
 - [x] **Vorschau 1** nach `main` ausgeliefert
-- [ ] Vorschau 1 vom Nutzer auf iPad Air 4 und iPhone 13 geprüft (Safari und Homescreen-App, auch die 25 px)
+- [x] Vorschau 1 vom Nutzer gespielt; Rückmeldungen in Phase 5 umgesetzt. 25 px und iPhone 13 quer stehen in der Prüfliste (Phase 9)
 
 Tests:
 - [x] Unit: Bot-Sicht enthält weder fremde Hände noch `chosen`; Bots wählen immer eine erlaubte Karte
@@ -179,18 +180,23 @@ Tests:
 
 ### Phase 5 – Ablauf und Animation
 
-- [ ] `animation.js`: Aufdecken, Markieren von Karte und Zielreihe, Karte an die Reihe, Reihe ins Nest, „+8“ (PRD 5.2)
-- [ ] Zeiten nach PRD 5.3 als Daten in `config.js`
-- [ ] Tippen auf den Tisch überspringt bis zum Ende der Runde oder bis zur Reihenwahl des Menschen; der Tipp, der eine Karte
-      spielt, überspringt nichts
-- [ ] `prefers-reduced-motion`: Ein- und Ausblenden statt Bewegung
-- [ ] Beim Drehen des Geräts oder Ändern der Fenstergröße endet die laufende Animation sauber
-- [ ] **Vorschau 2**; Tempo nach dem Probespiel anpassen und PRD 5.3 nachziehen
+- [x] `steps.js` (Schritte und Zeiten, ohne DOM) und `animation.js`: Aufdecken, Karte und Zielreihe markieren, Karte an die Reihe,
+      sechste Karte neben die Reihe, Reihe ins Nest, „+8“ (PRD 5.2)
+- [x] Reihenfolge 1–4 an den aufgedeckten Karten
+- [x] Zeiten nach PRD 5.3 als Daten in `config.js` (`PACES`); wählbar ab Phase 6, zum Testen `?speed=slow` und `?speed=fast`
+- [x] Tippen auf den Tisch überspringt bis zum Ende der Runde oder bis zur Reihenwahl des Menschen; der Tipp, der eine Karte
+      spielt, und ein Doppeltipp überspringen nichts
+- [x] `prefers-reduced-motion`: Ein- und Ausblenden statt Bewegung
+- [x] Beim Drehen des Geräts oder Ändern der Fenstergröße endet die Animation der laufenden Karte, der Tisch stimmt
+- [x] Aus Vorschau 1: „Nest“ und „Stand“ des Menschen und der Bots auch im Querformat neben Statuszeile und Namen
+- [ ] **Vorschau 2** nach `main` ausgeliefert
+- [ ] Vorschau 2 vom Nutzer geprüft; Tempo nach dem Probespiel anpassen und PRD 5.3 nachziehen
 
 Tests:
-- [ ] Unit: Ereignisfolge einer Runde ergibt die erwarteten Animationsschritte und Zeiten
-- [ ] E2E: Reihenfolge der angelegten Karten, Überspringen, Halt bei der Reihenwahl, reduzierte Bewegung, Drehen während der
+- [x] Unit: Schritte und Zeiten je Art des Anlegens
+- [x] E2E: Reihenfolge der angelegten Karten, Überspringen, Halt bei der Reihenwahl, reduzierte Bewegung, Drehen während der
       Animation; danach stimmt der Tisch mit dem Zustand überein
+- [x] E2E: Nest und Stand aller Spieler sichtbar in allen Layouts
 
 ### Phase 6 – Dialoge, Einstellungen, Speichern
 
@@ -247,6 +253,7 @@ Tests:
 
 **Prüfliste echte Geräte** (iPhone 13 und iPad, je Safari und Homescreen-App, hoch und quer):
 
+- [ ] iPad-App: Titelzeile frei unter der Statusleiste (25 px), Uhrzeit lesbar
 - [ ] Layout ohne Scrollen und ohne Überdeckung durch Notch oder Home-Balken; iPhone 13 quer in Safari zuerst
 - [ ] Animationen flüssig, auch während die Bots rechnen; Bots bei „Schwer“ unter 0,5 s
 - [ ] Kein Zoomen bei schnellem Tippen; keine Textauswahl auf Karten
