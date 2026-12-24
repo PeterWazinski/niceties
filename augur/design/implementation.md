@@ -69,15 +69,17 @@ Playwright-Projekte grün (E2E etwa 8 Minuten).
 
 ## Version 5 – iPhone hoch (2026-12-24, Branch `augur-v5`)
 
-- [ ] Layout nach PRD 5.2 (`@media (orientation: portrait) and (max-width: 699px)` in `base.css`, für niedrige
+- [x] Layout nach PRD 5.2 (`@media (orientation: portrait) and (max-width: 699px)` in `base.css`, für niedrige
       Bildschirme kleinere Stichkarten); Hand in zwei bzw. drei Reihen (`view.js`: Umbrüche `.r2`/`.r3`,
       Variablen `--rows-phone`, `--per-row-phone`; das iPad hoch zeigt nur `.r2`); Stärke der Gegner als eigener
       `span.level` (Name und Trennpunkt `span.sep` getrennt); Fenster des Spiels über dem Tisch, übrige Fenster
       als Blatt von unten; Hinweis „Gerät drehen“ samt Text `rotate` entfernt. `VERSION` 5.
       Tests: `phone-portrait.spec.js` (7 Tests: Reihen bei 5/10/15 Karten, Schrift und Tippflächen, ganzes Spiel,
       Spielstand als Blatt, Stirnrunde, axe, Screenshot) im Projekt `iphone`; Smoke-Test ohne Drehhinweis.
-      Sandbox: Unit, Typprüfung, Chromium-Nachbildungen grün (einmal wieder der Zeittest mit dem Experten-Bot,
-      siehe Risiken). **Offen:** Lauf auf GitHub Actions, neue Baseline `phone-portrait-table-iphone`.
+      GitHub Actions: der erste Lauf fand in WebKit ein von der offenen Bot-Karte verdecktes Ansagefenster in der
+      Stirnrunde (behoben: offene Karten der seitlichen Gegner am äußeren Rand, Fenster schmaler und unter dem
+      oberen Sitz); Baselines erzeugt und angesehen; Vergleichslauf grün. Der Abstand um den Punkt zwischen Name
+      und Stärke kommt jetzt aus `.name .sep` (Flex-Elemente verlieren äußere Leerzeichen).
 
 ## Offen
 

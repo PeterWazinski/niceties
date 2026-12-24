@@ -18,8 +18,8 @@ auch hier.
 
 ## Stand (2026-12-24)
 
-Version 4 ist umgesetzt und getestet: Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,
-offline-fähige PWA) plus iPad hoch überarbeitet, iPhone quer, Bussard-Gestaltung in beiden Themen. Ausgeliefert
+Version 5 ist umgesetzt und getestet: Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,
+offline-fähige PWA) plus iPad hoch überarbeitet, iPhone quer und hoch, Bussard-Gestaltung in beiden Themen. Ausgeliefert
 unter <https://peterwazinski.github.io/niceties/augur/>. **Offen** (implementation.md, „Offen“): Prüfung auf
 echten Geräten, Leistung auf dem iPad, Abnahme der Screenshots, danach Release 1.0. Gearbeitet wird auf dem
 Windows-Laptop in VS Code (`augur.code-workspace`) oder in der Claude-Sandbox; getestet wird auf GitHub Actions.
@@ -58,7 +58,7 @@ werden (Laptop, iPad mit Claude, Claude-Sandbox); das Test-Gate ist der Lauf auf
 - **Ohne Testlauf pushen** (nur für Doku oder wenn der Stand schon getestet ist): `[skip ci]` in die
   Commit-Nachricht. Für die Auslieferung den Branch mit `git merge --no-ff` nach `main` bringen, damit der
   Merge-Commit ohne `[skip ci]` oben liegt (sonst überspringt GitHub womöglich auch den Pages-Build).
-- **Ablauf:** größere Arbeit auf einem Branch (Version 4: `augur-v4`), Commit, Push, Lauf grün abwarten, erst
+- **Ablauf:** größere Arbeit auf einem Branch (z. B. `augur-v5`), Commit, Push, Lauf grün abwarten, erst
   dann nach `main` mergen (= Auslieferung auf GitHub Pages). Repo-Regel „nie rot committen“ gilt für `main`;
   auf dem Branch darf ein roter Lauf stehen, solange er im selben Feature behoben wird.
 - **Status ansehen:** Reiter „Actions“ im Repo; fehlgeschlagene Tests erscheinen dort als Annotationen
