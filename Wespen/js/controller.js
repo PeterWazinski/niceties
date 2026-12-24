@@ -1,22 +1,24 @@
 /** Runs a game: asks the human and the bots, and keeps the pace. */
-/** @import { Action, Card, GameState, Language, Settings, Speed } from "./types" */
+/** @import { Action, GameState, Language, Settings } from "./types" */
 import { createAnimator } from "./animation.js";
-import { botSeed, decideCard, decideRow } from "./bots/bot.js";
+import { createBotClient } from "./bots/bot-client.js";
+import { botSeed, decideRow } from "./bots/bot.js";
 import { playerView } from "./bots/view.js";
-import { HUMAN, INSTANT, PACES } from "./config.js";
+import { HUMAN, INSTANT, PACES, SIMULATIONS } from "./config.js";
 import { createDialogs } from "./dialogs.js";
 import { deviceLanguage, playerName, translator } from "./i18n.js";
-import { apply, createGame, waitingFor } from "./state.js";
+import { apply, createGame, hasBegun, waitingFor } from "./state.js";
 import { createView } from "./view.js";
 
 /** A tap this soon after the last answer (a double tap) does not skip the animation. */
 const DOUBLE_TAP = 450;
 
 /**
- * @param {{ settings: Settings, saveSettings: (settings: Settings) => void, seed: number | null, speed?: Speed, instant?: boolean, auto?: boolean }} options
- *   `instant` (no pauses) and `auto` (a bot plays for the human) exist for tests
+ * @param {{ settings: Settings, storage: ReturnType<typeof import("./storage.js").createStorage>, seed: number | null,
+ *   instant?: boolean, auto?: boolean }} options
+ *   a `seed` starts that game instead of the stored one; `instant` (no pauses) and `auto` (a bot plays for the human) exist for tests
  */
-export function createController({ settings, saveSettings, seed, speed = "normal", instant = false, auto = false }) {
+export function createController({ settings, storage, seed, instant = false, auto = false }) {
   /** @returns {Language} */
   const language = () => settings.language ?? deviceLanguage();
   const t = () => translator(language());
@@ -30,7 +32,7 @@ export function createController({ settings, saveSettings, seed, speed = "normal
   let question = null;
   let status = () => "";
   let answeredAt = -Infinity;
-  const pace = instant ? INSTANT : PACES[speed];
+  const pace = () => (instant ? INSTANT : PACES[settings.speed]);
 
   const view = createView({
     onCard: (card) => question?.kind === "card" && question.answer(card),
@@ -46,7 +48,8 @@ export function createController({ settings, saveSettings, seed, speed = "normal
   }
   const render = () => draw(state);
 
-  const animator = createAnimator(view.pictureOf);
+  const client = createBotClient();
+  const animator = createAnimator(view.pictureOf, dialogs.idle);
 
   /** @param {"card" | "row"} kind @param {() => string} text @returns {Promise<number>} */
   function askHuman(kind, text) {
@@ -66,6 +69,13 @@ export function createController({ settings, saveSettings, seed, speed = "normal
     });
   }
 
+  /** Every change is saved at once, before it is shown. @param {GameState} next */
+  function change(next) {
+    state = next;
+    storage.saveGame(state);
+    if (state.phase === "GAME_OVER") storage.addResult(state);
+  }
+
   /** What happens with the current card, in words. @param {boolean} taking the row is being taken */
   function eventText(taking) {
     const event = state.event;
@@ -75,18 +85,34 @@ export function createController({ settings, saveSettings, seed, speed = "normal
     return t()(event.player === HUMAN ? "youTake" : "takes", values);
   }
 
-  /** @param {number} player @returns {Promise<Card>} */
-  const cardFrom = async (player) => (player === HUMAN && !auto
-    ? askHuman("card", () => t()("chooseCard"))
-    : decideCard(playerView(state, player), botSeed(state, player)));
-
   /** @param {number} player @returns {Promise<number>} */
   async function rowFrom(player) {
     if (player === HUMAN && !auto) return askHuman("row", () => t()("chooseRow"));
     status = () => t()("botChooses", { name: playerName(player, t()) });
     render();
-    await animator.wait(pace.think);
+    await animator.wait(pace().think);
     return decideRow(playerView(state, player));
+  }
+
+  /**
+   * The bots think while the human chooses, from what they could see before. A bot's card lies face down as soon as it
+   * has decided; the human need not wait for that.
+   * @param {() => boolean} current @param {(action: Action) => void} act
+   */
+  async function everybodyChooses(current, act) {
+    const start = state;
+    const human = waitingFor(start).includes(HUMAN) && !auto;
+    const bots = waitingFor(start).filter((player) => player !== HUMAN || auto).map(async (player) => {
+      const card = await client.decide(playerView(start, player), SIMULATIONS[start.level], botSeed(start, player));
+      act({ type: "choose", player, card });
+      if (current() && question) render();
+    });
+    if (human) {
+      const card = await askHuman("card", () => t()("chooseCard"));
+      act({ type: "choose", player: HUMAN, card });
+      if (current() && state.phase === "CHOOSE") view.say(t()("botsThink"));
+    }
+    await Promise.all(bots);
   }
 
   /** @param {number} id of the game this loop belongs to */
@@ -94,7 +120,7 @@ export function createController({ settings, saveSettings, seed, speed = "normal
     const current = () => id === game;
     /** @param {Action} action */
     const act = (action) => {
-      if (current()) state = apply(state, action);
+      if (current()) change(apply(state, action));
     };
     /**
      * Places a card: the state changes at once, the table follows with the animation.
@@ -106,14 +132,14 @@ export function createController({ settings, saveSettings, seed, speed = "normal
       const event = next.event;
       // A card that is too low is not placed yet.
       if (next.phase === "CHOOSE_ROW" || !event) {
-        state = next;
+        change(next);
         return;
       }
       const before = state;
-      state = next;
+      change(next);
       status = () => eventText(event.kind === "low");
       draw(before);
-      await animator.place(event, pace, (step) => {
+      await animator.place(event, pace(), (step) => {
         if (event.kind !== "full" || (step !== "collect" && step !== "rest")) return;
         status = () => eventText(true);
         view.say(status());
@@ -126,24 +152,25 @@ export function createController({ settings, saveSettings, seed, speed = "normal
 
     while (current()) {
       if (state.phase === "CHOOSE") {
-        // The bots decide first and without knowing the card of the human; their cards lie face down at once.
-        for (const player of waitingFor(state).sort((a, b) => b - a)) act({ type: "choose", player, card: await cardFrom(player) });
+        await everybodyChooses(current, act);
         if (!current()) return;
         await animator.reveal(() => {
           status = () => t()("revealed");
           if (current()) render();
-        }, pace.flip);
-        await animator.wait(pace.reveal);
+        }, pace().flip);
+        await animator.wait(pace().reveal);
       } else if (state.phase === "PLACE") {
         await place({ type: "next" });
       } else if (state.phase === "CHOOSE_ROW") {
         const [player] = waitingFor(state);
         await place({ type: "chooseRow", player, row: await rowFrom(player) });
       } else if (state.phase === "ROUND_DONE") {
-        if (!auto) await dialogs.roundOver(state);
+        await dialogs.idle();
+        if (!auto && current()) await dialogs.roundOver(state);
         act({ type: "next" });
       } else if (state.phase === "GAME_OVER") {
-        await dialogs.gameOver(state);
+        await dialogs.idle();
+        if (current()) await dialogs.gameOver(state);
         if (current()) newGame();
         return;
       } else {
@@ -152,15 +179,39 @@ export function createController({ settings, saveSettings, seed, speed = "normal
     }
   }
 
-  /** @param {number} [wanted] seed */
-  function newGame(wanted) {
+  /** Ends whatever is running. */
+  function stop() {
     game++;
     question = null;
+    // A bot may still be busy with the old game.
+    client.reset();
     animator.skip();
     animator.clear();
     dialogs.close();
-    state = apply(createGame(wanted ?? crypto.getRandomValues(new Uint32Array(1))[0]), { type: "next" });
-    run(game).catch((error) => console.error(error));
+  }
+
+  const start = () => void run(game).catch((error) => console.error(error));
+
+  /** @param {number} [wanted] seed */
+  function newGame(wanted) {
+    stop();
+    change(apply(createGame(wanted ?? crypto.getRandomValues(new Uint32Array(1))[0], undefined, settings.level), { type: "next" }));
+    start();
+  }
+
+  /** Takes up a stored game; asks first if the human has played in it. @param {GameState} stored */
+  async function resumeGame(stored) {
+    stop();
+    state = stored;
+    if (hasBegun(state) && state.phase !== "GAME_OVER") {
+      render();
+      if (!(await dialogs.resume(state))) return newGame();
+    }
+    start();
+  }
+
+  async function requestNewGame() {
+    if (await dialogs.confirmNewGame()) newGame();
   }
 
   /** Texts that are not redrawn with the state. */
@@ -175,30 +226,46 @@ export function createController({ settings, saveSettings, seed, speed = "normal
       element.setAttribute("aria-label", label);
       if (element.tagName === "BUTTON") element.setAttribute("title", label);
     }
-    /** @type {HTMLElement} */ (document.getElementById("languageButton")).textContent = language() === "de" ? "EN" : "DE";
   }
 
-  document.getElementById("languageButton")?.addEventListener("click", () => {
-    settings.language = language() === "de" ? "en" : "de";
-    saveSettings(settings);
+  function applySettings() {
     applyLanguage();
-    // The table changes under a running animation: end that first.
-    animator.settle();
-    draw(shown);
+    view.setCounter(settings.counter);
+  }
+
+  const openSettings = () => dialogs.settings({ ...settings, language: language() }, state.level, {
+    change: (changes) => {
+      Object.assign(settings, changes);
+      storage.saveSettings(settings);
+      applySettings();
+      // The table changes under a running animation: end that first.
+      animator.settle();
+      draw(shown);
+    },
+    newGame: requestNewGame,
   });
+
+  document.getElementById("settingsButton")?.addEventListener("click", openSettings);
+  document.getElementById("progress")?.addEventListener("click", () => dialogs.scores(state));
   // A tap on the table skips the rest of the turn, but not the tap that has just played a card.
   document.getElementById("app")?.addEventListener("click", (event) => {
-    if (question || /** @type {HTMLElement} */ (event.target).closest("nav")) return;
+    if (question || /** @type {HTMLElement} */ (event.target).closest("nav, #progress")) return;
     if (performance.now() - answeredAt > DOUBLE_TAP) animator.skip();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || dialogs.isOpen()) return;
+    const action = { n: requestNewGame, s: openSettings }[event.key.toLowerCase()];
+    if (!action) return;
+    event.preventDefault();
+    action();
   });
   // Boxes measured before the device was turned are of no use afterwards.
   window.addEventListener("resize", () => animator.settle());
-  document.getElementById("newGameButton")?.addEventListener("click", async () => {
-    if (await dialogs.confirmNewGame()) newGame();
-  });
 
-  applyLanguage();
-  newGame(seed ?? undefined);
+  applySettings();
+  const stored = seed === null ? storage.loadGame() : null;
+  if (stored) resumeGame(stored);
+  else newGame(seed ?? undefined);
 
   return {
     get state() {

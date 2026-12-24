@@ -158,8 +158,8 @@ export function createView({ onCard, onRow }) {
      * @param {{ t: Translate, status: string, ask: "card" | "row" | null }} options `ask`: what the human has to choose now
      */
     render(state, { t, status, ask }) {
-      byId("progress").replaceChildren(el("span", {}, t("round", { round: state.round })), " ",
-        el("span", {}, t("turn", { turn: state.turn, of: HAND_SIZE })));
+      byId("roundText").textContent = t("round", { round: state.round });
+      byId("turnText").textContent = t("turn", { turn: state.turn, of: HAND_SIZE });
       byId("status").textContent = status;
       seats(state, t);
       rows(state, t, ask === "row");
@@ -175,6 +175,10 @@ export function createView({ onCard, onRow }) {
         button.setAttribute("aria-disabled", "true");
         button.className = `card ${card === value ? "own" : "dim"}`;
       }
+    },
+    /** @param {boolean} on */
+    setCounter(on) {
+      byId("app").dataset.counter = on ? "on" : "off";
     },
     /** Changes the status line alone. @param {string} status */
     say(status) {

@@ -1,7 +1,11 @@
-/** Dialogs. Plain for now: the end of a round and of the game, and the question before a new game. */
-/** @import { GameState } from "./types" */
-/** @import { Translate } from "./i18n.js" */
-import { APP_VERSION, HUMAN } from "./config.js";
+/**
+ * All dialogs; only one is open at a time. The game asks for the end of a round and of the game itself. Settings,
+ * scores and questions may be opened at any time, and the game waits behind them (`idle`).
+ */
+/** @import { GameState, Level, Settings } from "./types" */
+/** @import { TextKey, Translate } from "./i18n.js" */
+import { APP_VERSION, HAND_SIZE, HUMAN, LANGUAGE_OPTIONS, LEVEL_OPTIONS, SPEED_OPTIONS } from "./config.js";
+import { sumStings } from "./cards.js";
 import { playerName } from "./i18n.js";
 import { ranking } from "./scoring.js";
 import { el } from "./view.js";
@@ -10,23 +14,48 @@ import { el } from "./view.js";
 export function createDialogs({ t }) {
   /** @type {HTMLDialogElement | null} */
   let open = null;
+  /** The open dialog holds the game up. */
+  let holding = false;
+  /** @type {(() => void)[]} */
+  let waiting = [];
 
   function close() {
     open?.remove();
     open = null;
+    holding = false;
+    // Another dialog may take over at once: only then see whether the game may go on.
+    queueMicrotask(() => {
+      if (holding) return;
+      for (const go of waiting) go();
+      waiting = [];
+    });
+  }
+
+  /** @param {string} id @param {string} title @param {Node[]} content @param {boolean} holds @param {() => void} escape */
+  function show(id, title, content, holds, escape) {
+    close();
+    const dialog = /** @type {HTMLDialogElement} */ (el("dialog", { id, "aria-labelledby": `${id}Title` },
+      el("h2", { id: `${id}Title` }, title), ...content));
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      escape();
+    });
+    document.body.append(dialog);
+    open = dialog;
+    holding = holds;
+    dialog.showModal();
+    return dialog;
   }
 
   /**
-   * Shows a dialog and waits for one of its buttons; the promise never ends if another dialog or `close` comes first.
+   * Waits for one of the buttons; the promise never ends if another dialog or `close` comes first.
    * @template T
    * @param {string} id @param {string} title @param {Node[]} content @param {[text: string, value: T][]} choices the first one is the main one
+   * @param {{ holds?: boolean, escape?: number }} [options] `escape`: the choice that Escape means
    * @returns {Promise<T>}
    */
-  function ask(id, title, content, choices) {
-    close();
+  function ask(id, title, content, choices, { holds = false, escape = choices.length - 1 } = {}) {
     return new Promise((resolve) => {
-      const dialog = /** @type {HTMLDialogElement} */ (el("dialog", { id, "aria-labelledby": `${id}Title` },
-        el("h2", { id: `${id}Title` }, title), ...content));
       const buttons = choices.map(([text, value], i) => {
         const button = el("button", { type: "button", class: i ? "action second" : "action" }, text);
         button.addEventListener("click", () => {
@@ -35,21 +64,28 @@ export function createDialogs({ t }) {
         });
         return button;
       });
-      dialog.append(el("div", { class: "buttons" }, ...buttons));
-      // Escape means the last choice, which changes nothing.
-      dialog.addEventListener("cancel", (event) => {
-        event.preventDefault();
-        /** @type {HTMLElement} */ (buttons[buttons.length - 1]).click();
-      });
-      document.body.append(dialog);
-      open = dialog;
-      dialog.showModal();
-      /** @type {HTMLElement} */ (buttons[0]).focus();
+      show(id, title, [...content, el("div", { class: "buttons" }, ...buttons)], holds, () => buttons[escape].click());
+      buttons[0].focus();
     });
   }
 
+  /** A sheet to look at or to change something: closed by ✕, Escape or a tap beside it. @param {string} id @param {string} title @param {Node[]} content */
+  function sheet(id, title, content) {
+    const button = el("button", { type: "button", class: "icon close", "aria-label": t()("close") }, "✕");
+    button.addEventListener("click", close);
+    const dialog = show(id, title, [button, ...content], true, close);
+    dialog.classList.add("sheet");
+    dialog.addEventListener("click", (event) => {
+      if (event.target !== dialog) return;
+      // A tap on the backdrop hits the dialog element too, but outside its box.
+      const box = dialog.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) close();
+    });
+    button.focus();
+  }
+
   /** @param {GameState} state @param {boolean} places */
-  function table(state, places) {
+  function resultTable(state, places) {
     const tr = t();
     const last = state.history[state.history.length - 1];
     const head = [places ? tr("place") : "", tr("name"), tr("thisRound"), tr("totalHead")].slice(places ? 0 : 1);
@@ -59,15 +95,89 @@ export function createDialogs({ t }) {
         el("td", {}, `+${last[player]}`), el("td", {}, String(total))))));
   }
 
+  /** Stings of all rounds, the running one last. @param {GameState} state */
+  function historyTable(state) {
+    const tr = t();
+    /** @param {string} head @param {number[]} cells @param {string} [kind] */
+    const line = (head, cells, kind = "") => el("tr", kind ? { class: kind } : {}, el("th", { scope: "row" }, head), ...cells.map((cell) => el("td", {}, String(cell))));
+    const running = state.phase !== "ROUND_DONE" && state.phase !== "GAME_OVER";
+    return el("table", { class: "history" },
+      el("thead", {}, el("tr", {}, el("th", { scope: "col" }, tr("roundShort")), ...state.totals.map((_, player) => el("th", { scope: "col" }, playerName(player, tr))))),
+      el("tbody", {}, ...state.history.map((stings, i) => line(String(i + 1), stings)),
+        ...(running ? [line(`${state.round} (${tr("running")})`, state.nests.map(sumStings), "running")] : [])),
+      el("tfoot", {}, line(tr("sum"), state.totals, "me")));
+  }
+
+  /**
+   * A row of radio buttons that look like one switch.
+   * @template {string} T
+   * @param {TextKey} name @param {[value: T, text: string][]} options @param {T} current @param {(value: T) => void} pick
+   */
+  function choice(name, options, current, pick) {
+    return el("fieldset", { class: "choice" }, el("legend", {}, t()(name)), el("div", {}, ...options.map(([value, text]) => {
+      const input = /** @type {HTMLInputElement} */ (el("input", { type: "radio", name, value }));
+      input.checked = value === current;
+      input.addEventListener("change", () => pick(value));
+      return el("label", {}, input, el("span", {}, text));
+    })));
+  }
+
+  /**
+   * @param {Settings} settings @param {Level} running level of the running game
+   * @param {{ change: (changes: Partial<Settings>) => void, newGame: () => void }} actions
+   */
+  function settingsSheet(settings, running, actions) {
+    const tr = t();
+    /** @param {Partial<Settings>} changes */
+    const change = (changes) => {
+      Object.assign(settings, changes);
+      actions.change(changes);
+    };
+    const note = el("p", { class: "note", role: "status" });
+    const showNote = () => (note.textContent = settings.level === running ? "" : tr("levelNote", { level: tr(running) }));
+    showNote();
+    const counter = /** @type {HTMLInputElement} */ (el("input", { type: "checkbox", role: "switch", name: "counter" }));
+    counter.checked = settings.counter;
+    counter.addEventListener("change", () => change({ counter: counter.checked }));
+    const newGame = el("button", { type: "button", class: "action second" }, tr("newGame"));
+    newGame.addEventListener("click", actions.newGame);
+    sheet("settingsDialog", tr("settings"), [
+      choice("level", LEVEL_OPTIONS.map((level) => [level, tr(level)]), settings.level, (level) => {
+        change({ level });
+        showNote();
+      }),
+      note,
+      choice("speed", SPEED_OPTIONS.map((speed) => [speed, tr(speed)]), settings.speed, (speed) => change({ speed })),
+      choice("language", LANGUAGE_OPTIONS.map((code) => [code, code === "de" ? "Deutsch" : "English"]), settings.language ?? "de", (code) => {
+        change({ language: code });
+        // The sheet itself changes its language too.
+        settingsSheet(settings, running, actions);
+        /** @type {HTMLElement | null} */ (document.querySelector(`#settingsDialog input[value="${code}"]`))?.focus();
+      }),
+      el("label", { class: "switch" }, el("span", {}, tr("counter")), counter),
+      el("div", { class: "buttons" }, newGame),
+      el("details", {}, el("summary", {}, tr("credits")), el("p", {}, tr("creditDigits")), el("p", {}, tr("creditFont"))),
+      el("p", { class: "version" }, tr("version", { n: APP_VERSION })),
+    ]);
+  }
+
   return {
     close,
+    isOpen: () => open !== null,
+    /** Ends when no dialog holds the game up. @returns {Promise<void>} */
+    idle: () => (holding ? new Promise((resolve) => waiting.push(resolve)) : Promise.resolve()),
     /** @param {GameState} state */
-    roundOver: (state) => ask("roundDialog", t()("roundOver", { round: state.round }), [table(state, false)], [[t()("next"), true]]),
+    roundOver: (state) => ask("roundDialog", t()("roundOver", { round: state.round }), [resultTable(state, false)], [[t()("next"), true]]),
     /** @param {GameState} state */
-    gameOver: (state) => ask("gameDialog", t()("gameOver"),
-      [table(state, true), el("p", { class: "version" }, t()("version", { n: APP_VERSION }))], [[t()("newGame"), true]]),
+    gameOver: (state) => ask("gameDialog", t()("gameOver"), [resultTable(state, true)], [[t()("newGame"), true]]),
     /** @returns {Promise<boolean>} */
     confirmNewGame: () => ask("newGameDialog", t()("newGame"), [el("p", {}, t()("newGameQuestion"))],
-      /** @type {[string, boolean][]} */ ([[t()("newGame"), true], [t()("cancel"), false]])),
+      /** @type {[string, boolean][]} */ ([[t()("newGame"), true], [t()("cancel"), false]]), { holds: true }),
+    /** @param {GameState} state @returns {Promise<boolean>} */
+    resume: (state) => ask("resumeDialog", t()("resumeTitle"), [el("p", {}, t()("resumeText", { round: state.round, turn: state.turn, of: HAND_SIZE }))],
+      /** @type {[string, boolean][]} */ ([[t()("resume"), true], [t()("newGame"), false]]), { escape: 0 }),
+    /** @param {GameState} state */
+    scores: (state) => sheet("scoresDialog", t()("scoreTitle"), [historyTable(state)]),
+    settings: settingsSheet,
   };
 }

@@ -1,7 +1,7 @@
 /** The course of a game as a state machine (PRD 3, 7). No DOM, no timers. */
-/** @import { Action, Card, GameState, PlayerId, Played } from "./types" */
+/** @import { Action, Card, GameState, Level, PlayerId } from "./types" */
 import { sumStings } from "./cards.js";
-import { HAND_SIZE, PLAYERS } from "./config.js";
+import { HAND_SIZE, HUMAN, PLAYERS } from "./config.js";
 import { deal } from "./deal.js";
 import { createRng } from "./rng.js";
 import { isFull, targetRow } from "./rules.js";
@@ -14,12 +14,13 @@ function require(condition, message) {
   if (!condition) throw new IllegalActionError(message);
 }
 
-/** A new game in phase DEAL. @param {number} seed @param {number} [players] @returns {GameState} */
-export function createGame(seed, players = PLAYERS) {
+/** A new game in phase DEAL. @param {number} seed @param {number} [players] @param {Level} [level] @returns {GameState} */
+export function createGame(seed, players = PLAYERS, level = "medium") {
   const each = (/** @type {() => any} */ make) => Array.from({ length: players }, make);
   return {
     version: 1,
     seed,
+    level,
     rng: createRng(seed).getState(),
     phase: "DEAL",
     round: 1,
@@ -151,6 +152,9 @@ function placed(state, event) {
     state.phase = "ROUND_DONE";
   }
 }
+
+/** Whether the human has done something in this game. @param {GameState} state */
+export const hasBegun = (state) => state.round > 1 || state.turn > 1 || state.phase !== "CHOOSE" || state.chosen[HUMAN] !== null;
 
 /** @param {GameState} state */
 export const serialize = (state) => JSON.stringify(state);

@@ -15,13 +15,18 @@ export function watchErrors(page) {
   return errors;
 }
 
-/** Waits until the human is asked for something: "card", "row", "round" or "game". */
-export async function question(page) {
-  const handle = await page.waitForFunction(() => {
+/**
+ * Waits until the human is asked for something: "card", "row", "round" or "game". The bots think at the same time;
+ * unless `bots` is false, their cards lie on the table too, so that the state does not change any more.
+ */
+export async function question(page, { bots = true } = {}) {
+  const handle = await page.waitForFunction((wait) => {
     if (document.querySelector("#roundDialog")) return "round";
     if (document.querySelector("#gameDialog")) return "game";
-    return document.querySelector("#app").dataset.ask || false;
-  });
+    const asked = document.querySelector("#app").dataset.ask;
+    if (asked === "card" && wait && globalThis.wespen?.state.chosen.slice(1).includes(null)) return false;
+    return asked || false;
+  }, bots);
   return handle.jsonValue();
 }
 
@@ -40,6 +45,15 @@ export async function playOn(page, until, { card = "first" } = {}) {
     else if (asked === "row") await page.locator("button.row").first().click();
     else await page.locator("#hand button")[card]().click();
   }
+}
+
+/** Opens the settings, does something there and closes them. @param {(sheet: import("@playwright/test").Locator) => Promise<void>} change */
+export async function inSettings(page, change) {
+  await page.locator("#settingsButton").click();
+  const sheet = page.locator("#settingsDialog");
+  await change(sheet);
+  await page.locator("#settingsDialog .close").click();
+  await expect(page.locator("dialog")).toHaveCount(0);
 }
 
 /**

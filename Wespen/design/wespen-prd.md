@@ -185,8 +185,8 @@ Tests; ein kurzer geseedeter Unit-Test prüft nur, dass der Simulator läuft.
 
 ### 5.1 Elemente des Spieltischs
 
-- **Titelzeile:** Titel; rechts Regeln und Einstellungen. Auf dem iPhone Kurztitel „6 Wespen“.
-- **Info:** „Durchgang 2 · Runde 4 / 10“ und Statuszeile („Wähle eine Karte“, „Bots überlegen“, „Bot 2 nimmt Reihe 3: +8“,
+- **Titelzeile:** Titel; rechts „Durchgang 2, Runde 4 von 10“ (öffnet den Spielstand aller Durchgänge), Regeln und Einstellungen. Auf dem iPhone Kurztitel „6 Wespen“.
+- **Statuszeile:** was gerade geschieht („Wähle eine Karte“, „Bots überlegen“, „Bot 2 nimmt Reihe 3: +8“,
   „Zu niedrig: Reihe wählen“).
 - **Vier Reihen** untereinander mit je 5 Kartenplätzen auf einer eigenen Fläche. Bei 5 Karten färbt sich die Fläche gelb: Die
   nächste Karte nimmt die Reihe.
@@ -198,7 +198,8 @@ Tests; ein kurzer geseedeter Unit-Test prüft nur, dass der Simulator läuft.
   und die Karte der laufenden Runde (verdeckt, dann offen).
 - **Eigener Platz:** Nest und Stand neben der Statuszeile, in allen Layouts.
 - **Hand:** bis 10 Karten, aufsteigend sortiert, alle spielbar.
-- **Dialoge:** Durchgangsende, Spielende, Spielstand (je Durchgang), Einstellungen, Regeln, „Spiel läuft – fortsetzen oder neu?“.
+- **Dialoge:** Durchgangsende, Spielende, Spielstand (je Durchgang), Einstellungen (mit „Neues Spiel“), Regeln, „Weiterspielen?“ beim Öffnen mit laufendem Spiel. Auf dem iPhone
+  kommen Einstellungen, Spielstand und Regeln als Blatt von unten. Das Spiel wartet, solange eines davon offen ist.
 
 ### 5.2 Ablauf einer Runde
 

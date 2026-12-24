@@ -6,7 +6,15 @@ export type Card = number;
 /** 0 is the human. */
 export type PlayerId = number;
 
+export type Level = "easy" | "medium" | "hard";
+export type Speed = "slow" | "normal" | "fast";
+
 export interface Settings {
+  /** Shows the stings of every row beside it. */
+  counter: boolean;
+  /** Counts for the next game. */
+  level: Level;
+  speed: Speed;
   /** null = language of the device */
   language: Language | null;
 }
@@ -38,6 +46,7 @@ export interface PlaceEvent extends Played {
 export interface GameState {
   version: 1;
   seed: number;
+  level: Level;
   rng: number;
   phase: Phase;
   round: number;
@@ -71,8 +80,6 @@ export interface Pace {
   settle: number;
   rest: number;
 }
-export type Speed = "slow" | "normal" | "fast";
-
 /** One step of the animation of a placed card. */
 export interface Step {
   type: "mark" | "fly" | "alarm" | "collect" | "settle" | "rest";
