@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { address, assertLayout, playOn, stateOf, watchErrors } from "./helpers.js";
 
-// The iPhone in landscape (PRD 5.2, F27): runs only in the project iphone-landscape (750 × 342, Safari with bars).
+// The iPhone in landscape (PRD 5.2): runs only in the project iphone-landscape (750 × 342, Safari with bars).
 
 test("there is no rotate hint, and nothing sticks out, also with 15 cards in one row", async ({ page }) => {
   test.setTimeout(150000);

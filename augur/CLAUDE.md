@@ -6,23 +6,23 @@ Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots, offline-
 (Phasen, Kästchen, Test-Gate, Commit nach grünen Tests) stehen in [../CLAUDE.md](../CLAUDE.md) und gelten
 auch hier.
 
-- **Spezifikation:** [design/augur-prd.md](design/augur-prd.md) – vor jeder Verhaltensänderung den
-  passenden Abschnitt lesen und bei Änderungen mitpflegen. Alle Entscheidungen: PRD 13.
-- **Plan und Stand:** [design/implementation.md](design/implementation.md) – Phasen 0–13 mit Kästchen; die
-  Datei zeigt immer den wahren Stand.
+- **Spezifikation:** [design/augur-prd.md](design/augur-prd.md) – aktueller Soll-Stand und Weiterentwicklung,
+  ohne Entscheidungsgeschichte (die steht in Git). Vor jeder Verhaltensänderung den passenden Abschnitt lesen
+  und im selben Commit mitpflegen.
+- **Plan und Stand:** [design/implementation.md](design/implementation.md) – Arbeitsregeln, Testumgebung,
+  Stand, offene Punkte mit Kästchen, Bot-Validierung, Risiken.
 - **Spielregeln:** [design/spielregeln.md](design/spielregeln.md) – Textvorlage für das Hilfe-Popup
   (PRD 5.6), in eigenen Worten nach AMIGO 02454, mit den einstellbaren Varianten.
 - **Referenzmaterial:** [design/reference/](design/reference/) (Screenshots der alten App; in Phase 0
   ergänzt um vollständige Aufnahmen, Bot-Vergleichswerte und Spielverläufe).
 
-## Stand (2026-12-20; Version 4 siehe unten)
+## Stand (2026-12-24)
 
-Phasen 0–11 und 13 sind umgesetzt (Kernlogik, Bots mit drei validierten Stufen, Karten, Spieltisch, Dialoge,
-offline-fähige PWA, Stirnrunde, spielbares Hochformat auf dem iPad); die Seite ist unter
-<https://peterwazinski.github.io/niceties/augur/> ausgeliefert. Den genauen Stand zeigt
-[design/implementation.md](design/implementation.md). **Offen:** Phase 12 – die Prüfungen auf dem echten iPad
-(Leistung, Prüfliste, Homescreen und Flugmodus) und die Abnahme der Screenshots durch den Nutzer; danach Release 1.0.
-Gearbeitet wird auf dem Windows-Laptop in VS Code (`augur.code-workspace` öffnen) oder in der Claude-Sandbox; getestet wird auf GitHub Actions (siehe unten).
+Version 4 ist umgesetzt und getestet: Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,
+offline-fähige PWA) plus iPad hoch überarbeitet, iPhone quer, Bussard-Gestaltung in beiden Themen. Ausgeliefert
+unter <https://peterwazinski.github.io/niceties/augur/>. **Offen** (implementation.md, „Offen“): Prüfung auf
+echten Geräten, Leistung auf dem iPad, Abnahme der Screenshots, danach Release 1.0. Gearbeitet wird auf dem
+Windows-Laptop in VS Code (`augur.code-workspace`) oder in der Claude-Sandbox; getestet wird auf GitHub Actions.
 
 ## Verbindliche Vorgaben des Nutzers
 
@@ -51,7 +51,13 @@ Actions: [../.github/workflows/augur.yml](../.github/workflows/augur.yml). Damit
 werden (Laptop, iPad mit Claude, Claude-Sandbox); das Test-Gate ist der Lauf auf GitHub, nicht ein Rechner.
 
 - **Auslöser:** jeder Push und jeder Pull Request, der etwas unter `augur/` oder den Workflow ändert. Andere
-  Projekte des Repos lösen ihn nicht aus. Kein Branch-Schutz (Entscheidung des Nutzers).
+  Projekte des Repos lösen ihn nicht aus. Kein Branch-Schutz (Vorgabe des Nutzers). Auf `main` laufen nur die
+  schnellen Prüfungen (Version, Unit, Typprüfung); dorthin kommt nur, was auf dem Branch grün war.
+- **Versionsprüfung** (`tools/check-version.mjs`, lokal `npm run check:version`): ändern sich ausgelieferte
+  Dateien gegenüber `main`, muss `VERSION` in `sw.js` höher sein; `APP_VERSION` in `js/config.js` gleich.
+- **Ohne Testlauf pushen** (nur für Doku oder wenn der Stand schon getestet ist): `[skip ci]` in die
+  Commit-Nachricht. Für die Auslieferung den Branch mit `git merge --no-ff` nach `main` bringen, damit der
+  Merge-Commit ohne `[skip ci]` oben liegt (sonst überspringt GitHub womöglich auch den Pages-Build).
 - **Ablauf:** größere Arbeit auf einem Branch (Version 4: `augur-v4`), Commit, Push, Lauf grün abwarten, erst
   dann nach `main` mergen (= Auslieferung auf GitHub Pages). Repo-Regel „nie rot committen“ gilt für `main`;
   auf dem Branch darf ein roter Lauf stehen, solange er im selben Feature behoben wird.
@@ -69,13 +75,6 @@ werden (Laptop, iPad mit Claude, Claude-Sandbox); das Test-Gate ist der Lauf auf
 - **Echte Geräte:** WebKit unter Linux ist nicht Safari. Vor einer Auslieferung einmal auf iPad und iPhone
   ansehen (Prüfliste Phase 12).
 
-### Version 4: Entwicklung in der Sandbox (2026-12-23/24)
-
-Version 4 entstand in der Claude-Sandbox auf dem Branch `augur-v4`, je Feature ein Commit
-(`Augur: v4 – <feature>`); im Plan steht bei jedem Punkt eine Zeile **Sandbox:** mit den geänderten Dateien. Die
-ursprünglich geplante Übergabe an den Laptop für die WebKit-Tests entfällt, das übernimmt GitHub Actions.
-In der Sandbox liefen zusätzlich Chromium-Nachbildungen der WebKit-Projekte (Konfiguration außerhalb des Repos).
-
 ## Spielregeln und Voreinstellungen in Kürze
 
 Referenz: AMIGO *Wizard*, Regel 02454 (PRD 3). Abweichungen und Einstellungen:
@@ -90,13 +89,13 @@ Referenz: AMIGO *Wizard*, Regel 02454 (PRD 3). Abweichungen und Einstellungen:
 | Zauberer zuerst | Voreinstellung: **nächste Farbkarte bestimmt die Bedienfarbe** (Hausregel des Nutzers); Referenzregel „frei“ wählbar |
 | Stirnrunde | Variante für Runde 1 (eigene Karte verdeckt, Bot-Karten offen), umgesetzt in Phase 13, Voreinstellung an |
 | Gegner | Leicht / **Mittel** / Schwer wählt die Besetzung aus Bots fester Stärke (PRD 4.3), keine Stile am Tisch |
-| Farbthema | Navy (Voreinstellung, Gold), Dunkelgrün (Kupfer), beide mit Bussard-Verzierungen – Werte in PRD 5.7 (ab Version 4); „Grün“ wird nicht übernommen |
-| Grundaufteilung | Tisch Mitte, Hand unten, Rundeninfo links, Punkte rechts (PRD 5.2); Stichkästchen: Runden 1–10 gleich groß, 11–15 schmaler; Hochformat (Phase 13) Info-Blase |
+| Farbthema | Navy (Voreinstellung, Gold), Dunkelgrün (Kupfer), beide mit Bussard-Verzierungen – Werte in PRD 5.3 |
+| Grundaufteilung | Tisch Mitte, Hand unten, Rundeninfo links, Punkte rechts (PRD 5.2); Federn als Stichanzeige, Runden 1–10 gleich breit; iPad hoch und iPhone quer mit Info-Blase und Spielstand-Zeile |
 | Statistik | Release 2 |
 
 ## Wissen aus der Analyse der Python-App
 
-Python-App gelesen bei Commit `3f34050` (nicht ausgeführt; in Phase 0 am laufenden Code prüfen):
+Python-App, Commit `3f34050` (Hintergrund für die Bots; die Befunde sind in Augur umgesetzt):
 
 - Spiel- und Bot-Logik sind klein (`engine/` + `bots/` ≈ 1.850 Zeilen); die WebSocket-/Session-Schicht der
   NiceGUI-App entfällt vollständig.
@@ -116,7 +115,7 @@ Python-App gelesen bei Commit `3f34050` (nicht ausgeführt; in Phase 0 am laufen
   Notebook zeigt noch auf `tests.test_bot_performance` und muss korrigiert werden. Die Python-Suche ist
   über Zeit begrenzt; Augur begrenzt über Rollout-Anzahl (reproduzierbar auf jedem Rechner).
 
-## Python-App lokal (für Phase 0)
+## Python-App lokal (nur für Vergleiche)
 
 ```
 git clone https://github.com/PeterWazinski/Wizard.git    # neben niceties, siehe Workspace
@@ -137,6 +136,7 @@ Cloud-Browser keine Klicks an; für Screenshots die lokale App verwenden.
 ```
 npm test                                   # Unit-Tests
 npm run typecheck                          # JSDoc-Typprüfung
+npm run check:version                      # VERSION gegenüber origin/main erhöht?
 npx playwright test --project=desktop      # E2E, ein Projekt
 npx playwright test --project=iphone-landscape   # iPhone quer (Version 4, nur phone-landscape.spec.js)
 npm run test:e2e                           # E2E, alle Projekte

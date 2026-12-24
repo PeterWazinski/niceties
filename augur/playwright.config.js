@@ -27,7 +27,7 @@ export default defineConfig({
     env: { PORT: String(PORT) }
   },
   // The iPhone in portrait cannot be played yet (release 2); in landscape it has its own file (phone-landscape.spec.js,
-  // PRD 5.2, F27); the iPad in portrait has its own file (portrait.spec.js) because
+  // PRD 5.2); the iPad in portrait has its own file (portrait.spec.js) because
   // the layout differs from the other *.play.spec.js files. The card sheet has its screenshot baseline for one
   // browser only.
   // The iOS device descriptors run WebKit, the closest stand-in for Safari.

@@ -684,7 +684,7 @@ dialog.modal::backdrop {
     font-size: min(1.9vw, 1.45vh);
   }
 
-  /* Revised 2026-12-23 (PRD 5.2, F24): one info row, a lower table, the hand in two rows with larger cards. */
+  /* Revised 2026-12-23 (PRD 5.2): one info row, a lower table, the hand in two rows with larger cards. */
   #app {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 2.4rem auto 42vh minmax(0, 1fr);
@@ -852,7 +852,7 @@ dialog.modal::backdrop {
 }
 
 /*
- * Phones in landscape (PRD 5.2, F27): low screens get a compact layout. One info row with the buttons, the
+ * Phones in landscape (PRD 5.2): low screens get a compact layout. One info row with the buttons, the
  * table with compact seats and the trick as a cross, the hand in one row; text at least 12px, buttons 44pt.
  */
 @media (orientation: landscape) and (max-height: 500px) {
