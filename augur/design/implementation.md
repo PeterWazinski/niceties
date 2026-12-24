@@ -611,7 +611,7 @@ Ausgangsstand in der Sandbox (2026-12-23, `5d38011`): Unit-Tests und Typprüfung
 Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Design-Fläche
 <https://claude.ai/artifact/Dhq4nSw7P4EF4igt3Whs5e> (privat):
 
-- [ ] Ansagedialog: Summe der bisherigen Ansagen aus „Bisher angesagt“ entfernen (PRD 3.4; `dialogs.js`,
+- [x] Ansagedialog: Summe der bisherigen Ansagen aus „Bisher angesagt“ entfernen (PRD 3.4; `dialogs.js`,
       Text `bidSumValue` nur noch, wo er sonst gebraucht wird); Unit- oder E2E-Test, dass der Dialog keine Summe
       zeigt
       **Sandbox (2026-12-23, Commit „Augur: v4 – no bid sum in the bid dialog“):** `dialogs.js` zeigt nur noch
@@ -622,7 +622,7 @@ Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Des
       ist eine Zeile kürzer): `table.play.spec.js` „the forehead round looks as intended“ (`headband-navy-*`, alle
       Projekte mit Baseline).
 - [x] Geber: im Code bereits zufällig (geprüft am 2026-12-23); kein Fehler, keine Änderung (PRD F21)
-- [ ] Hochformat iPad überarbeiten nach PRD 5.2 (freigegeben, F24): Kartenbreite aus verfügbarer Breite und
+- [x] Hochformat iPad überarbeiten nach PRD 5.2 (freigegeben, F24): Kartenbreite aus verfügbarer Breite und
       Kartenzahl berechnen (Richtwerte in PRD 5.2); Info-Zeile, Punkte als eine Zeile mit
       aufklappbarer Tabelle, niedrigerer Tisch, Hand in zwei Reihen mit größeren Karten, nicht spielbare Karten
       deckend abgedunkelt; E2E-Layouttests `ipad-portrait` anpassen, Screenshot-Baselines neu
@@ -645,7 +645,7 @@ Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Des
       Projekten „no bot moves while the rules are open…“ wegen der langsamen Sandbox (Experten-Bot > 15 s) fehl,
       einzeln grün; auf dem Laptop beobachten. **Laptop offen:** `ipad-portrait` in WebKit (Safari: `cqw`/`cqh`
       ab iOS 16). **Baseline neu:** `portrait.spec.js` „the table looks as intended“ (`portrait-table-ipad-portrait`).
-- [ ] iPhone im Querformat nach PRD 5.2 (F27): zuerst Entwurf „iPhone quer“ auf der Design-Fläche; dann
+- [x] iPhone im Querformat nach PRD 5.2 (F27): zuerst Entwurf „iPhone quer“ auf der Design-Fläche; dann
       Media Query für Querformat mit Höhe unter 500 px: Info-Zeile statt Seitenspalten, kompakter Tisch, Hand in
       einer Reihe (ca. 56 × 78 px, Überlappung ab ca. 12 Karten), Schrift ≥ 12 px, Tippflächen ≥ 44 pt,
       Safe-Area-Abstände; neues Playwright-Projekt `iphone-landscape` (WebKit, `iPhone 13 landscape`) plus
@@ -669,7 +669,7 @@ Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Des
       (`env(safe-area-inset-*)`) – bitte einmal auf dem Gerät ansehen.
 - [ ] iPhone-Hochformat (Release 2): Layout nach Entwurf, Hand in zwei Reihen bis 10 Karten, ab 11 Karten in
       drei Reihen (F22), Dialoge als Blatt von unten; Playwright-Projekt `iphone` wird vom Drehhinweis zum vollen Spiel
-- [ ] Bussard-Gestaltung für alle Layouts (PRD 5.7, F23): Farben, Kapitälchen-Schrift, Bussard-Wappen,
+- [x] Bussard-Gestaltung für alle Layouts (PRD 5.7, F23): Farben, Kapitälchen-Schrift, Bussard-Wappen,
       Wasserzeichen, Kopf am Spieler am Zug, Federn als Stichanzeige, Statustexte de/en; Bussardkopf
       sauber zeichnen oder frei lizenziertes Icon wählen; Verzierungen in beiden Themen Navy (Gold) und Dunkelgrün (Kupfer), Farbwerte nach PRD 5.7 (F25); Punktetafel
       „Spielstand“, Statuszeile „Du bist dran“ (F26); Webfonts mit OFL-Lizenz in den Precache
@@ -693,3 +693,9 @@ Anmerkungen nach der Umsetzung (2026-12-23), Version 4 – Entwürfe auf der Des
       `-webkit-mask`, Schrift laden). **Baseline neu – alle Screenshot-Tests außer dem Kartenblatt:**
       `table-navy-*`, `table-darkgreen-*`, `headband-navy-*` (`table.play.spec.js`), `portrait-table-ipad-portrait`,
       `phone-landscape-table-iphone-landscape`. Bitte Wasserzeichen und Federn in beiden Themen ansehen.
+
+**Tests auf GitHub Actions (2026-12-24):** Lauf 51571428152 (`ccaad0a`, mit `[update-snapshots]`) erzeugte die
+12 Linux-Baselines, angesehen; Lauf 51573205971 (`999e207`) mit Screenshot-Vergleich: Unit, Typprüfung und alle
+sechs Playwright-Projekte (Chromium und WebKit) grün, E2E ca. 8 Minuten. Damit sind die vier Punkte oben
+abgehakt. Offen vor der Auslieferung: Sichtprüfung auf echtem iPad und iPhone (Safari, Notch), Merge nach `main`
+nach Freigabe durch den Nutzer.
