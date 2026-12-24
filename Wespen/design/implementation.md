@@ -56,7 +56,7 @@ Es gelten [../../CLAUDE.md](../../CLAUDE.md) und [../CLAUDE.md](../CLAUDE.md), h
 | `js/dialogs.js` | alle Dialoge | Grundgerüst Augur |
 | `js/storage.js`, `js/i18n.js`, `js/main.js` | Speicher, Texte, Start | Vorlage, erweitert |
 | `js/rules-text.js` | Regeltext de/en | neu |
-| `js/bots/` | `bot.js`, `view.js`, `heuristics.js`, `sim.js`, `pimc.js`, `bot-client.js`, `bot.worker.js` | Client und Worker aus Augur, Rest neu |
+| `js/bots/` | `bot.js`, `view.js`, `sim.js`, `pimc.js`, `bot-client.js`, `bot.worker.js` | Client und Worker aus Augur, Rest neu |
 
 Ohne DOM und unter Node testbar: alles außer `view`, `animation`, `controller`, `dialogs`, `storage`, `main`.
 
@@ -163,7 +163,7 @@ Tests:
 - [x] Stichzähler als eigene Spalte (PRD 5.1), vorerst immer an
 - [x] `controller.js`: volles Spiel mit einem Tipp je Karte, Reihenwahl, Statuszeile; die Karten erscheinen nacheinander mit kurzer
       Pause an ihrer Reihe, noch ohne Bewegung
-- [x] `bots/heuristics.js` und `bots/view.js`: einfache Bots, damit das Spiel spielbar ist
+- [x] Heuristik und `bots/view.js`: einfache Bots, damit das Spiel spielbar ist
 - [x] Texte in `i18n.js` (de/en)
 - [x] Vorläufiges Durchgangs- und Spielende sowie Knöpfe für neues Spiel und Sprache anstelle von Hilfe und Einstellungen
       (Phasen 6 und 8 ersetzen sie)
@@ -217,20 +217,22 @@ Tests:
 
 ### Phase 7 – Bots
 
-- [ ] `sim.js`: schneller Durchspieler ohne Zustandskopien
-- [ ] `pimc.js`: unbekannte Karten verteilen, Kartenwahl über UCB (PRD 4.4)
-- [ ] Schwierigkeit in `config.js`: 20 / 100 / 1000 Simulationen, gleich für alle drei Bots (PRD 4.3)
-- [ ] `bot-client.js`, `bot.worker.js` aus Augur: Worker mit Rückfall in den Seiten-Thread
-- [ ] `tools/bot-eval.mjs`: Simulator, feste Seeds, Plätze rotiert, CSV
-- [ ] H1 und H2 messen, Zahl der Simulationen anpassen, Ergebnis unter „Bot-Validierung“ eintragen
-- [ ] **Vorschau 3**: Nutzer spielt alle drei Schwierigkeiten
+- [x] `sim.js`: schneller Durchspieler ohne Zustandskopien, mit der Heuristik (ersetzt `heuristics.js` aus Phase 4)
+- [x] `pimc.js`: unbekannte Karten verteilen, Kartenwahl über UCB (PRD 4.4)
+- [x] Schwierigkeit in `config.js` (`SIMULATIONS`): 20 / 100 / 1000 Simulationen, gleich für alle drei Bots (PRD 4.3)
+- [x] `bot-client.js`, `bot.worker.js` nach Augur: Worker mit Rückfall in den Seiten-Thread; die Bots rechnen, während der
+      Mensch wählt
+- [x] `tools/bot-eval.mjs`: Simulator, feste Seeds, Plätze rotiert, CSV
+- [x] H1 und H2 gemessen, Ergebnis unter „Bot-Validierung“; die Startwerte bleiben
+- [ ] **Vorschau 3** nach `main` ausgeliefert
+- [ ] Vorschau 3 vom Nutzer geprüft: alle drei Schwierigkeiten gespielt
 
 Tests:
-- [ ] Unit: `sim.js` liefert in 1000 zufälligen Durchgängen dieselben Stiche wie `state.js`
-- [ ] Unit: verteilte Karten widersprechen nie dem Sichtbaren; gleicher Seed ergibt gleiche Entscheidung
-- [ ] Unit: die Entscheidung eines Bots bleibt gleich, egal welche Karte der Mensch gewählt hat
-- [ ] Unit: kurzer Simulatorlauf mit festem Seed, „Schwer“ vor einem Zufallsspieler
-- [ ] E2E: Spiel läuft mit Worker und mit blockiertem Worker
+- [x] Unit: `sim.js` liefert in 1000 zufälligen Durchgängen dieselben Stiche wie `state.js`
+- [x] Unit: verteilte Karten widersprechen nie dem Sichtbaren; gleicher Seed ergibt gleiche Entscheidung
+- [x] Unit: die Entscheidung eines Bots bleibt gleich, egal welche Karte der Mensch gewählt hat
+- [x] Unit: kurzer Simulatorlauf mit festem Seed, „Mittel“ vor einem Zufallsspieler
+- [x] E2E: Spiel läuft mit Worker und mit blockiertem Worker, mit denselben Entscheidungen; ein Tipp vor den Bots zählt
 
 ### Phase 8 – Hilfe
 
@@ -290,7 +292,34 @@ folgt in Phase 7.
 
 ## Bot-Validierung
 
-Ergebnisse für H1 und H2 kommen in Phase 7 hierher.
+Gemessen am 2026-12-24 mit `tools/bot-eval.mjs`, je 3000 Durchgänge mit 4 Spielern, Seeds ab 1000, Plätze rotiert. Angegeben sind
+mittlere Stiche je Durchgang; Vergleiche gepaart (gleiche Karten), 99-%-Intervalle aus der Normalnäherung.
+
+**H1 – gemischter Tisch: erfüllt.**
+
+| Leicht | Mittel | Schwer | Zufall |
+|---|---|---|---|
+| 12,2 | 10,0 | 8,7 | 17,4 |
+
+Leicht − Mittel: +2,2 (1,7 bis 2,7; p < 10⁻²⁴). Mittel − Schwer: +1,3 (0,8 bis 1,8; p < 10⁻¹⁰).
+
+**H2 – fester Testspieler (Heuristik) gegen drei gleiche Bots: erfüllt.**
+
+| Bots | Testspieler | Bots im Mittel |
+|---|---|---|
+| Leicht | 12,3 | 12,4 |
+| Mittel | 14,7 | 11,5 |
+| Schwer | 16,6 | 10,8 |
+
+Mittel − Leicht: +2,4 (1,8 bis 2,9; p < 10⁻²⁷). Schwer − Mittel: +2,0 (1,4 bis 2,6; p < 10⁻¹⁹).
+
+- Die Streuung je Durchgang ist groß (Standardabweichung etwa 7–9 Stiche): In einem einzelnen Durchgang entscheidet oft das
+  Kartenglück, der Unterschied zeigt sich über ganze Spiele.
+- Offen ist, wie stark ein Mensch im Vergleich zum Testspieler ist (Vorschau 3).
+- Rechenzeit auf iPad und iPhone: noch nicht gemessen (Prüfliste Phase 9).
+- **Erneut messen** nach jeder Änderung an `sim.js`, `pimc.js` oder `SIMULATIONS`:
+  `npm run bot-eval -- --bots easy,medium,hard,random --rounds 3000 --seed 1000` und
+  `npm run bot-eval -- --bots estimate,hard,hard,hard --rounds 3000 --seed 1000` (ebenso mit `medium` und `easy`).
 
 ## Akzeptanzkriterien und Tests
 

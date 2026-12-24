@@ -22,6 +22,9 @@ export const LEVEL_OPTIONS = Object.freeze(["easy", "medium", "hard"]);
 /** @type {readonly Speed[]} */
 export const SPEED_OPTIONS = Object.freeze(["slow", "normal", "fast"]);
 
+/** How many courses of play a bot simulates for a card; this alone makes the difficulty (PRD 4.3). @type {Readonly<Record<Level, number>>} */
+export const SIMULATIONS = Object.freeze({ easy: 20, medium: 100, hard: 1000 });
+
 /** All values a setting may have. */
 export const SETTING_OPTIONS = Object.freeze({
   counter: Object.freeze([true, false]), level: LEVEL_OPTIONS, speed: SPEED_OPTIONS, language: LANGUAGE_OPTIONS,

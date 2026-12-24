@@ -84,7 +84,7 @@ test("the longest status texts fit beside high scores", async ({ page }, { proje
   const fill = (text, extra = {}) => text.replace(/\{(\w+)\}/g, (_, name) => String({ ...values, ...extra }[name]));
   for (const texts of [TEXTS.de, TEXTS.en]) {
     const own = [fill(texts.nest, { n: 88 }), fill(texts.total, { n: 65 })];
-    for (const key of ["chooseCard", "chooseRow", "revealed", "placing", "takes", "youTake", "botChooses"]) {
+    for (const key of ["chooseCard", "chooseRow", "revealed", "placing", "takes", "youTake", "botsThink", "botChooses"]) {
       await page.evaluate(([status, [nest, total]]) => {
         document.querySelector("#status").textContent = status;
         const spans = document.querySelectorAll("#me span, .seat:last-child .facts span");

@@ -2,10 +2,8 @@
 /** @import { BotView, Card, GameState, PlayerId } from "../types" */
 import { createRng } from "../rng.js";
 import { cheapestRow } from "../rules.js";
-import { safestCard } from "./heuristics.js";
-
-/** Now and then a bot plays any card, so that it cannot be predicted. */
-const SURPRISE = 0.1;
+import { searchCard } from "./pimc.js";
+import { safest, tableOf } from "./sim.js";
 
 /**
  * A seed for one decision, derived from the game seed and the position. A reloaded game therefore
@@ -15,11 +13,13 @@ const SURPRISE = 0.1;
 export const botSeed = (state, player) =>
   [state.seed, state.round, state.turn, player].reduce((hash, part) => Math.imul(hash ^ part, 0x01000193) >>> 0, 0x811c9dc5);
 
-/** @param {BotView} view @param {number} seed @returns {Card} */
-export function decideCard(view, seed) {
-  const rng = createRng(seed);
-  return rng.next() < SURPRISE ? view.hand[rng.int(view.hand.length)] : safestCard(view);
-}
+/**
+ * @param {BotView} view @param {number} simulations the difficulty; 0 = the quick estimate alone (test player, PRD 4.5)
+ * @param {number} seed @returns {Card}
+ */
+export const decideCard = (view, simulations, seed) => (simulations > 0
+  ? searchCard(view, simulations, createRng(seed))
+  : view.hand[safest(tableOf(view.rows), view.hand)]);
 
 /** @param {BotView} view */
 export const decideRow = (view) => cheapestRow(view.rows);

@@ -1,9 +1,10 @@
 /** Runs a game: asks the human and the bots, and keeps the pace. */
-/** @import { Action, Card, GameState, Language, Settings } from "./types" */
+/** @import { Action, GameState, Language, Settings } from "./types" */
 import { createAnimator } from "./animation.js";
-import { botSeed, decideCard, decideRow } from "./bots/bot.js";
+import { createBotClient } from "./bots/bot-client.js";
+import { botSeed, decideRow } from "./bots/bot.js";
 import { playerView } from "./bots/view.js";
-import { HUMAN, INSTANT, PACES } from "./config.js";
+import { HUMAN, INSTANT, PACES, SIMULATIONS } from "./config.js";
 import { createDialogs } from "./dialogs.js";
 import { deviceLanguage, playerName, translator } from "./i18n.js";
 import { apply, createGame, hasBegun, waitingFor } from "./state.js";
@@ -47,6 +48,7 @@ export function createController({ settings, storage, seed, instant = false, aut
   }
   const render = () => draw(state);
 
+  const client = createBotClient();
   const animator = createAnimator(view.pictureOf, dialogs.idle);
 
   /** @param {"card" | "row"} kind @param {() => string} text @returns {Promise<number>} */
@@ -83,11 +85,6 @@ export function createController({ settings, storage, seed, instant = false, aut
     return t()(event.player === HUMAN ? "youTake" : "takes", values);
   }
 
-  /** @param {number} player @returns {Promise<Card>} */
-  const cardFrom = async (player) => (player === HUMAN && !auto
-    ? askHuman("card", () => t()("chooseCard"))
-    : decideCard(playerView(state, player), botSeed(state, player)));
-
   /** @param {number} player @returns {Promise<number>} */
   async function rowFrom(player) {
     if (player === HUMAN && !auto) return askHuman("row", () => t()("chooseRow"));
@@ -95,6 +92,27 @@ export function createController({ settings, storage, seed, instant = false, aut
     render();
     await animator.wait(pace().think);
     return decideRow(playerView(state, player));
+  }
+
+  /**
+   * The bots think while the human chooses, from what they could see before. A bot's card lies face down as soon as it
+   * has decided; the human need not wait for that.
+   * @param {() => boolean} current @param {(action: Action) => void} act
+   */
+  async function everybodyChooses(current, act) {
+    const start = state;
+    const human = waitingFor(start).includes(HUMAN) && !auto;
+    const bots = waitingFor(start).filter((player) => player !== HUMAN || auto).map(async (player) => {
+      const card = await client.decide(playerView(start, player), SIMULATIONS[start.level], botSeed(start, player));
+      act({ type: "choose", player, card });
+      if (current() && question) render();
+    });
+    if (human) {
+      const card = await askHuman("card", () => t()("chooseCard"));
+      act({ type: "choose", player: HUMAN, card });
+      if (current() && state.phase === "CHOOSE") view.say(t()("botsThink"));
+    }
+    await Promise.all(bots);
   }
 
   /** @param {number} id of the game this loop belongs to */
@@ -134,8 +152,7 @@ export function createController({ settings, storage, seed, instant = false, aut
 
     while (current()) {
       if (state.phase === "CHOOSE") {
-        // The bots decide first and without knowing the card of the human; their cards lie face down at once.
-        for (const player of waitingFor(state).sort((a, b) => b - a)) act({ type: "choose", player, card: await cardFrom(player) });
+        await everybodyChooses(current, act);
         if (!current()) return;
         await animator.reveal(() => {
           status = () => t()("revealed");
@@ -166,6 +183,8 @@ export function createController({ settings, storage, seed, instant = false, aut
   function stop() {
     game++;
     question = null;
+    // A bot may still be busy with the old game.
+    client.reset();
     animator.skip();
     animator.clear();
     dialogs.close();
