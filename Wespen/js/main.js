@@ -1,8 +1,8 @@
 /**
  * Entry point. For tests: `?seed=` makes the game reproducible, `?lang=` presets the language,
- * `?speed=instant` drops all pauses and `?auto` lets a bot play for the human.
+ * `?speed=slow|fast|instant` changes the pace and `?auto` lets a bot play for the human.
  */
-import { LANGUAGE_OPTIONS } from "./config.js";
+import { LANGUAGE_OPTIONS, PACES } from "./config.js";
 import { createController } from "./controller.js";
 import { createStorage } from "./storage.js";
 
@@ -15,6 +15,7 @@ const game = createController({
   settings,
   saveSettings: storage.saveSettings,
   seed: query.has("seed") ? Number(query.get("seed")) : null,
+  speed: /** @type {(keyof typeof PACES)[]} */ (Object.keys(PACES)).find((speed) => speed === query.get("speed")),
   instant: query.get("speed") === "instant",
   auto: query.has("auto"),
 });

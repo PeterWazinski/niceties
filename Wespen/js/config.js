@@ -1,8 +1,8 @@
 /** Settings and constants. Pure data, no DOM. */
-/** @import { Settings, Language } from "./types" */
+/** @import { Language, Pace, Settings, Speed } from "./types" */
 
 /** Same number as VERSION in sw.js (checked by tests/unit/pwa.test.js and tools/check-version.mjs). */
-export const APP_VERSION = "1";
+export const APP_VERSION = "2";
 
 /** Players in release 1. The logic takes the number from the game state, never from here. */
 export const PLAYERS = 4;
@@ -22,8 +22,20 @@ export const DEFAULT_SETTINGS = Object.freeze({
   language: null,
 });
 
-/** Pauses in ms, so that every step can be followed. @type {Readonly<{ reveal: number, place: number, take: number }>} */
-export const PACE = Object.freeze({ reveal: 800, place: 800, take: 800 });
+/** @type {Pace} */
+const NORMAL = { flip: 400, reveal: 900, think: 900, mark: 450, fly: 550, alarm: 550, collect: 800, settle: 400, rest: 300 };
+
+/** @param {number} factor @returns {Readonly<Pace>} */
+function pace(factor) {
+  const times = { ...NORMAL };
+  for (const step of /** @type {(keyof Pace)[]} */ (Object.keys(times))) times[step] = Math.round(times[step] * factor);
+  return Object.freeze(times);
+}
+
+/** How long every step of a turn takes, in ms (PRD 5.3). @type {Readonly<Record<Speed, Readonly<Pace>>>} */
+export const PACES = Object.freeze({ slow: pace(1.6), normal: pace(1), fast: pace(0.45) });
+/** For tests: no pauses at all. */
+export const INSTANT = pace(0);
 
 /** Prefix of every localStorage key of this app. */
 export const STORAGE_PREFIX = "wespen.";

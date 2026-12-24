@@ -1,21 +1,22 @@
 /** Runs a game: asks the human and the bots, and keeps the pace. */
-/** @import { Action, Card, GameState, Language, Settings } from "./types" */
+/** @import { Action, Card, GameState, Language, Settings, Speed } from "./types" */
+import { createAnimator } from "./animation.js";
 import { botSeed, decideCard, decideRow } from "./bots/bot.js";
 import { playerView } from "./bots/view.js";
-import { HUMAN, PACE } from "./config.js";
+import { HUMAN, INSTANT, PACES } from "./config.js";
 import { createDialogs } from "./dialogs.js";
 import { deviceLanguage, playerName, translator } from "./i18n.js";
 import { apply, createGame, waitingFor } from "./state.js";
 import { createView } from "./view.js";
 
-/** @param {number} ms */
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** A tap this soon after the last answer (a double tap) does not skip the animation. */
+const DOUBLE_TAP = 450;
 
 /**
- * @param {{ settings: Settings, saveSettings: (settings: Settings) => void, seed: number | null, instant?: boolean, auto?: boolean }} options
+ * @param {{ settings: Settings, saveSettings: (settings: Settings) => void, seed: number | null, speed?: Speed, instant?: boolean, auto?: boolean }} options
  *   `instant` (no pauses) and `auto` (a bot plays for the human) exist for tests
  */
-export function createController({ settings, saveSettings, seed, instant = false, auto = false }) {
+export function createController({ settings, saveSettings, seed, speed = "normal", instant = false, auto = false }) {
   /** @returns {Language} */
   const language = () => settings.language ?? deviceLanguage();
   const t = () => translator(language());
@@ -28,25 +29,36 @@ export function createController({ settings, saveSettings, seed, instant = false
   /** What the human is asked for now, and where the answer goes. @type {{ kind: "card" | "row", answer: (value: number) => void } | null} */
   let question = null;
   let status = () => "";
+  let answeredAt = -Infinity;
+  const pace = instant ? INSTANT : PACES[speed];
 
   const view = createView({
     onCard: (card) => question?.kind === "card" && question.answer(card),
     onRow: (row) => question?.kind === "row" && question.answer(row),
   });
 
-  const render = () => view.render(state, { t: t(), status: status(), ask: question?.kind ?? null });
+  /** The state on the table; during an animation the one before the card was placed. @type {GameState} */
+  let shown;
+  /** @param {GameState} what */
+  function draw(what) {
+    shown = what;
+    view.render(what, { t: t(), status: status(), ask: question?.kind ?? null });
+  }
+  const render = () => draw(state);
 
-  /** @param {number} ms */
-  const pause = (ms) => sleep(instant ? 0 : ms);
+  const animator = createAnimator(view.pictureOf);
 
   /** @param {"card" | "row"} kind @param {() => string} text @returns {Promise<number>} */
   function askHuman(kind, text) {
     return new Promise((resolve) => {
       status = text;
+      animator.resume();
       question = {
         kind,
         answer: (value) => {
           question = null;
+          answeredAt = performance.now();
+          view.answered(kind, value);
           resolve(value);
         },
       };
@@ -54,12 +66,12 @@ export function createController({ settings, saveSettings, seed, instant = false
     });
   }
 
-  /** What happened with the last card, in words. */
-  function eventText() {
+  /** What happens with the current card, in words. @param {boolean} taking the row is being taken */
+  function eventText(taking) {
     const event = state.event;
     if (!event) return "";
     const values = { name: playerName(event.player, t()), card: event.card, row: event.row + 1, n: event.stings };
-    if (event.kind === "add") return t()("placing", values);
+    if (!taking) return t()("placing", values);
     return t()(event.player === HUMAN ? "youTake" : "takes", values);
   }
 
@@ -73,7 +85,7 @@ export function createController({ settings, saveSettings, seed, instant = false
     if (player === HUMAN && !auto) return askHuman("row", () => t()("chooseRow"));
     status = () => t()("botChooses", { name: playerName(player, t()) });
     render();
-    await pause(PACE.place);
+    await animator.wait(pace.think);
     return decideRow(playerView(state, player));
   }
 
@@ -84,12 +96,32 @@ export function createController({ settings, saveSettings, seed, instant = false
     const act = (action) => {
       if (current()) state = apply(state, action);
     };
-    /** Shows a placed card until it has been seen. */
-    const showEvent = async () => {
+    /**
+     * Places a card: the state changes at once, the table follows with the animation.
+     * @param {Action} action
+     */
+    const place = async (action) => {
       if (!current()) return;
-      status = eventText;
-      render();
-      await pause(PACE.place + (state.event?.taken.length ? PACE.take : 0));
+      const next = apply(state, action);
+      const event = next.event;
+      // A card that is too low is not placed yet.
+      if (next.phase === "CHOOSE_ROW" || !event) {
+        state = next;
+        return;
+      }
+      const before = state;
+      state = next;
+      status = () => eventText(event.kind === "low");
+      draw(before);
+      await animator.place(event, pace, (step) => {
+        if (event.kind !== "full" || (step !== "collect" && step !== "rest")) return;
+        status = () => eventText(true);
+        view.say(status());
+      });
+      if (!current()) return;
+      status = () => eventText(event.kind !== "add");
+      draw(state);
+      animator.clear();
     };
 
     while (current()) {
@@ -97,17 +129,16 @@ export function createController({ settings, saveSettings, seed, instant = false
         // The bots decide first and without knowing the card of the human; their cards lie face down at once.
         for (const player of waitingFor(state).sort((a, b) => b - a)) act({ type: "choose", player, card: await cardFrom(player) });
         if (!current()) return;
-        status = () => t()("revealed");
-        render();
-        await pause(PACE.reveal);
+        await animator.reveal(() => {
+          status = () => t()("revealed");
+          if (current()) render();
+        }, pace.flip);
+        await animator.wait(pace.reveal);
       } else if (state.phase === "PLACE") {
-        act({ type: "next" });
-        // A card that is too low is not placed yet.
-        if (/** @type {GameState} */ (state).phase !== "CHOOSE_ROW") await showEvent();
+        await place({ type: "next" });
       } else if (state.phase === "CHOOSE_ROW") {
         const [player] = waitingFor(state);
-        act({ type: "chooseRow", player, row: await rowFrom(player) });
-        await showEvent();
+        await place({ type: "chooseRow", player, row: await rowFrom(player) });
       } else if (state.phase === "ROUND_DONE") {
         if (!auto) await dialogs.roundOver(state);
         act({ type: "next" });
@@ -125,6 +156,8 @@ export function createController({ settings, saveSettings, seed, instant = false
   function newGame(wanted) {
     game++;
     question = null;
+    animator.skip();
+    animator.clear();
     dialogs.close();
     state = apply(createGame(wanted ?? crypto.getRandomValues(new Uint32Array(1))[0]), { type: "next" });
     run(game).catch((error) => console.error(error));
@@ -149,8 +182,17 @@ export function createController({ settings, saveSettings, seed, instant = false
     settings.language = language() === "de" ? "en" : "de";
     saveSettings(settings);
     applyLanguage();
-    render();
+    // The table changes under a running animation: end that first.
+    animator.settle();
+    draw(shown);
   });
+  // A tap on the table skips the rest of the turn, but not the tap that has just played a card.
+  document.getElementById("app")?.addEventListener("click", (event) => {
+    if (question || /** @type {HTMLElement} */ (event.target).closest("nav")) return;
+    if (performance.now() - answeredAt > DOUBLE_TAP) animator.skip();
+  });
+  // Boxes measured before the device was turned are of no use afterwards.
+  window.addEventListener("resize", () => animator.settle());
   document.getElementById("newGameButton")?.addEventListener("click", async () => {
     if (await dialogs.confirmNewGame()) newGame();
   });

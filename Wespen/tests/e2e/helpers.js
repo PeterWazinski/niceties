@@ -58,7 +58,8 @@ export async function assertLayout(page) {
       if (a.box.left < -0.5 || a.box.top < -0.5 || a.box.right > innerWidth + 0.5 || a.box.bottom > innerHeight + 0.5) {
         found.push(`${a.name} leaves the screen`);
       }
-      if (a.element.scrollWidth > a.element.clientWidth + 1 && a.element.clientWidth) found.push(`${a.name} is cut off`);
+      // The number of the order sticks out of a card on purpose.
+      if (!a.element.querySelector(".order") && a.element.scrollWidth > a.element.clientWidth + 1 && a.element.clientWidth) found.push(`${a.name} is cut off`);
       if (a.element.tagName === "BUTTON" && (a.box.width < 44 || a.box.height < 44)) found.push(`${a.name} is too small to tap`);
       for (const b of parts.slice(i + 1)) {
         const x = Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left);
