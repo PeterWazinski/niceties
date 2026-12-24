@@ -15,7 +15,7 @@ ist; der Verlauf steht in Git.
 | 4 Spieltisch | spielbar in allen Layouts, einfache Bots, ohne Animation | **Vorschau 1** auf iPad und iPhone 13 |
 | 5 Ablauf und Animation | nachvollziehbares Aufdecken und Anlegen, Tempo | Vorschau 2 |
 | 6 Dialoge, Einstellungen, Speichern | vollständige Bedienung, Fortsetzen | – |
-| 7 Bots | drei Stärken, Worker, statistischer Nachweis | Vorschau 3 |
+| 7 Bots | ein Bot-Typ mit drei Suchtiefen, Worker, statistischer Nachweis | Vorschau 3 |
 | 8 Hilfe | Spielregeln de/en | – |
 | 9 Abschluss | offline, barrierefrei, auf echten Geräten geprüft | **Release 1.0** |
 
@@ -55,7 +55,7 @@ Es gelten [../../CLAUDE.md](../../CLAUDE.md) und [../CLAUDE.md](../CLAUDE.md), h
 | `js/dialogs.js` | alle Dialoge | Grundgerüst Augur |
 | `js/storage.js`, `js/i18n.js`, `js/main.js` | Speicher, Texte, Start | Vorlage, erweitert |
 | `js/rules-text.js` | Regeltext de/en | neu |
-| `js/bots/` | `bot.js`, `view.js`, `heuristics.js`, `sim.js`, `pimc.js`, `profiles.js`, `bot-client.js`, `bot.worker.js` | Client und Worker aus Augur, Rest neu |
+| `js/bots/` | `bot.js`, `view.js`, `heuristics.js`, `sim.js`, `pimc.js`, `bot-client.js`, `bot.worker.js` | Client und Worker aus Augur, Rest neu |
 
 Ohne DOM und unter Node testbar: alles außer `view`, `animation`, `controller`, `dialogs`, `storage`, `main`.
 
@@ -188,9 +188,8 @@ Tests:
 
 ### Phase 6 – Dialoge, Einstellungen, Speichern
 
-- [ ] Durchgangsende (Stiche des Durchgangs, Spielstand), Spielende (Rangliste, „Neues Spiel“), Spielstand je Durchgang mit
-      Bot-Stufen
-- [ ] Einstellungen nach PRD 3.8: Stichzähler, Gegner, Tempo, Sprache; Credits und Version
+- [ ] Durchgangsende (Stiche des Durchgangs, Spielstand), Spielende (Rangliste, „Neues Spiel“), Spielstand je Durchgang
+- [ ] Einstellungen nach PRD 3.8: Stichzähler, Schwierigkeit, Tempo, Sprache; Credits und Version
 - [ ] Stichzähler aus: Spalte entfällt, Reihen mittig, Kartengröße unverändert
 - [ ] Speichern nach jeder Aktion, „Spiel läuft – fortsetzen oder neu?“, Ergebnisse für eine spätere Statistik
 - [ ] Tastenkürzel N, S, H; Dialoge auf dem iPhone als Blatt von unten
@@ -198,25 +197,25 @@ Tests:
 
 Tests:
 - [ ] Unit: unbekannte oder fehlerhafte gespeicherte Werte werden ignoriert
-- [ ] E2E: jede Einstellung in jedem Wert; Sprache und Tempo wirken sofort, Gegner ab dem nächsten Spiel
+- [ ] E2E: jede Einstellung in jedem Wert; Sprache und Tempo wirken sofort, Schwierigkeit ab dem nächsten Spiel
 - [ ] E2E: Neuladen in `CHOOSE`, `PLACE`, `CHOOSE_ROW`, `ROUND_DONE` und `GAME_OVER`; eine gespielte Karte bleibt gespielt
 - [ ] E2E: `localStorage` gesperrt
 
 ### Phase 7 – Bots
 
 - [ ] `sim.js`: schneller Durchspieler ohne Zustandskopien
-- [ ] `pimc.js`: unbekannte Karten verteilen, Kartenwahl über UCB; Reihenwahl des Experten per Simulation (PRD 4.3)
-- [ ] `profiles.js` mit den Startwerten aus dem Vorversuch, Besetzungen Leicht/Mittel/Schwer
+- [ ] `pimc.js`: unbekannte Karten verteilen, Kartenwahl über UCB (PRD 4.4)
+- [ ] Schwierigkeit in `config.js`: 20 / 100 / 1000 Simulationen, gleich für alle drei Bots (PRD 4.3)
 - [ ] `bot-client.js`, `bot.worker.js` aus Augur: Worker mit Rückfall in den Seiten-Thread
 - [ ] `tools/bot-eval.mjs`: Simulator, feste Seeds, Plätze rotiert, CSV
-- [ ] H1 und H2 messen, Profile anpassen, Ergebnis unter „Bot-Validierung“ eintragen
-- [ ] **Vorschau 3**: Nutzer spielt gegen alle drei Besetzungen
+- [ ] H1 und H2 messen, Zahl der Simulationen anpassen, Ergebnis unter „Bot-Validierung“ eintragen
+- [ ] **Vorschau 3**: Nutzer spielt alle drei Schwierigkeiten
 
 Tests:
 - [ ] Unit: `sim.js` liefert in 1000 zufälligen Durchgängen dieselben Stiche wie `state.js`
 - [ ] Unit: verteilte Karten widersprechen nie dem Sichtbaren; gleicher Seed ergibt gleiche Entscheidung
 - [ ] Unit: die Entscheidung eines Bots bleibt gleich, egal welche Karte der Mensch gewählt hat
-- [ ] Unit: kurzer Simulatorlauf mit festem Seed, Experte vor Zufall
+- [ ] Unit: kurzer Simulatorlauf mit festem Seed, „Schwer“ vor einem Zufallsspieler
 - [ ] E2E: Spiel läuft mit Worker und mit blockiertem Worker
 
 ### Phase 8 – Hilfe
@@ -243,31 +242,36 @@ Tests:
 **Prüfliste echte Geräte** (iPhone 13 und iPad, je Safari und Homescreen-App, hoch und quer):
 
 - [ ] Layout ohne Scrollen und ohne Überdeckung durch Notch oder Home-Balken; iPhone 13 quer in Safari zuerst
-- [ ] Animationen flüssig, auch während die Bots rechnen; Experten-Runde unter 1 s
+- [ ] Animationen flüssig, auch während die Bots rechnen; Bots bei „Schwer“ unter 0,5 s
 - [ ] Kein Zoomen bei schnellem Tippen; keine Textauswahl auf Karten
 - [ ] Flugmodus: Start, volles Spiel, Fortsetzen nach dem Beenden der App
 
 ## Vorversuch Bots
 
 Wegwerf-Prototyp [reference/bot-prototype.mjs](reference/bot-prototype.mjs), 2026-12-24, Grundspiel mit 4 Spielern, Plätze rotiert.
-Er sollte nur klären, ob H1 (PRD 4.5) erreichbar ist; der Nachweis selbst folgt in Phase 7.
+Er sollte nur klären, ob sich die Schwierigkeit allein über die Zahl der Simulationen (MC n) steuern lässt; der Nachweis selbst
+folgt in Phase 7.
 
-| Tisch | Durchgänge | Mittlere Stiche je Durchgang |
-|---|---|---|
-| Zufall / Anfänger / Heuristik / MC 100 | 3000 | 17,9 / 12,3 / 10,7 / 9,3 |
-| Zufall / Anfänger / MC 30 / MC 1000 | 600 | 17,3 / 12,6 / 11,5 / 7,7 |
-| Anfänger / MC 30 / MC 300 / MC 1000 | 400 | 14,8 / 13,5 / 10,5 / 9,8 |
-| Heuristik / MC 300 mit Zufalls-Rollouts / MC 300 / MC 3000 | 150 | 15,2 / 12,0 / 11,1 / 10,6 |
+**Gemischter Tisch** (2000 Durchgänge): Je mehr Simulationen, desto weniger Stiche.
 
-Anfänger = Heuristik mit 25 % Zufallszügen, MC n = Monte-Carlo mit n Simulationen und heuristischen Rollouts.
+| Bot | MC 20 | MC 100 | MC 1000 | Zufall |
+|---|---|---|---|---|
+| mittlere Stiche je Durchgang | 12,3 | 9,9 | 8,4 | 17,6 |
 
-- **Die Stufen lassen sich trennen**, trotz großer Streuung (Standardabweichung etwa 7–9 Stiche je Durchgang). In einem einzelnen
-  Spiel bleibt der Unterschied oft unsichtbar.
-- **Anfänger und MC 30 liegen zu nah beieinander** (z etwa 2). „Geübt“ braucht mehr Simulationen als 30.
-- **Mehr als etwa 1000 Simulationen** brachten keinen erkennbaren Gewinn; die Stichprobe dafür war allerdings klein.
-- **Rechenzeit** in Node auf dem Server: MC 1000 im Mittel 6 ms, höchstens 46 ms je Zug. Auf dem iPad noch nicht gemessen.
+**Drei gleiche Bots gegen einen festen Testspieler** (Heuristik ohne Simulation):
 
-Startwerte für `profiles.js`: Anfänger Heuristik mit 25 % Zufallszügen, Geübt MC 100, Experte MC 1000.
+| Bots | Durchgänge | Testspieler | Bots im Mittel |
+|---|---|---|---|
+| Leicht (MC 20) | 2000 | 12,2 | 12,5 |
+| Mittel (MC 100) | 2000 | 14,3 | 11,6 |
+| Schwer (MC 1000) | 1200 | 17,0 | 10,7 |
+
+- **Die Suchtiefe allein genügt.** „Leicht“ ist für den Testspieler ausgeglichen, „Schwer“ kostet ihn etwa 5 Stiche mehr je
+  Durchgang. Wie stark ein Mensch im Vergleich zum Testspieler ist, ist offen; das zeigt Vorschau 3.
+- Die Streuung ist groß (Standardabweichung etwa 7–9 Stiche je Durchgang), im einzelnen Durchgang bleibt der Unterschied oft
+  unsichtbar.
+- MC 3000 brachte gegenüber MC 300 keinen erkennbaren Gewinn (nur 150 Durchgänge, daher unsicher).
+- **Rechenzeit** in Node auf dem Server: MC 1000 im Mittel 6 ms, höchstens 70 ms je Zug. Auf iPad und iPhone noch nicht gemessen.
 
 ## Bot-Validierung
 
@@ -281,7 +285,7 @@ Ergebnisse für H1 und H2 kommen in Phase 7 hierher.
 | Regeln, Beispiele, Kartentabelle | 2 | Unit |
 | Karten vollständig, Reihen gültig | 2 | 1000 zufällige Partien |
 | Bot-Sicht ohne verdeckte Karten | 4, 7 | Unit |
-| H1, H2 | 7 | „Bot-Validierung“ |
+| H1, H2 (Schwierigkeit) | 7 | „Bot-Validierung“ |
 | Neuladen in jeder Phase | 2, 6 | Unit nach jeder Aktion, E2E je Phase |
 | 10 Handkarten auf 390 × 664 und 750 × 342 | 4 | `assertLayout` |
 | axe, keine Netzwerkanfragen | 9 | E2E |

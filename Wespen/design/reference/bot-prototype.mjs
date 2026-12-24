@@ -27,7 +27,7 @@ function pimc(T,h,seen,N,roll){const un=[];for(let c=1;c<105;c++)if(!seen[c])un.
   n[b]++;tot++;v[b]+=-(pen[0]-(pen[1]+pen[2]+pen[3])/3)}
  let b=0;for(let i=1;i<k;i++)if(n[i]>n[b])b=i;return b}
 const P={rnd:(T,h)=>I(h.length),anf:(T,h)=>R()<.25?I(h.length):heur(T,h),heu:heur};
-for(const N of[30,100,300,1000,3000]){P['mc'+N]=(T,h,s)=>pimc(T,h,s,N,quick);P['mr'+N]=(T,h,s)=>pimc(T,h,s,N,(T,h)=>I(h.length))}
+for(const N of process.argv[3].split(',').map(x=>+x.slice(2)).filter(x=>x>0)){P['mc'+N]=(T,h,s)=>pimc(T,h,s,N,quick);P['mr'+N]=(T,h,s)=>pimc(T,h,s,N,(T,h)=>I(h.length))}
 const names=process.argv[3].split(','),G=+process.argv[4];const sum=[0,0,0,0],sq=[0,0,0,0],ms=[0,0,0,0];let mx=[0,0,0,0],calls=0;
 const D=names.map(()=>names.map(()=>[0,0]));
 for(let g=0;g<G;g++){const d=shuf(Array.from({length:104},(_,i)=>i+1));const H=[0,1,2,3].map(p=>d.slice(p*10,p*10+10).sort((x,y)=>x-y));const st=d.slice(40,44);const T={e:st.slice(),l:[1,1,1,1],s:st.map(c=>W[c])};const pub=new Uint8Array(105);st.forEach(c=>pub[c]=1);const pen=[0,0,0,0];

@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel – Product Requirements Document
 
-Stand: **Entwurf 3** · 2026-12-24 · noch nicht umgesetzt (im Ordner liegt das lauffähige Gerüst der Vorlage)
+Stand: **Entwurf 4** · 2026-12-24 · noch nicht umgesetzt (im Ordner liegt das lauffähige Gerüst der Vorlage)
 
 „6 Wespen sind zu viel“ ist ein Karten-Ablegespiel für den Browser: ein Mensch gegen drei Bots. Alle
 wählen gleichzeitig eine Karte, die Karten wandern der Größe nach an vier Reihen; wer die sechste Karte an eine
@@ -121,20 +121,20 @@ Eigene Beispiele als Vorlage für Unit-Tests. Endkarten der Reihen in Klammern:
 | Gruppe | Einstellung | Werte | Voreinstellung |
 |---|---|---|---|
 | Anzeige | Stichzähler | an / aus | an |
-| Bots | Gegner | Leicht / Mittel / Schwer (4.3) | Mittel |
+| Bots | Schwierigkeit | Leicht / Mittel / Schwer (4.3) | Mittel |
 | | Tempo | langsam / normal / schnell (5.3) | normal |
 | Allgemein | Sprache | Deutsch / English | Gerätesprache |
 
-Die Wahl der Gegner gilt ab dem nächsten Spiel, alles andere sofort. Darunter „Credits“ (8) und klein
+Die Schwierigkeit gilt ab dem nächsten Spiel, alles andere sofort. Darunter „Credits“ (8) und klein
 die Version.
 
 ## 4. Bots
 
 ### 4.1 Ziel
 
-Drei Stärken, die sich messbar unterscheiden. Alle Parameter stehen als Daten in `js/bots/profiles.js`. Weil das
-Grundspiel einen hohen Zufallsanteil hat, sind kleinere Abstände als bei Augur zu erwarten; sie werden über viele
-Durchgänge gemessen (4.5), nicht am Einzelspiel.
+Drei Schwierigkeiten, die der Mensch über mehrere Durchgänge spürt. **Alle drei Bots sind vom selben Typ und gleich stark**; die
+Schwierigkeit bestimmt nur, wie viele Simulationen sie je Entscheidung rechnen dürfen. Weil das Grundspiel einen hohen
+Zufallsanteil hat, wird der Unterschied über viele Durchgänge gemessen (4.5), nicht am Einzelspiel.
 
 ### 4.2 Was ein Bot wissen darf
 
@@ -145,31 +145,25 @@ Durchgänge gemessen (4.5), nicht am Einzelspiel.
 - Eine Bot-Entscheidung darf nicht von der Wahl des Menschen abhängen. Ihr Zufall wird aus Spiel-Seed,
   Durchgang, Runde und Platz abgeleitet (reproduzierbar, auch nach dem Laden).
 
-### 4.3 Stärkestufen und Besetzung
+### 4.3 Schwierigkeit
 
-| Stufe | Kartenwahl | Reihenwahl bei „Zu niedrig“ |
-|---|---|---|
-| Anfänger | Heuristik (4.4) mit einem Anteil zufälliger Züge | Reihe mit den wenigsten Stichen |
-| Geübt | Monte-Carlo mit kleinem Budget | Reihe mit den wenigsten Stichen |
-| Experte | Monte-Carlo mit großem Budget | Simulation über alle vier Reihen |
+| Schwierigkeit | Simulationen je Entscheidung (Startwerte) |
+|---|---|
+| Leicht | 20 |
+| **Mittel** | 100 |
+| Schwer | 1000 |
 
-| Gegner | Bot 1 | Bot 2 | Bot 3 |
-|---|---|---|---|
-| Leicht | Anfänger | Anfänger | Geübt |
-| **Mittel** | Anfänger | Geübt | Experte |
-| Schwer | Experte | Experte | Experte |
-
-Die Stufe steht auf iPad und Desktop am Platz unter dem Namen; auf dem iPhone ist sie in den Einstellungen und im Spielstand
-zu sehen.
+Die Werte stehen als Daten in `js/config.js`. Bei „Zu niedrig“ nehmen die Bots immer die Reihe mit den wenigsten Stichen, bei
+Gleichstand die oberste. Die Oberfläche zeigt am Platz der Bots keine Stärke.
 
 ### 4.4 Verfahren
 
-- **Heuristik:** bewertet jede Handkarte gegen den aktuellen Tisch: Differenz zur Zielreihe, freie Plätze darin, Stiche
+- **Heuristik** (nur innerhalb der Simulation): bewertet jede Handkarte gegen den aktuellen Tisch: Differenz zur Zielreihe, freie Plätze darin, Stiche
   der Reihe, Risiko durch Gegnerkarten zwischen Endkarte und eigener Karte.
 - **Monte-Carlo (PIMC):** unbekannte Karten zufällig auf die Gegnerhände verteilen, eigene Karte ausprobieren, den
-  Durchgang mit schneller Heuristik für alle zu Ende spielen; Auswahl über UCB. Aufbau wie `augur/js/bots/search/pimc.js`.
+  Durchgang mit der Heuristik und einem kleinen Zufallsanteil für alle zu Ende spielen; Auswahl über UCB. Aufbau wie `augur/js/bots/search/pimc.js`.
 - **Bewertung:** eigene Stiche im Verhältnis zum Durchschnitt der Gegner, nicht nur absolut.
-- Budget als **Zahl der Simulationen**, nicht als Zeit (gleiche Stärke auf jedem Gerät); Zeitgrenze 2 s nur als Schutz.
+- Budget als **Zahl der Simulationen**, nicht als Zeit (gleiche Schwierigkeit auf jedem Gerät); Zeitgrenze 2 s nur als Schutz.
 - Rückschlüsse aus dem Spielverhalten auf Gegnerhände, Baumsuche (IS-MCTS) und neuronale Verfahren gehören nicht zu
   Release 1.
 - Die Suche läuft in einem Web Worker, mit Rückfall in den Seiten-Thread wie in Augur (`bot-client.js`).
@@ -179,10 +173,12 @@ zu sehen.
 Simulator `tools/bot-eval.mjs` (Node, gleiche Module wie das Spiel, feste Seeds, Plätze rotiert). Messgröße: Stiche je
 Durchgang. Niveau 1 %, je Vergleich mindestens 2000 Durchgänge:
 
-- **H1** Experte erhält im Mittel weniger Stiche als Geübt, Geübt weniger als Anfänger.
-- **H2** Jede Stufe erhält weniger Stiche als ein Bot, der rein zufällig spielt.
+- **H1** An einem gemischten Tisch erhält ein Bot mit mehr Simulationen im Mittel weniger Stiche (Leicht gegen Mittel, Mittel gegen
+  Schwer).
+- **H2** Ein fester Testspieler (Heuristik ohne Simulation) erhält gegen drei Bots „Schwer“ mehr Stiche als gegen „Mittel“ und
+  gegen „Mittel“ mehr als gegen „Leicht“.
 
-Lässt sich H1 nicht belegen, werden die Parameter angepasst oder zwei Stufen zusammengelegt. Die langen Läufe sind nicht Teil der
+Lassen sich H1 oder H2 nicht belegen, wird die Zahl der Simulationen angepasst. Die langen Läufe sind nicht Teil der
 Tests; ein kurzer geseedeter Unit-Test prüft nur, dass der Simulator läuft.
 
 ## 5. Bedienoberfläche
@@ -198,7 +194,7 @@ Tests; ein kurzer geseedeter Unit-Test prüft nur, dass der Simulator läuft.
   Reihe eine kleine Wabe ohne Rahmen mit der Stichsumme, deutlich kleiner als eine Karte (höchstens etwa 70 % der Kartenbreite), bei voller
   Reihe gelb. Mit der Einstellung „Stichzähler: aus“ entfällt die ganze Spalte, auch bei der Reihenwahl; die Reihen rücken in
   die Mitte, die Kartengröße bleibt gleich.
-- **Plätze der Bots:** Name, Stufe, „Nest“ (Stiche in diesem Durchgang), „Stand“ (Stiche aus den gewerteten Durchgängen)
+- **Plätze der Bots:** Name, „Nest“ (Stiche in diesem Durchgang), „Stand“ (Stiche aus den gewerteten Durchgängen)
   und die Karte der laufenden Runde (verdeckt, dann offen).
 - **Eigener Platz:** Nest und Stand neben der Statuszeile, im iPad-Querformat in der Spielstandtabelle.
 - **Hand:** bis 10 Karten, aufsteigend sortiert, alle spielbar.
@@ -233,7 +229,7 @@ Animation und zeigt sofort das Ergebnis der Runde, hält aber an, wenn der Mensc
 Die Reihen haben Vorrang vor allem anderen; die Hand bleibt immer sichtbar. Größen über CSS Grid und
 Container-Einheiten, Sicherheitsabstände über `env(safe-area-inset-*)`, nichts scrollt am Spieltisch.
 
-**Verbindliche Vorlage:** [mockups/iphone.png](mockups/iphone.png), [mockups/ipad.png](mockups/ipad.png),
+**Verbindliche Vorlage:** [mockups/iphone.png](mockups/iphone.png), [mockups/ipad-quer.png](mockups/ipad-quer.png), [mockups/ipad-hoch.png](mockups/ipad-hoch.png),
 [mockups/bausteine.png](mockups/bausteine.png); Markup und Maße in [mockups/quelle/](mockups/quelle/) (Dateien der
 Entwurfsfläche, nicht direkt im Browser lauffähig).
 
@@ -338,7 +334,7 @@ Taste H; das Spiel wartet, solange die Hilfe offen ist.
 - **Tests:** Unit (`node --test`), E2E (Playwright: iPhone und iPad, jeweils hoch und quer, in WebKit; Desktop in Chromium),
   `retries: 0`, volle Suite auf GitHub Actions (`.github/workflows/wespen.yml`).
 - **Hosting:** GitHub Pages aus `main`, Unterpfad `/niceties/Wespen/`.
-- **Leistung:** Experten-Zug auf dem iPad (A14 oder neuer) höchstens etwa 1 s für alle Bots zusammen; Animationen flüssig
+- **Leistung:** bei „Schwer“ auf iPad (A14 oder neuer) und iPhone 13 höchstens etwa 0,5 s für alle Bots zusammen; Animationen flüssig
   während der Berechnung.
 
 ## 8. Herkunft und Lizenzen

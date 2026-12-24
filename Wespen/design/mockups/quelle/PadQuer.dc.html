@@ -26,7 +26,7 @@ td,th{padding:7px 0;text-align:right;font-weight:400}
 <sc-for list="{{bots}}" as="b" hint-placeholder-count="3">
 <div style="display: flex; align-items: center; gap: 14px; box-sizing: border-box; padding: 14px; border-radius: 16px; background: #EEF7FA">
 <div style="width: 70px; flex: none"><dc-import name="Karte" n="1" form="ruecken" hint-size="70px,81px"></dc-import></div>
-<div style="font-size: 14px; line-height: 1.5; color: #3F4F59"><b style="font-size: 17px; color: #2B2A33">{{b.name}}</b><br>{{b.stufe}}<br>Nest {{b.nest}}</div>
+<div style="font-size: 14px; line-height: 1.5; color: #3F4F59"><b style="font-size: 17px; color: #2B2A33">{{b.name}}</b><br>Nest {{b.nest}}</div>
 </div>
 </sc-for>
 </div>
@@ -66,7 +66,7 @@ return {
 zaehler: this.props.zaehler !== false,
 reihen: [[8, 9, 13], [27, 31, 33, 38, 41], [55, 58], [72, 76, 80, 84]].map((karten, i) => ({ karten, kopf: i === 0, karte: 100, luecke: 10, zb: 60 })),
 hand: [4, 17, 35, 44, 60, 77, 99].map((n) => ({ n, label: `Karte ${n} spielen` })),
-bots: [{ name: 'Bot 1', stufe: 'Anfänger', nest: 0 }, { name: 'Bot 2', stufe: 'Geübt', nest: 4 }, { name: 'Bot 3', stufe: 'Experte', nest: 0 }]
+bots: [{ name: 'Bot 1', nest: 0 }, { name: 'Bot 2', nest: 4 }, { name: 'Bot 3', nest: 0 }]
 };
 }
 }
