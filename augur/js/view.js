@@ -78,16 +78,29 @@ export function createView(onCard) {
     const key = `${lang}${hidden ? document.documentElement.dataset.theme : ""}${hidden}${cards.join()}`;
     if (key !== handKey) {
       handKey = key;
-      // From 6 cards on the portrait layouts lay the hand in two rows (PRD 5.2); the break is hidden elsewhere.
-      const rows = cards.length >= 6 ? 2 : 1;
-      const perRow = Math.ceil(cards.length / rows);
+      // Rows of the portrait layouts (PRD 5.2): the iPad lays 6 cards and more in two rows (breaks .r2); the
+      // iPhone does the same up to 10 cards and uses three rows from 11 cards on (breaks .r3, class "three").
+      // CSS shows the breaks of the active layout; elsewhere all breaks are hidden.
+      const n = cards.length;
+      const rows = n >= 6 ? 2 : 1;
+      const perRow = Math.ceil(n / rows);
+      const three = n >= 11;
+      const perRow3 = Math.ceil(n / 3);
+      container.classList.toggle("three", three);
       container.style.setProperty("--rows", String(rows));
       container.style.setProperty("--per-row", String(Math.max(perRow, 1)));
-      container.style.setProperty("--count", String(Math.max(cards.length, 1)));
+      container.style.setProperty("--rows-phone", String(three ? 3 : rows));
+      container.style.setProperty("--per-row-phone", String(Math.max(three ? perRow3 : perRow, 1)));
+      container.style.setProperty("--count", String(Math.max(n, 1)));
+      /** @type {(HTMLElement | SVGElement)[]} */
       const items = hidden ? cards.map(() => hiddenCard(t))
         : cards.map((card) =>
           el("button", { type: "button", class: "card", "data-card": String(card), "aria-label": cardName(card, t) }, picture(card, lang)));
-      if (rows > 1) items.splice(perRow, 0, el("span", { class: "row-break", "aria-hidden": "true" }));
+      const breaks = [
+        ...(rows > 1 ? [[perRow, "r2"]] : []),
+        ...(three ? [[perRow3, "r3"], [2 * perRow3, "r3"]] : []),
+      ].sort((a, b) => Number(b[0]) - Number(a[0]));
+      for (const [at, kind] of breaks) items.splice(Number(at), 0, el("span", { class: `row-break ${kind}`, "aria-hidden": "true" }));
       container.replaceChildren(...items);
     }
     if (hidden) return;
@@ -127,10 +140,12 @@ export function createView(onCard) {
       const classes = ["box", i < won ? "taken" : "", beyond ? "beyond" : "", i < won && hit ? "hit" : ""];
       return el("span", { class: classes.filter(Boolean).join(" ") });
     });
-    const strength = player === HUMAN ? "" : ` · ${t(seatLevel(state.settings.level, player))}`;
+    // Name and strength as separate parts, so that narrow layouts can put the strength on its own line.
+    const strength = player === HUMAN ? []
+      : [el("span", { class: "sep" }, " · "), el("span", { class: "level" }, t(seatLevel(state.settings.level, player)))];
     // Forehead round: the others' cards lie open at their seats until they are played.
     const open = state.settings.headband && state.round === 1 && player !== HUMAN ? state.hands[player] : [];
-    const name = el("div", { class: "name" }, playerName(player, t) + strength);
+    const name = el("div", { class: "name" }, playerName(player, t), ...strength);
     if (state.dealer === player) name.append(el("span", { class: "dealer", title: t("dealer") }, t("dealer")));
     byId(`seat${player}`).replaceChildren(
       name,

@@ -90,7 +90,7 @@ Referenz: AMIGO *Wizard*, Regel 02454 (PRD 3). Abweichungen und Einstellungen:
 | Stirnrunde | Variante für Runde 1 (eigene Karte verdeckt, Bot-Karten offen), umgesetzt in Phase 13, Voreinstellung an |
 | Gegner | Leicht / **Mittel** / Schwer wählt die Besetzung aus Bots fester Stärke (PRD 4.3), keine Stile am Tisch |
 | Farbthema | Navy (Voreinstellung, Gold), Dunkelgrün (Kupfer), beide mit Bussard-Verzierungen – Werte in PRD 5.3 |
-| Grundaufteilung | Tisch Mitte, Hand unten, Rundeninfo links, Punkte rechts (PRD 5.2); Federn als Stichanzeige, Runden 1–10 gleich breit; iPad hoch und iPhone quer mit Info-Blase und Spielstand-Zeile |
+| Grundaufteilung | Tisch Mitte, Hand unten, Rundeninfo links, Punkte rechts (PRD 5.2); Federn als Stichanzeige, Runden 1–10 gleich breit; iPad hoch und iPhone (quer und hoch) mit Info-Blase und Spielstand-Zeile |
 | Statistik | Release 2 |
 
 ## Wissen aus der Analyse der Python-App
@@ -138,7 +138,8 @@ npm test                                   # Unit-Tests
 npm run typecheck                          # JSDoc-Typprüfung
 npm run check:version                      # VERSION gegenüber origin/main erhöht?
 npx playwright test --project=desktop      # E2E, ein Projekt
-npx playwright test --project=iphone-landscape   # iPhone quer (Version 4, nur phone-landscape.spec.js)
+npx playwright test --project=iphone-landscape   # iPhone quer (phone-landscape.spec.js)
+npx playwright test --project=iphone             # iPhone hoch (phone-portrait.spec.js)
 npm run test:e2e                           # E2E, alle Projekte
 node tests/e2e/server.js                   # Dev-Server, z. B. http://localhost:4175/
 npm run bot-eval -- --help                 # Bot-Simulator (Phase 6)

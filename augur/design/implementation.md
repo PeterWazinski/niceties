@@ -1,7 +1,7 @@
 # Augur – Implementationsplan
 
 Setzt [augur-prd.md](augur-prd.md) um; „PRD 3.4“ verweist auf deren Abschnitte. Stand: **2026-12-24,
-Version 4**. Die Phasen 0–13 von Release 1 und die Änderungen von Version 4 sind umgesetzt; ihr Verlauf steht in
+Version 5**. Die Phasen 0–13 von Release 1 und die Änderungen von Version 4 sind umgesetzt; ihr Verlauf steht in
 der Git-Historie (Commits `Augur: Phase N – …` und `Augur: v4 – …`). Diese Datei zeigt nur noch, was gilt und
 was offen ist.
 
@@ -31,7 +31,7 @@ Es gelten die Regeln aus [../../CLAUDE.md](../../CLAUDE.md), für Augur so:
 
 | Projekt | Gerät | Was läuft |
 |---|---|---|
-| `iphone` | iPhone 13, WebKit | Laden, Hinweis „Gerät drehen“ |
+| `iphone` | iPhone 13 hoch (390 × 664), WebKit | `phone-portrait.spec.js`, Smoke, PWA, Worker |
 | `iphone-landscape` | iPhone 13 quer (750 × 342), WebKit | `phone-landscape.spec.js`, Smoke, PWA, Worker |
 | `ipad-portrait` | iPad gen 7 hoch, WebKit | `portrait.spec.js` und allgemeine Specs |
 | `ipad-landscape` | iPad gen 7 quer, WebKit | alle `*.play.spec.js`, Screenshots |
@@ -58,7 +58,7 @@ Es gelten die Regeln aus [../../CLAUDE.md](../../CLAUDE.md), für Augur so:
 | Regeln und Ablauf (PRD 3) | alle Regeln und Hausregeln, Stirnrunde, Zustandsmaschine, Speichern/Laden | `rules.js`, `deal.js`, `scoring.js`, `state.js` |
 | Bots (PRD 4) | drei Stufen, Besetzungen, Varianten A–D (D im Einsatz), Worker mit Rückfall | `bots/`, `bots/search/`, `bots/profiles.js` |
 | Karten (PRD 5.4) | 60 SVG-Karten, zwei Sprachen, Rückseite | `cardart.js`, `cardart-data.js`, `assets/cards/` |
-| Oberfläche (PRD 5.1–5.3) | Querformat, iPad hoch, iPhone quer; zwei Themen | `view.js`, `dialogs.js`, `css/base.css`, `css/themes.css` |
+| Oberfläche (PRD 5.1–5.3) | Querformat, iPad hoch, iPhone quer und hoch; zwei Themen | `view.js`, `dialogs.js`, `css/base.css`, `css/themes.css` |
 | Gestaltung (PRD 5.7) | Bussard, Federn, Cormorant SC | `assets/bussard/`, `assets/fonts/` |
 | Regeln-Popup (PRD 5.6) | de/en, aktive Einstellungen | `rules-text.js`, `spielregeln.md`, `rules-en.md` |
 | Sprache, Speicher (PRD 5.5, 6) | de/en, `localStorage` mit Rückfall | `i18n.js`, `storage.js` |
@@ -67,10 +67,22 @@ Es gelten die Regeln aus [../../CLAUDE.md](../../CLAUDE.md), für Augur so:
 Letzter vollständiger Lauf: GitHub Actions, 2026-12-24, Version 4 – Unit, Typprüfung und alle sechs
 Playwright-Projekte grün (E2E etwa 8 Minuten).
 
+## Version 5 – iPhone hoch (2026-12-24, Branch `augur-v5`)
+
+- [ ] Layout nach PRD 5.2 (`@media (orientation: portrait) and (max-width: 699px)` in `base.css`, für niedrige
+      Bildschirme kleinere Stichkarten); Hand in zwei bzw. drei Reihen (`view.js`: Umbrüche `.r2`/`.r3`,
+      Variablen `--rows-phone`, `--per-row-phone`; das iPad hoch zeigt nur `.r2`); Stärke der Gegner als eigener
+      `span.level` (Name und Trennpunkt `span.sep` getrennt); Fenster des Spiels über dem Tisch, übrige Fenster
+      als Blatt von unten; Hinweis „Gerät drehen“ samt Text `rotate` entfernt. `VERSION` 5.
+      Tests: `phone-portrait.spec.js` (7 Tests: Reihen bei 5/10/15 Karten, Schrift und Tippflächen, ganzes Spiel,
+      Spielstand als Blatt, Stirnrunde, axe, Screenshot) im Projekt `iphone`; Smoke-Test ohne Drehhinweis.
+      Sandbox: Unit, Typprüfung, Chromium-Nachbildungen grün (einmal wieder der Zeittest mit dem Experten-Bot,
+      siehe Risiken). **Offen:** Lauf auf GitHub Actions, neue Baseline `phone-portrait-table-iphone`.
+
 ## Offen
 
 - [ ] **Prüfung auf echten Geräten** (iPad Safari und Homescreen-App, iPhone quer): Layout, Bedienung, Offline
-      im Flugmodus, Fortsetzen nach Beenden, kein Zoomen; iPhone mit Notch bzw. Dynamic Island
+      im Flugmodus, Fortsetzen nach Beenden, kein Zoomen; iPhone quer und hoch mit Notch bzw. Dynamic Island
       (`env(safe-area-inset-*)`); iPad-App: Titelzeile 25 px unter der Statusleiste
 - [ ] **Leistung auf dem iPad:** Experte-Zug höchstens etwa 1 s; sonst `rollouts` bzw. `endgameCards` des
       Experten senken und H1–H3 neu prüfen
@@ -82,7 +94,7 @@ Playwright-Projekte grün (E2E etwa 8 Minuten).
 ## Weiterentwicklung (PRD 9)
 
 - [ ] Lokale Statistik
-- [ ] iPhone hoch: Layout nach PRD 9, Playwright-Projekt `iphone` vom Drehhinweis zum vollen Spiel
+
 - [ ] Besetzungen „Leicht“ und „Schwer“ mit dem Simulator prüfen
 - [ ] Tiefere Suche für Experte (nach der Leistungsmessung auf dem iPad)
 

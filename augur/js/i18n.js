@@ -36,7 +36,7 @@ const de = {
   active: "aktiv", contents: "Inhalt", resumeTitle: "Es läuft noch ein Spiel", resumeGame: "Fortsetzen",
   general: "Allgemein", houseRules: "Hausregeln", bots: "Bots",
   resumeText: "Runde {n} von {of}. Möchtest du weiterspielen?",
-  rotate: "Bitte drehe das Gerät ins Querformat.", botError: "Der Bot konnte nicht rechnen.",
+  botError: "Der Bot konnte nicht rechnen.",
 };
 
 /** @type {typeof de} */
@@ -75,7 +75,7 @@ const en = {
   active: "active", contents: "Contents", resumeTitle: "A game is still running", resumeGame: "Continue",
   general: "General", houseRules: "House rules", bots: "Bots",
   resumeText: "Round {n} of {of}. Do you want to go on?",
-  rotate: "Please turn your device to landscape.", botError: "The bot could not compute its move.",
+  botError: "The bot could not compute its move.",
 };
 
 export const TEXTS = Object.freeze({ de, en });

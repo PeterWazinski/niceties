@@ -670,10 +670,6 @@ dialog.modal::backdrop {
   text-align: center;
 }
 
-.rotate {
-  display: none;
-}
-
 .bubble {
   display: none;
 }
@@ -823,17 +819,17 @@ dialog.modal::backdrop {
     margin-left: calc(-1 * var(--ov));
   }
 
-  .hand .row-break {
+  .hand .row-break.r2 {
     display: block;
     flex-basis: 100%;
     height: 0;
   }
 
-  .hand .row-break + .card {
+  .hand .row-break.r2 + .card {
     margin-left: 0;
   }
 
-  .hand .row-break ~ .card {
+  .hand .row-break.r2 ~ .card {
     margin-top: calc(var(--cw) * -.25);
   }
 
@@ -1119,18 +1115,307 @@ dialog.modal::backdrop {
   }
 }
 
-/* Phones in portrait cannot play yet (release 2): turn the device. */
+/*
+ * iPhone in portrait (PRD 5.2): title with the buttons, an info block with the score line, a compact table
+ * (name plates with bubbles, the trick as a cross), the hand in two rows up to 10 cards and three rows from 11.
+ * The windows of the game lie over the table; the other windows come up from the bottom as a sheet.
+ */
 @media (orientation: portrait) and (max-width: 699px) {
-  .rotate {
+  html {
+    font-size: clamp(12px, 3.5vw, 15px);
+  }
+
+  #app {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, max(33vh, 13.5rem)) minmax(0, 1fr);
+    grid-template-areas: "title" "info" "table" "hand";
+    gap: .5rem;
+    padding-left: max(.6rem, env(safe-area-inset-left));
+    padding-right: max(.6rem, env(safe-area-inset-right));
+    padding-top: max(.4rem, env(safe-area-inset-top));
+    padding-bottom: max(.4rem, env(safe-area-inset-bottom));
+  }
+
+  .titlebar {
+    justify-content: space-between;
+  }
+
+  .titlebar h1 {
+    font-size: 1.5rem;
+  }
+
+  .titlebar h1::before {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  .titlebar nav {
+    position: static;
+    gap: .35rem;
+  }
+
+  .titlebar button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .scores {
+    display: none;
+  }
+
+  .info {
     display: grid;
-    place-items: center;
-    position: fixed;
-    inset: 0;
-    z-index: 10;
+    grid-template-columns: auto auto auto auto;
+    grid-template-areas: "round trump led bids" "status trump led bids" "score score score score";
+    justify-content: space-between;
+    align-items: center;
+    column-gap: .6rem;
+    row-gap: .1rem;
+    padding: .4rem .6rem;
+  }
+
+  .info h2 { grid-area: round; font-size: 1rem; white-space: nowrap; }
+  .info .status { grid-area: status; min-height: 0; font-size: max(10px, .8rem); white-space: nowrap; }
+  .info > div:nth-of-type(2) { grid-area: led; }
+  .info > div:nth-of-type(3) { grid-area: bids; }
+
+  .info small {
+    font-size: max(10px, .75rem);
+    margin-bottom: 0;
+    max-width: 5.5rem;
+    line-height: 1.1;
+  }
+
+  .info > div:nth-of-type(1) {
+    grid-area: trump;
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas: "card label" "card name";
+    column-gap: .4rem;
+    align-items: center;
+  }
+
+  .info > div:nth-of-type(1) small { grid-area: label; }
+  #trump { display: contents; }
+  #trump .card { grid-area: card; width: 1.8rem; height: 2.52rem; }
+  #trump .suit-name { grid-area: name; margin: 0; font-size: .9rem; white-space: nowrap; }
+
+  .led, #bidSum {
+    font-size: .9rem;
+    white-space: nowrap;
+  }
+
+  .score-line {
+    grid-area: score;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .6rem;
+    min-height: 44px;
+    margin-top: .3rem;
+    padding: .2rem .7rem;
+    border-radius: .5rem;
+    border: 1px solid var(--line);
     background: var(--bg);
-    font-size: 1.3rem;
-    text-align: center;
-    padding: 2rem;
+    white-space: nowrap;
+  }
+
+  .score-line .label {
+    color: var(--highlight);
+    font-size: max(10px, .75rem);
+    font-weight: 600;
+  }
+
+  .score-line .line {
+    font-size: .85rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table {
+    border-width: 1px;
+    box-shadow: none;
+    border-radius: 1.2rem;
+    padding: .25rem .4rem;
+    gap: 0 .3rem;
+  }
+
+  .seat {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    grid-template-areas: "name name card" "bubble count card";
+    align-items: center;
+    column-gap: .35rem;
+    row-gap: 0;
+    padding: .1rem .3rem;
+  }
+
+  .seat .name { grid-area: name; font-size: .9rem; justify-self: center; }
+  .seat .dealer { font-size: max(10px, .75rem); }
+  .seat .bubble { grid-area: bubble; justify-self: end; }
+
+  /* Left and right seats are narrow: the strength goes on its own line, without the dot. */
+  #seat1 .name, #seat3 .name { line-height: 1.1; }
+  #seat1 .sep, #seat3 .sep { display: none; }
+  #seat1 .level, #seat3 .level { flex-basis: 100%; text-align: center; font-size: .85em; }
+
+  /* Forehead round: the open card of a side seat lies below its name, so that the bid window (narrow, at
+     the bottom of the table) leaves it free and nothing sticks out of the screen. */
+  #seat1, #seat3 {
+    grid-template-columns: auto auto;
+    grid-template-areas: "name name" "bubble count" "card card";
+  }
+
+  #seat1 .seat-card, #seat3 .seat-card { justify-self: center; margin-top: .2rem; }
+  .seat .count { grid-area: count; font-size: 1rem; white-space: nowrap; }
+  .seat .seat-card { grid-area: card; }
+
+  .seat-card .card {
+    width: 2.1rem;
+    height: 2.94rem;
+  }
+
+  .boxes {
+    display: none;
+  }
+
+  .bubble {
+    display: block;
+    padding: 0 .5rem;
+    border-radius: 1rem;
+    background: var(--bg);
+    color: var(--text);
+    font-size: max(10px, .8rem);
+    font-weight: 600;
+  }
+
+  .bubble.over {
+    outline: 2px solid #ff6b6b;
+  }
+
+  .bubble.exact {
+    outline: 2px solid var(--hit);
+  }
+
+  .slot, .slot .card {
+    width: 3.4rem;
+    height: 4.76rem;
+  }
+
+  .trick {
+    grid-template-rows: 2.2rem 2.2rem 4.76rem;
+    gap: 0 .3rem;
+  }
+
+  .trick.to0 .card { transform: translateY(3rem); }
+  .trick.to2 .card { transform: translateY(-3rem); }
+
+  /* Two rows up to 10 cards, three from 11 on; each row overlaps the one above by a quarter card width. */
+  .hand {
+    container-type: size;
+    min-height: 0;
+    padding-top: .6rem;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    align-content: flex-start;
+    --ov: .8rem;
+    --cw: min(5.6rem,
+      calc((100cqw + (var(--per-row-phone) - 1) * var(--ov)) / var(--per-row-phone)),
+      calc((100cqh - .8rem) / (var(--rows-phone) * 1.4 - (var(--rows-phone) - 1) * .25)));
+  }
+
+  .hand .card {
+    width: var(--cw);
+    height: calc(var(--cw) * 1.4);
+  }
+
+  .hand .card:not(:first-child) {
+    margin-left: calc(-1 * var(--ov));
+  }
+
+  .hand:not(.three) .row-break.r2,
+  .hand.three .row-break.r3 {
+    display: block;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  .hand:not(.three) .row-break.r2 + .card,
+  .hand.three .row-break.r3 + .card {
+    margin-left: 0;
+  }
+
+  .hand:not(.three) .row-break.r2 ~ .card,
+  .hand.three .row-break.r3 ~ .card {
+    margin-top: calc(var(--cw) * -.25);
+  }
+
+  .hand .card.playable {
+    transform: translateY(-.4rem);
+  }
+
+  /* Windows of the game: over the table, below the top seat; the hand stays visible. */
+  dialog.game {
+    top: 2.8rem;
+    max-height: calc(100% - 3rem);
+    padding: .4rem .8rem;
+    font-size: .9rem;
+  }
+
+  dialog.game h2 {
+    font-size: 1rem;
+  }
+
+  dialog.game p {
+    margin: .15rem 0;
+  }
+
+  .action {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .choices {
+    gap: .35rem;
+    margin: .3rem auto;
+  }
+
+  .table:has(.seat-card) dialog.game {
+    top: auto;
+    bottom: .2rem;
+    max-width: min(17rem, calc(100% - 1rem));
+  }
+
+  #roundDialog, #gameOverDialog {
+    top: .2rem;
+    max-height: calc(100% - .4rem);
+  }
+
+  .table:has(#roundDialog) .trick {
+    visibility: hidden;
+  }
+
+  /* The other windows come up from the bottom as a sheet. */
+  dialog.modal {
+    margin: auto 0 0;
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 85vh;
+    border-radius: 1rem 1rem 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Short iPhones in portrait (iPhone SE, Safari with bars): smaller trick cards, so that the cross fits. */
+@media (orientation: portrait) and (max-width: 699px) and (max-height: 620px) {
+  .slot, .slot .card {
+    width: 3rem;
+    height: 4.2rem;
+  }
+
+  .trick {
+    grid-template-rows: 1.9rem 1.9rem 4.2rem;
   }
 }
 
