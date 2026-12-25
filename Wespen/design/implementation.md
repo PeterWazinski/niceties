@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel – Implementationsplan
 
-Stand: 2026-12-25 · Release 1.0 (Version 5); offen sind ein Punkt der Geräteprüfung und die Namensprüfung
+Stand: 2026-12-25 · Release 1.0 (Version 5), abgeschlossen; bekannter Punkt für später: Namensprüfung vor einer kommerziellen Verwertung (PRD 8)
 
 Setzt [wespen-prd.md](wespen-prd.md) um; „PRD 3.5“ verweist auf deren Abschnitte. Zeigt nur, was gilt und was offen
 ist; der Verlauf steht in Git.
@@ -256,7 +256,7 @@ Tests:
 - [x] Screenshot-Baselines für Tisch, Reihenwahl, volle Reihe, Einstellungen und Hilfe in allen Projekten, Bilder durchgesehen; Layout vom Nutzer auf
       iPad und iPhone abgenommen
 - [x] README des Projekts und des Repos mit „Play“-Link, `CLAUDE.md` auf dem neuen Stand, Release 1.0
-- [ ] Name prüfen (PRD 8) – nur nötig vor einer breiteren Veröffentlichung
+- Name nicht geprüft: bekannter Punkt für eine spätere kommerzielle Verwertung, kein Teil von Release 1.0 (PRD 8)
 
 Tests:
 - [x] E2E alle Projekte: volles Spiel offline, keine Netzwerkanfrage nach dem ersten Laden, axe ohne Verstöße
@@ -266,7 +266,7 @@ Tests:
 - [x] iPad-App: Titelzeile frei unter der Statusleiste (25 px)
 - [x] Layout auf iPhone und iPad
 - [x] Bots bei „Schwer“ ohne spürbare Verzögerung
-- [ ] Kein Zoomen bei schnellem Tippen; keine Textauswahl auf Karten
+- [x] Kein Zoomen bei schnellem Tippen; keine Textauswahl auf Karten (Version 5)
 - [x] Flugmodus (automatisch und vom Nutzer am Gerät geprüft)
 
 ## Vorversuch Bots

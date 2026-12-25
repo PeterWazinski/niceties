@@ -37,6 +37,26 @@ Kurzbeschreibung des Projekts in zwei Sätzen. Die allgemeinen Regeln des Repos 
   verglichen. `[skip ci]` überspringt einen Lauf (nur für Doku).
 - Lokal zum Iterieren: `npm test`, `npm run typecheck`, `npx playwright test --project=desktop`.
 
+## Release-Checkliste
+
+„Release“ (oder „finale Tests, Doku, pushen“) heißt alles hier, in dieser Reihenfolge:
+
+1. **Umfang:** Wünsche aus der letzten Rückmeldung sind drin; offene Kästchen im Plan sind erledigt oder
+   haben einen Vermerk, warum nicht.
+2. **Version:** `VERSION` in `sw.js` und `APP_VERSION` in `js/config.js` sind höher als auf `main`
+   (`npm run check:version`).
+3. **Tests, die zum Release gehören:** ganzes Spiel offline, keine Netzwerkanfrage nach dem ersten Laden, axe
+   in jedem Layout und Dialog, ein Zug nur mit der Tastatur, beide Sprachen, geänderte Voreinstellungen.
+4. **Doku im selben Commit:** PRD (aktuelles Verhalten, Voreinstellungen), Plan (Kästchen, Stand), Hilfetexte in
+   der App, `README.md` (Spiel-Link), diese Datei, gegebenenfalls die Projekttabelle in `../README.md`. Abgehakt
+   wird nur, was getestet oder vom Nutzer bestätigt ist; nicht gemachte Geräteprüfungen bleiben offen.
+5. **Alle Tests lokal grün:** die Zusammenfassung lesen („failed“, „flaky“, „skipped“), nicht nur den Exit-Code.
+6. **Commit und Push des Branches**, auf den grünen Lauf auf GitHub warten. Neue Screenshot-Baselines ansehen,
+   danach ein weiterer Lauf, der gegen sie vergleicht.
+7. **Ausliefern:** `git merge --no-ff` nach `main`, Push, schnelle Prüfungen und GitHub Pages abwarten.
+8. **Live-Seite ansehen:** Sie lädt, zeigt die neue Version und ist spielbar.
+9. **Bericht:** was neu ist, was offen bleibt, was der Nutzer auf den Geräten prüfen soll.
+
 ## Was beißt
 
 - Service Worker: ohne höhere `VERSION` behalten installierte Kopien (Homescreen) die alte Fassung.

@@ -354,7 +354,8 @@ Taste H; das Spiel wartet, solange die Hilfe offen ist.
 
 ## 8. Herkunft und Lizenzen
 
-- **Name:** Vor einer breiteren Veröffentlichung in DPMAregister und EUIPO/TMview prüfen (bisher nicht geprüft). Im Spiel, Titel
+- **Name (bekannter offener Punkt):** nicht auf Markenrechte geprüft. Vor einer kommerziellen Verwertung in DPMAregister und
+  EUIPO/TMview prüfen. Im Spiel, Titel
   und in Begleittexten weder „6 nimmt!“ noch andere AMIGO-Begriffe, keine Hornochsen, keine AMIGO-Grafiken; Regeltext in eigenen Worten.
 - **Eigene Zeichnungen:** Wespe, Waben, Kartenrahmen, Rückseite, Icon.
 - **Fremde Ressourcen:** Ziffern auf Basis von RevK (Adrian Kennard, CC0, Nennung gewünscht), Schrift Baloo 2
