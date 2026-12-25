@@ -85,10 +85,11 @@ Playwright-Projekte grün (E2E etwa 8 Minuten).
 
 - [x] **Prüfung auf dem iPhone** (quer und hoch, Version 5): durch den Nutzer, 2026-12-25, ohne Befund
 - [x] **Prüfung auf dem iPad** (Safari und Homescreen-App, Version 5): durch den Nutzer, 2026-12-25, ohne Befund
-- [ ] **Leistung auf dem iPad:** Experte-Zug höchstens etwa 1 s; sonst `rollouts` bzw. `endgameCards` des
-      Experten senken und H1–H3 neu prüfen
-- [ ] **Bot-Worker offline auf dem iPad:** In Playwright-WebKit lädt der Modul-Worker offline nicht
-      (`bot-client.js` rechnet dann im Seiten-Thread); auf dem Gerät prüfen
+- [x] **Leistung auf dem iPad:** Bots laut Nutzer normal schnell (2026-12-25; Eindruck beim Spielen, nicht mit der
+      Uhr gemessen). Falls Experte-Züge später zu langsam wirken: `rollouts` bzw. `endgameCards` senken, H1–H3
+      neu prüfen
+- [x] **Offline auf dem iPad:** Spiel im Flugmodus funktioniert, Bots spielen normal (Nutzer, 2026-12-25). In
+      Playwright-WebKit lädt der Modul-Worker offline nicht; `bot-client.js` rechnet dann im Seiten-Thread
 - [ ] **Abnahme der Screenshots** (Baselines in `tests/e2e/*-snapshots/`) durch den Nutzer
 - [ ] **Release 1.0** nach den Punkten oben: README, `VERSION` erhöhen
 
