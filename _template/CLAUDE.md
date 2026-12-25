@@ -55,7 +55,10 @@ Kurzbeschreibung des Projekts in zwei Sätzen. Die allgemeinen Regeln des Repos 
    danach ein weiterer Lauf, der gegen sie vergleicht.
 7. **Ausliefern:** `git merge --no-ff` nach `main`, Push, schnelle Prüfungen und GitHub Pages abwarten.
 8. **Live-Seite ansehen:** Sie lädt, zeigt die neue Version und ist spielbar.
-9. **Bericht:** was neu ist, was offen bleibt, was der Nutzer auf den Geräten prüfen soll.
+9. **Release-Tag** (bei einem Release mit Nummer, z. B. 1.0): annotierter Tag auf den Merge-Commit in `main`,
+   `git tag -a __SLUG__-1.0 <commit> -m "__TITLE__ release 1.0"`, dann `git push origin __SLUG__-1.0`; den
+   gemergten Release-Branch auf GitHub löschen (`git push origin --delete <branch>`).
+10. **Bericht:** was neu ist, was offen bleibt, was der Nutzer auf den Geräten prüfen soll.
 
 ## Was beißt
 
