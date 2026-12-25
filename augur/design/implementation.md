@@ -84,8 +84,7 @@ Playwright-Projekte grün (E2E etwa 8 Minuten).
 ## Offen
 
 - [x] **Prüfung auf dem iPhone** (quer und hoch, Version 5): durch den Nutzer, 2026-12-25, ohne Befund
-- [ ] **Prüfung auf dem iPad** (Safari und Homescreen-App): Layout, Bedienung, Offline im Flugmodus, Fortsetzen
-      nach Beenden, kein Zoomen; Titelzeile der App 25 px unter der Statusleiste
+- [x] **Prüfung auf dem iPad** (Safari und Homescreen-App, Version 5): durch den Nutzer, 2026-12-25, ohne Befund
 - [ ] **Leistung auf dem iPad:** Experte-Zug höchstens etwa 1 s; sonst `rollouts` bzw. `endgameCards` des
       Experten senken und H1–H3 neu prüfen
 - [ ] **Bot-Worker offline auf dem iPad:** In Playwright-WebKit lädt der Modul-Worker offline nicht
