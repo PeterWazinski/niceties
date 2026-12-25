@@ -4,8 +4,10 @@ Stichspiel mit Vorhersage für den Browser: du gegen drei Bots. Vor jeder Runde 
 Stiche er gewinnt; nur wer genau trifft, bekommt Pluspunkte. Die Regeln stehen in
 [design/spielregeln.md](design/spielregeln.md).
 
-Das Spiel ist spielbar und läuft nach dem ersten Laden auch offline (auf dem iPad: „Zum Home-Bildschirm“),
-ist aber noch in Arbeit; den Stand zeigt [design/implementation.md](design/implementation.md).
+**Release 1.0** (Dezember 2026). Läuft auf iPad und iPhone (quer und hoch) sowie im Desktop-Browser, nach dem
+ersten Laden auch offline. Auf iPad und iPhone in Safari „Teilen → Zum Home-Bildschirm“ wählen, dann startet
+Augur wie eine App. Zwei Farbthemen (Navy, Dunkelgrün), Deutsch und Englisch, drei Gegnerstärken und einstellbare
+Hausregeln.
 
 **Spielen:** <https://peterwazinski.github.io/niceties/augur/>
 
@@ -28,10 +30,13 @@ npm run typecheck             # JSDoc-Typprüfung
 npm run test:e2e              # Playwright, alle Projekte
 ```
 
+Die volle Testsuite läuft bei jedem Push auf GitHub Actions; Ablauf in [CLAUDE.md](CLAUDE.md).
+
 ## Credits
 
 Spielkarten von Adrian Kennard („RevK“), <https://www.me.uk/cards/> (CC0). Zauberer, Narren und
-Kartenrückseite sind eigene Zeichnungen. Einzelheiten: [assets/LICENSES.md](assets/LICENSES.md).
+Kartenrückseite, Bussard und Federn sind eigene Zeichnungen. Schrift Cormorant SC (Catharsis Fonts, SIL Open
+Font License). Einzelheiten: [assets/LICENSES.md](assets/LICENSES.md).
 
 ## Mitwirkende
 

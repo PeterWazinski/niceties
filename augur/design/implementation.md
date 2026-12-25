@@ -1,7 +1,7 @@
 # Augur – Implementationsplan
 
-Setzt [augur-prd.md](augur-prd.md) um; „PRD 3.4“ verweist auf deren Abschnitte. Stand: **2026-12-24,
-Version 5**. Die Phasen 0–13 von Release 1 und die Änderungen von Version 4 sind umgesetzt; ihr Verlauf steht in
+Setzt [augur-prd.md](augur-prd.md) um; „PRD 3.4“ verweist auf deren Abschnitte. Stand: **2026-12-25,
+Release 1.0 (Version 6)**. Die Phasen 0–13 von Release 1 und die Änderungen von Version 4 sind umgesetzt; ihr Verlauf steht in
 der Git-Historie (Commits `Augur: Phase N – …` und `Augur: v4 – …`). Diese Datei zeigt nur noch, was gilt und
 was offen ist.
 
@@ -90,8 +90,10 @@ Playwright-Projekte grün (E2E etwa 8 Minuten).
       neu prüfen
 - [x] **Offline auf dem iPad:** Spiel im Flugmodus funktioniert, Bots spielen normal (Nutzer, 2026-12-25). In
       Playwright-WebKit lädt der Modul-Worker offline nicht; `bot-client.js` rechnet dann im Seiten-Thread
-- [ ] **Abnahme der Screenshots** (Baselines in `tests/e2e/*-snapshots/`) durch den Nutzer
-- [ ] **Release 1.0** nach den Punkten oben: README, `VERSION` erhöhen
+- [x] **Abnahme der Screenshots** (Baselines in `tests/e2e/*-snapshots/`): Layout auf iPhone und iPad vom Nutzer
+      abgenommen (2026-12-25)
+- [x] **Release 1.0:** README, `RELEASE = "1.0"` in `config.js` (Einstellungen zeigen „Augur 1.0 · Version 6“),
+      `VERSION` 6, Tag `augur-1.0`
 
 ## Weiterentwicklung (PRD 9)
 
@@ -127,7 +129,7 @@ Tisch Anfänger / Fortgeschritten / Experte / Fortgeschritten, 400 Partien:
 
 | PRD 10 | Tests |
 |---|---|
-| Volles Spiel offline (3/10/15 Runden) | `pwa.play.spec.js`, `game.play.spec.js`, `phone-landscape.spec.js`; 10/15 Runden: `state.test.js`; echte Geräte: Offen |
+| Volles Spiel offline (3/10/15 Runden) | `pwa.play.spec.js`, `game.play.spec.js`, `phone-landscape.spec.js`; 10/15 Runden: `state.test.js`; echte Geräte: vom Nutzer geprüft (2026-12-25) |
 | Regeln und Einstellungen | `tests/unit/` (Regeln, Zustand, Golden Traces), `game.play.spec.js`, `settings.play.spec.js` |
 | Hilfe-Popup | `rules-text.test.js`, `game.play.spec.js` |
 | H1–H3, H8 | Abschnitt „Bot-Validierung“, Unit-Test des Simulators |
@@ -138,7 +140,7 @@ Tisch Anfänger / Fortgeschritten / Experte / Fortgeschritten, 400 Partien:
 ## Risiken
 
 - **WebKit unter Linux ist nicht Safari:** Masken, Container-Abfragen (`cqw`/`cqh`, ab iOS 16), Schrift-Laden und
-  Safe Areas auf echten Geräten prüfen (Offen).
+  Safe Areas nach größeren Layout-Änderungen wieder auf echten Geräten prüfen.
 - **Rechenzeit:** Der Test „no bot moves while the rules are open…“ wartet auf den Experten-Bot (Zeitlimit 15 s);
   auf langsamen Maschinen knapp. Bei Zeitüberschreitung den Test robuster machen, nicht wiederholen lassen.
 - **Golden Traces** spiegeln die Python-Regeln (nächste Farbkarte bestimmt, automatische Trumpfwahl);

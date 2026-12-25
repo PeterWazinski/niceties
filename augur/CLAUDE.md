@@ -18,11 +18,11 @@ auch hier.
 
 ## Stand (2026-12-24)
 
-Version 5 ist umgesetzt und getestet: Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,
+**Release 1.0** (Version 6, 2026-12-25, Tag `augur-1.0`) ist ausgeliefert: Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,
 offline-fähige PWA) plus iPad hoch überarbeitet, iPhone quer und hoch, Bussard-Gestaltung in beiden Themen. Ausgeliefert
 unter <https://peterwazinski.github.io/niceties/augur/>. Auf iPhone (quer und hoch) und iPad vom
-Nutzer geprüft (2026-12-25). Offline und Bot-Tempo auf dem iPad in Ordnung. **Offen** (implementation.md, „Offen“):
-Abnahme der Screenshots, danach Release 1.0. Gearbeitet wird auf dem
+Nutzer geprüft (2026-12-25). Offline und Bot-Tempo auf dem iPad in Ordnung, Layout abgenommen. Weiter geht es mit
+„Weiterentwicklung“ in implementation.md (Statistik, Bot-Besetzungen, tiefere Suche) und mit „Nach dem Release“. Gearbeitet wird auf dem
 Windows-Laptop in VS Code (`augur.code-workspace`) oder in der Claude-Sandbox; getestet wird auf GitHub Actions.
 
 ## Verbindliche Vorgaben des Nutzers

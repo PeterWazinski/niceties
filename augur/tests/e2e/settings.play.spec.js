@@ -38,7 +38,7 @@ test("the settings are grouped and end with the version", async ({ page }) => {
     ["Hausregeln", "set-dealerRule", "set-wizardLead", "set-headband"],
     ["Bots", "set-level", "set-speed"],
   ]);
-  await expect(page.locator("#settingsDialog .sheet > :last-child")).toHaveText(/^Augur Version \d+$/);
+  await expect(page.locator("#settingsDialog .sheet > :last-child")).toHaveText(/^Augur \d+\.\d+ · Version \d+$/);
 });
 
 test("the language is chosen in the settings only", async ({ page }) => {
