@@ -253,7 +253,7 @@ Tests:
 - [x] Barrierefreiheit: axe in allen Layouts und Dialogen; eine Runde ganz mit der Tastatur, der Fokus geht zur nächsten Frage;
       Statuszeile als Ansage für Screenreader (`role="status"`)
 - [x] Stichzähler in der Voreinstellung aus (Rückmeldung aus Vorschau 3)
-- [x] Screenshot-Baselines für Tisch, Reihenwahl, volle Reihe, Einstellungen und Hilfe in allen Projekten; Layout vom Nutzer auf
+- [x] Screenshot-Baselines für Tisch, Reihenwahl, volle Reihe, Einstellungen und Hilfe in allen Projekten, Bilder durchgesehen; Layout vom Nutzer auf
       iPad und iPhone abgenommen
 - [x] README des Projekts und des Repos mit „Play“-Link, `CLAUDE.md` auf dem neuen Stand, Release 1.0
 - [ ] Name prüfen (PRD 8) – nur nötig vor einer breiteren Veröffentlichung
