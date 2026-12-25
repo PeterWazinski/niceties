@@ -1,7 +1,7 @@
 # Augur
 
-Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots, offline-fähige PWA für iPad
-(Querformat) und Full-HD-Browser. Re-Engineering der Python-App
+Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots, offline-fähige PWA für iPad,
+iPhone und Desktop-Browser. Re-Engineering der Python-App
 [PeterWazinski/Wizard](https://github.com/PeterWazinski/Wizard). Die allgemeinen Arbeitsregeln des Repos
 (Phasen, Kästchen, Test-Gate, Commit nach grünen Tests) stehen in [../CLAUDE.md](../CLAUDE.md) und gelten
 auch hier.
@@ -20,8 +20,9 @@ auch hier.
 
 Version 5 ist umgesetzt und getestet: Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,
 offline-fähige PWA) plus iPad hoch überarbeitet, iPhone quer und hoch, Bussard-Gestaltung in beiden Themen. Ausgeliefert
-unter <https://peterwazinski.github.io/niceties/augur/>. **Offen** (implementation.md, „Offen“): Prüfung auf
-echten Geräten, Leistung auf dem iPad, Abnahme der Screenshots, danach Release 1.0. Gearbeitet wird auf dem
+unter <https://peterwazinski.github.io/niceties/augur/>. Auf dem iPhone (quer und hoch) vom Nutzer
+geprüft. **Offen** (implementation.md, „Offen“): Prüfung und Leistung auf dem iPad, Abnahme der Screenshots,
+danach Release 1.0. Gearbeitet wird auf dem
 Windows-Laptop in VS Code (`augur.code-workspace`) oder in der Claude-Sandbox; getestet wird auf GitHub Actions.
 
 ## Verbindliche Vorgaben des Nutzers
