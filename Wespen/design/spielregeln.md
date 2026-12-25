@@ -97,7 +97,7 @@ gewinnen mehrere.
 - **Nest und Stand:** Nest sind die Stiche im laufenden Durchgang, Stand die aus den Durchgängen davor.
 - **Gelbe Reihe:** Sie ist voll, die nächste Karte nimmt sie.
 - **Stichzähler:** Auf Wunsch zeigt eine Wabe neben jeder Reihe, wie viele Stiche sie kostet. Du schaltest ihn in den Einstellungen ein.
-- **Zu langsam?** Ein Tipp auf den Tisch überspringt den Rest der Runde.
+- **Zu langsam?** Ein Tipp auf die Reihen überspringt den Rest der Runde. Deine Karten sind so lange gesperrt.
 - **Alle Durchgänge:** Ein Tipp auf die Rundenanzeige oben zeigt den ganzen Spielstand.
 
 ## Drei Tipps

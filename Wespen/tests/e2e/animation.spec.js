@@ -63,6 +63,7 @@ test("a tap on the table skips the rest of the turn", async ({ page }) => {
   expect((await stateOf(page)).turn).toBe(2);
   await assertTable(page);
   // The next turn is shown again.
+  await page.waitForTimeout(500);
   await page.locator("#hand button").last().click();
   await expect(page.locator("#flights .flight").first()).toBeAttached({ timeout: 15000 });
 });
@@ -85,6 +86,50 @@ test("the tap that plays a card, or a double tap, skips nothing", async ({ page 
   await page.waitForTimeout(1500);
   expect(await page.evaluate(() => document.querySelector("#app").dataset.ask)).toBe("");
   expect((await stateOf(page)).turn).toBe(1);
+});
+
+test("quick tapping on the hand plays one card and skips nothing", async ({ page }) => {
+  await page.goto(paced(5, "fast"));
+  await question(page);
+  const box = await page.locator("#hand button").nth(7).boundingBox();
+  // Not in the middle of the card: there lies a card also when the hand has moved by half a card.
+  const tap = () => page.mouse.click(box.x + box.width / 4, box.y + box.height / 2);
+  const start = Date.now();
+  // Goes on well into the next turn.
+  let asked = 0;
+  while (asked < 5 && Date.now() - start < 30000) {
+    await tap();
+    await page.waitForTimeout(120);
+    if (await page.evaluate(() => document.querySelector("#app").dataset.ask)) asked++;
+  }
+  expect(asked).toBe(5);
+  expect(Date.now() - start, "the turn is shown in full").toBeGreaterThan(2000);
+  const { turn, hands } = await stateOf(page);
+  expect(turn).toBe(2);
+  expect(hands[0]).toHaveLength(9);
+  // After a short rest a tap counts again.
+  await page.waitForTimeout(600);
+  await question(page);
+  expect((await stateOf(page)).hands[0]).toHaveLength(9);
+  await tap();
+  await expect.poll(async () => (await stateOf(page)).hands[0].length).toBe(8);
+});
+
+test("quick tapping on the rows skips, but chooses no row", async ({ page }) => {
+  await page.goto(paced(5, "slow"));
+  await question(page);
+  const box = await page.locator(".row").nth(1).boundingBox();
+  await page.locator("#hand button").first().click();
+  await page.waitForTimeout(600);
+  for (let i = 0; i < 10; i++) {
+    await page.mouse.click(box.x + 20, box.y + box.height / 2);
+    await page.waitForTimeout(120);
+  }
+  expect(await question(page)).toBe("row");
+  expect((await stateOf(page)).phase).toBe("CHOOSE_ROW");
+  await page.waitForTimeout(600);
+  await page.locator("button.row").nth(1).click();
+  await expect(page.locator("#me")).toContainText("Nest 1");
 });
 
 test("turning the device during an animation leaves a correct table", async ({ page }) => {
