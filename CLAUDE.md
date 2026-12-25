@@ -4,7 +4,15 @@ A collection of small browser games and toys (see [README.md](README.md) for the
 project is a folder with static HTML/CSS/ES modules: **no framework, no build step**. Hosted on
 GitHub Pages. UI language is English. No ads, no tracking, no network requests after the first load.
 
-New web games start from [_template/](_template/TEMPLATE.md) (copy the folder, then `node tools/init.mjs <slug> "<Title>"`).
+New web games start from the template repository `PeterWazinski/template-js-pwa` (private; the only copy of the template, its `TEMPLATE.md` has the details). In the root of niceties:
+
+```
+gh repo clone PeterWazinski/template-js-pwa <slug> -- --depth 1
+rm -rf <slug>/.git
+cd <slug> && node tools/init.mjs <slug> "<Title>"
+```
+
+`init.mjs` writes `.github/workflows/<slug>.yml` and sets the release tag prefix `<slug>-`. Changes to the template go into that repository, not into a project folder.
 
 Projects with their own `CLAUDE.md`: [Sudoku](Sudoku/CLAUDE.md), [Augur](augur/CLAUDE.md) (documents in German), [Wespen](Wespen/CLAUDE.md) (documents in German), [PenroseColors](PenroseColors/color_tool/CLAUDE.md)
 (design state in [PenroseColors/design/CLAUDE.md](PenroseColors/design/CLAUDE.md)). Read them when working in that folder.
