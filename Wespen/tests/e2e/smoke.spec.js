@@ -43,3 +43,34 @@ test("there are no accessibility violations", async ({ page }) => {
     await page.locator(`${sheet} .close`).click();
   }
 });
+
+test("questions and the end of the game have no accessibility violations", async ({ page }) => {
+  test.setTimeout(180000);
+  await page.goto("index.html?test&lang=de&speed=instant");
+  await playOn(page, (asked, state) => asked === "card" && state.turn === 2);
+  await page.reload();
+  await expect(page.locator("#resumeDialog")).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+  await page.locator("#resumeDialog button").first().click();
+  await question(page);
+  await page.keyboard.press("n");
+  expect(await violations(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await playOn(page, (asked) => asked === "game");
+  expect(await violations(page)).toEqual([]);
+});
+
+test("a turn can be played with the keyboard alone, and the status tells what happens", async ({ page }) => {
+  await page.goto(address(5));
+  await question(page);
+  await expect(page.locator("#status")).toHaveAttribute("role", "status");
+  await page.locator("#hand button").first().focus();
+  await page.keyboard.press("Enter");
+  // The first card of this game is too low: the rows take the focus.
+  expect(await question(page)).toBe("row");
+  await expect(page.locator("button.row").first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  expect(await question(page)).toBe("card");
+  await expect(page.locator("#hand button").first()).toBeFocused();
+  expect((await stateOf(page)).turn).toBe(2);
+});

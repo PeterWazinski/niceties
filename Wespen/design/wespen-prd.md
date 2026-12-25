@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel – Product Requirements Document
 
-Stand: **Entwurf 4** · 2026-12-24 · freigegeben, in Umsetzung
+Stand: 2026-12-25 · umgesetzt als Release 1.0 (Version 4)
 
 „6 Wespen sind zu viel“ ist ein Karten-Ablegespiel für den Browser: ein Mensch gegen drei Bots. Alle
 wählen gleichzeitig eine Karte, die Karten wandern der Größe nach an vier Reihen; wer die sechste Karte an eine
@@ -120,7 +120,7 @@ Eigene Beispiele als Vorlage für Unit-Tests. Endkarten der Reihen in Klammern:
 
 | Gruppe | Einstellung | Werte | Voreinstellung |
 |---|---|---|---|
-| Anzeige | Stichzähler | an / aus | an |
+| Anzeige | Stichzähler | an / aus | aus |
 | Bots | Schwierigkeit | Leicht / Mittel / Schwer (4.3) | Mittel |
 | | Tempo | langsam / normal / schnell (5.3) | normal |
 | Allgemein | Sprache | Deutsch / English | Gerätesprache |

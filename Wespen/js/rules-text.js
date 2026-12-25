@@ -194,7 +194,7 @@ export const RULES = {
       "**Nummern 1 bis 4:** die Reihenfolge, in der die Karten angelegt werden.",
       "**Nest und Stand:** Nest sind die Stiche im laufenden Durchgang, Stand die aus den Durchgängen davor.",
       "**Gelbe Reihe:** Sie ist voll, die nächste Karte nimmt sie.",
-      "**Wabe neben der Reihe:** So viele Stiche kostet die Reihe. In den Einstellungen lässt sich das ausschalten.",
+      "**Stichzähler:** Auf Wunsch zeigt eine Wabe neben jeder Reihe, wie viele Stiche sie kostet. Du schaltest ihn in den Einstellungen ein.",
       "**Zu langsam?** Ein Tipp auf den Tisch überspringt den Rest der Runde.",
       "**Alle Durchgänge:** Ein Tipp auf die Rundenanzeige oben zeigt den ganzen Spielstand."
      ]
@@ -407,7 +407,7 @@ export const RULES = {
       "**Numbers 1 to 4:** the order in which the cards are placed.",
       "**Nest and total:** the nest holds the stings of the running round, the total those of the rounds before.",
       "**Yellow row:** it is full, and the next card takes it.",
-      "**Comb beside the row:** what the row costs in stings. You can turn it off in the settings.",
+      "**Sting counter:** if you like, a comb beside every row shows what it costs in stings. You turn it on in the settings.",
       "**Too slow?** A tap on the table skips the rest of the turn.",
       "**All rounds:** a tap on the round display at the top shows the whole score."
      ]

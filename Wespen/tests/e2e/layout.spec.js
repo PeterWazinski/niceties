@@ -107,18 +107,19 @@ test("nest and total of all players are on the screen in every layout", async ({
   }
 });
 
-test("without the sting counter the cards keep their size and move to the middle", async ({ page }, { project }) => {
+test("the sting counter is off at first; with it the cards keep their size and the table fits", async ({ page }, { project }) => {
   await page.goto(address(5));
-  await question(page);
+  await playOn(page, (asked, state) => asked === "card" && state.rows.some((row) => row.length === 5));
   const box = () => page.locator(".row").first().boundingBox();
-  const before = await box();
-  await expect(page.locator(".comb:visible")).toHaveCount(4);
-  await inSettings(page, (sheet) => sheet.getByRole("switch").click());
+  const off = await box();
   await expect(page.locator(".comb:visible")).toHaveCount(0);
-  const after = await box();
-  expect(Math.abs(after.width - before.width)).toBeLessThan(1);
   const area = await page.locator("#rows").boundingBox();
-  expect(Math.abs(after.x + after.width / 2 - (area.x + area.width / 2))).toBeLessThan(2);
+  expect(Math.abs(off.x + off.width / 2 - (area.x + area.width / 2)), "the rows stand in the middle").toBeLessThan(2);
+  await inSettings(page, (sheet) => sheet.getByRole("switch").click());
+  await expect(page.locator(".comb:visible")).toHaveCount(4);
+  expect(Math.abs((await box()).width - off.width)).toBeLessThan(1);
+  await inAllSizes(page, project.name);
+  await inSettings(page, (sheet) => sheet.getByText("English").click());
   await inAllSizes(page, project.name);
 });
 

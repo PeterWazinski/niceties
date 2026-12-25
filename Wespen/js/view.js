@@ -43,6 +43,8 @@ function createPictures() {
  */
 export function createView({ onCard, onRow }) {
   const picture = createPictures();
+  /** The last answer came from the keyboard: then the next question takes the focus. */
+  let byKeyboard = false;
   /** @type {Map<Card, HTMLElement>} */
   const buttons = new Map();
   const rowsHost = /** @type {HTMLElement} */ (byId("rows").firstElementChild);
@@ -50,11 +52,15 @@ export function createView({ onCard, onRow }) {
 
   handHost.addEventListener("click", (event) => {
     const button = /** @type {HTMLElement} */ (event.target).closest("button");
-    if (button) onCard(Number(button.dataset.card));
+    if (!button) return;
+    byKeyboard = event.detail === 0;
+    onCard(Number(button.dataset.card));
   });
   rowsHost.addEventListener("click", (event) => {
     const button = /** @type {HTMLElement} */ (event.target).closest("button");
-    if (button) onRow(Number(button.dataset.row));
+    if (!button) return;
+    byKeyboard = event.detail === 0;
+    onRow(Number(button.dataset.row));
   });
 
   /** The place in the order in which the cards of this turn are placed. @param {GameState} state @param {Card} card */
@@ -166,6 +172,9 @@ export function createView({ onCard, onRow }) {
       hand(state, t, ask === "card");
       scores(state, t);
       byId("app").dataset.ask = ask ?? "";
+      // The card that had the focus is gone or was played: go on with the first possible answer.
+      const host = ask === "row" ? rowsHost : handHost;
+      if (ask && byKeyboard && !host.contains(document.activeElement)) host.querySelector("button")?.focus();
     },
     /** The human has answered: show at once which card was tapped, before anything else moves. @param {"card" | "row"} kind @param {number} value */
     answered(kind, value) {

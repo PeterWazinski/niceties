@@ -1,7 +1,7 @@
 # 6 Wespen sind zu viel
 
 Karten-Ablegespiel für den Browser nach dem Prinzip von „6 nimmt!“: ein Mensch gegen 3 Bots, offline-fähige PWA.
-Umsetzung in Phasen (Stand im Plan); manches ist aus [../augur/](../augur/) übernommen. Die allgemeinen Regeln des Repos
+Release 1.0 ist ausgeliefert, Änderungswünsche stehen im Plan unter „Nach dem Release“; manches ist aus [../augur/](../augur/) übernommen. Die allgemeinen Regeln des Repos
 ([../CLAUDE.md](../CLAUDE.md)) gelten auch hier.
 
 - **Spezifikation:** [design/wespen-prd.md](design/wespen-prd.md) – aktueller Soll-Stand, ohne Entscheidungsgeschichte. Vor

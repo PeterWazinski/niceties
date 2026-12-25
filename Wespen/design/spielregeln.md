@@ -96,7 +96,7 @@ gewinnen mehrere.
 - **Nummern 1 bis 4:** die Reihenfolge, in der die Karten angelegt werden.
 - **Nest und Stand:** Nest sind die Stiche im laufenden Durchgang, Stand die aus den Durchgängen davor.
 - **Gelbe Reihe:** Sie ist voll, die nächste Karte nimmt sie.
-- **Wabe neben der Reihe:** So viele Stiche kostet die Reihe. In den Einstellungen lässt sich das ausschalten.
+- **Stichzähler:** Auf Wunsch zeigt eine Wabe neben jeder Reihe, wie viele Stiche sie kostet. Du schaltest ihn in den Einstellungen ein.
 - **Zu langsam?** Ein Tipp auf den Tisch überspringt den Rest der Runde.
 - **Alle Durchgänge:** Ein Tipp auf die Rundenanzeige oben zeigt den ganzen Spielstand.
 

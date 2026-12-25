@@ -94,7 +94,7 @@ win.
 - **Numbers 1 to 4:** the order in which the cards are placed.
 - **Nest and total:** the nest holds the stings of the running round, the total those of the rounds before.
 - **Yellow row:** it is full, and the next card takes it.
-- **Comb beside the row:** what the row costs in stings. You can turn it off in the settings.
+- **Sting counter:** if you like, a comb beside every row shows what it costs in stings. You turn it on in the settings.
 - **Too slow?** A tap on the table skips the rest of the turn.
 - **All rounds:** a tap on the round display at the top shows the whole score.
 

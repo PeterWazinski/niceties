@@ -32,7 +32,7 @@ export const SETTING_OPTIONS = Object.freeze({
 
 /** @type {Readonly<Settings>} */
 export const DEFAULT_SETTINGS = Object.freeze({
-  counter: true,
+  counter: false,
   level: "medium",
   speed: "normal",
   language: null,
