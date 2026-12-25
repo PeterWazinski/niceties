@@ -2,11 +2,13 @@
  * All dialogs; only one is open at a time. The game asks for the end of a round and of the game itself. Settings,
  * scores and questions may be opened at any time, and the game waits behind them (`idle`).
  */
-/** @import { GameState, Level, Settings } from "./types" */
+/** @import { Card, GameState, Language, Level, RulesBlock, Settings } from "./types" */
 /** @import { TextKey, Translate } from "./i18n.js" */
 import { APP_VERSION, HAND_SIZE, HUMAN, LANGUAGE_OPTIONS, LEVEL_OPTIONS, SPEED_OPTIONS } from "./config.js";
 import { sumStings } from "./cards.js";
-import { playerName } from "./i18n.js";
+import { cardSvg } from "./cardart.js";
+import { cardName, playerName } from "./i18n.js";
+import { RULES } from "./rules-text.js";
 import { ranking } from "./scoring.js";
 import { el } from "./view.js";
 
@@ -31,11 +33,11 @@ export function createDialogs({ t }) {
     });
   }
 
-  /** @param {string} id @param {string} title @param {Node[]} content @param {boolean} holds @param {() => void} escape */
-  function show(id, title, content, holds, escape) {
+  /** @param {string} id @param {string} title @param {Node[]} content @param {boolean} holds @param {() => void} escape @param {Node[]} [beside] stands beside the title */
+  function show(id, title, content, holds, escape, beside = []) {
     close();
     const dialog = /** @type {HTMLDialogElement} */ (el("dialog", { id, "aria-labelledby": `${id}Title` },
-      el("h2", { id: `${id}Title` }, title), ...content));
+      el("header", {}, el("h2", { id: `${id}Title` }, title), ...beside), ...content));
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
       escape();
@@ -73,7 +75,7 @@ export function createDialogs({ t }) {
   function sheet(id, title, content) {
     const button = el("button", { type: "button", class: "icon close", "aria-label": t()("close") }, "✕");
     button.addEventListener("click", close);
-    const dialog = show(id, title, [button, ...content], true, close);
+    const dialog = show(id, title, content, true, close, [button]);
     dialog.classList.add("sheet");
     dialog.addEventListener("click", (event) => {
       if (event.target !== dialog) return;
@@ -82,6 +84,31 @@ export function createDialogs({ t }) {
       if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) close();
     });
     button.focus();
+  }
+
+  /** `**bold**` of the rules text. @param {string} text */
+  const rich = (text) => text.split("**").map((part, i) => (i % 2 ? el("strong", {}, part) : part));
+
+  /** @param {Card} card @param {boolean} [fresh] */
+  function smallCard(card, fresh = false) {
+    return el("img", { class: fresh ? "fresh" : "", src: "data:image/svg+xml," + encodeURIComponent(cardSvg(card, "row")), alt: cardName(card, t()), draggable: "false" });
+  }
+
+  /** @param {RulesBlock} block */
+  function rulesBlock(block) {
+    if (block.type === "p") return el("p", {}, ...rich(block.text));
+    if (block.type === "cards") return el("div", { class: "cards" }, ...block.cards.map((card) => smallCard(card)));
+    if (block.type === "example") {
+      const tr = t();
+      /** The four rows as one picture with a description. @param {Card[][]} rows @param {TextKey} title */
+      const table = (rows, title) => el("div", {}, el("span", { class: "caption" }, tr(title)),
+        el("div", { class: "rows", role: "img", "aria-label": rows.map((cards, i) => tr("rowCards", { row: i + 1, cards: cards.join(", ") })).join("; ") },
+          ...rows.map((cards) => el("div", { class: "cards" }, ...cards.map((card) => smallCard(card, block.played.includes(card)))))));
+      return el("div", { class: "example" }, table(block.before, "before"),
+        el("div", {}, el("span", { class: "caption" }, tr("played")), el("div", { class: "rows" }, ...block.played.map((card) => smallCard(card, true)))),
+        table(block.after, "after"));
+    }
+    return el(block.type, {}, ...block.items.map((item) => el("li", {}, ...rich(item))));
   }
 
   /** @param {GameState} state @param {boolean} places */
@@ -179,5 +206,8 @@ export function createDialogs({ t }) {
     /** @param {GameState} state */
     scores: (state) => sheet("scoresDialog", t()("scoreTitle"), [historyTable(state)]),
     settings: settingsSheet,
+    /** @param {Language} language */
+    rules: (language) => sheet("rulesDialog", t()("rules"), RULES[language].map((section) =>
+      el("section", {}, el("h3", {}, section.title), ...section.blocks.map(rulesBlock)))),
   };
 }

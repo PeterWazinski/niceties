@@ -2,7 +2,7 @@
 /** @import { Language, Level, Pace, Settings, Speed } from "./types" */
 
 /** Same number as VERSION in sw.js (checked by tests/unit/pwa.test.js and tools/check-version.mjs). */
-export const APP_VERSION = "3";
+export const APP_VERSION = "4";
 
 /** Players in release 1. The logic takes the number from the game state, never from here. */
 export const PLAYERS = 4;

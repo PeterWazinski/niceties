@@ -245,6 +245,9 @@ export function createController({ settings, storage, seed, instant = false, aut
     newGame: requestNewGame,
   });
 
+  const openRules = () => dialogs.rules(language());
+
+  document.getElementById("rulesButton")?.addEventListener("click", openRules);
   document.getElementById("settingsButton")?.addEventListener("click", openSettings);
   document.getElementById("progress")?.addEventListener("click", () => dialogs.scores(state));
   // A tap on the table skips the rest of the turn, but not the tap that has just played a card.
@@ -254,7 +257,7 @@ export function createController({ settings, storage, seed, instant = false, aut
   });
   document.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || dialogs.isOpen()) return;
-    const action = { n: requestNewGame, s: openSettings }[event.key.toLowerCase()];
+    const action = { n: requestNewGame, s: openSettings, h: openRules }[event.key.toLowerCase()];
     if (!action) return;
     event.preventDefault();
     action();

@@ -310,7 +310,8 @@ viel“, englisch „6 Wasps Are Too Many“; App-Name und Icon-Text („6 Wespe
 ### 5.8 Hilfe mit den Spielregeln
 
 Regeltext in eigenen Worten, nicht aus der Referenz übernommen, mit eigenen Beispielen (3.7) und kleinen Kartenbildern. Textvorlage
-`design/spielregeln.md` und `design/rules-en.md`, im Spiel als Daten in `js/rules-text.js`. Öffnen über ?-Symbol oder
+`design/spielregeln.md` und `design/rules-en.md`; `npm run build:rules` erzeugt daraus `js/rules-text.js`. Jedes Beispiel zeigt Vorher,
+Gespielt und Nachher und wird im Test mit den Regeln des Spiels nachgerechnet. Öffnen über ?-Symbol oder
 Taste H; das Spiel wartet, solange die Hilfe offen ist.
 
 ## 6. Persistenz

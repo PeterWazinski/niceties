@@ -21,7 +21,8 @@ Umsetzung in Phasen (Stand im Plan); manches ist aus [../augur/](../augur/) übe
   Netzwerkanfragen nach dem ersten Laden.
 - **Logik zuerst:** Spiellogik in Modulen ohne DOM (unter Node testbar); nur View, Eingabe und Speicher fassen
   das DOM an. Aller Zufall über `js/rng.js` mit Seed; E2E-Tests öffnen die Seite mit `?seed=`.
-- **Texte** nur über `js/i18n.js`.
+- **Texte** nur über `js/i18n.js`; Spielregeln in `design/spielregeln.md` und `design/rules-en.md` ändern, danach
+  `npm run build:rules`.
 
 ## Ablauf und Tests
 

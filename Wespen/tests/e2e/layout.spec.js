@@ -125,7 +125,7 @@ test("without the sting counter the cards keep their size and move to the middle
 test("the sheets fit on the screen", async ({ page }) => {
   await page.goto(address(5));
   await playOn(page, (asked, state) => asked === "card" && state.round === 3);
-  for (const [button, sheet] of [["#settingsButton", "#settingsDialog"], ["#progress", "#scoresDialog"]]) {
+  for (const [button, sheet] of [["#settingsButton", "#settingsDialog"], ["#progress", "#scoresDialog"], ["#rulesButton", "#rulesDialog"]]) {
     await page.locator(button).click();
     const { x, y, width, height } = await page.locator(sheet).boundingBox();
     const view = page.viewportSize();

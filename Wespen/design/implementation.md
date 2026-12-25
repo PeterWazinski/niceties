@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel – Implementationsplan
 
-Stand: 2026-12-24 · Phasen 1–7 umgesetzt, Vorschau 3 zur Prüfung beim Nutzer
+Stand: 2026-12-24 · Phasen 1–8 umgesetzt, Vorschau 3 (Stand Phase 7) zur Prüfung beim Nutzer
 
 Setzt [wespen-prd.md](wespen-prd.md) um; „PRD 3.5“ verweist auf deren Abschnitte. Zeigt nur, was gilt und was offen
 ist; der Verlauf steht in Git.
@@ -55,7 +55,7 @@ Es gelten [../../CLAUDE.md](../../CLAUDE.md) und [../CLAUDE.md](../CLAUDE.md), h
 | `js/controller.js` | fragt Mensch und Bots, hält das Tempo | Muster Augur, Ablauf neu |
 | `js/dialogs.js` | alle Dialoge | Grundgerüst Augur |
 | `js/storage.js`, `js/i18n.js`, `js/main.js` | Speicher, Texte, Start | Vorlage, erweitert |
-| `js/rules-text.js` | Regeltext de/en | neu |
+| `js/rules-text.js` | Regeltext de/en, erzeugt von `tools/build-rules.mjs` | neu |
 | `js/bots/` | `bot.js`, `view.js`, `sim.js`, `pimc.js`, `bot-client.js`, `bot.worker.js` | Client und Worker aus Augur, Rest neu |
 
 Ohne DOM und unter Node testbar: alles außer `view`, `animation`, `controller`, `dialogs`, `storage`, `main`.
@@ -236,12 +236,16 @@ Tests:
 
 ### Phase 8 – Hilfe
 
-- [ ] `design/spielregeln.md` und `design/rules-en.md` in eigenen Worten, Durchsicht durch den Nutzer
-- [ ] `js/rules-text.js` und Hilfedialog mit kleinen Kartenbildern und den Beispielen aus PRD 3.7
+- [x] `design/spielregeln.md` und `design/rules-en.md` in eigenen Worten
+- [ ] Regeltexte vom Nutzer durchgesehen
+- [x] `js/rules-text.js`, erzeugt mit `npm run build:rules`; Hilfedialog mit kleinen Kartenbildern und vier Beispielen (Vorher,
+      Gespielt, Nachher)
+- [x] ?-Knopf in der Titelzeile und Taste H; Titel und ✕ aller Blätter bleiben beim Scrollen sichtbar
 
 Tests:
-- [ ] Unit: beide Sprachen haben dieselben Abschnitte; keine Begriffe der Referenz (AMIGO, 6 nimmt, Hornochse)
-- [ ] E2E: Öffnen per Knopf und Taste H, Schließen, Spiel wartet
+- [x] Unit: erzeugte Datei aktuell; beide Sprachen haben dieselben Abschnitte und Beispiele; keine Begriffe der Referenz
+- [x] Unit: jedes Beispiel wird mit `state.js` nachgerechnet, auch die genannten Stiche
+- [x] E2E: Öffnen per Knopf und Taste H, Schließen, Sprache, Spiel wartet, Beispiele nebeneinander, ganzer Text erreichbar
 
 ### Phase 9 – Abschluss und Release 1.0
 

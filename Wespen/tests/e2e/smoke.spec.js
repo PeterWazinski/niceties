@@ -36,7 +36,7 @@ test("there are no accessibility violations", async ({ page }) => {
   expect(await violations(page)).toEqual([]);
   await page.locator("#roundDialog button").click();
   await question(page);
-  for (const [button, sheet] of [["#settingsButton", "#settingsDialog"], ["#progress", "#scoresDialog"]]) {
+  for (const [button, sheet] of [["#settingsButton", "#settingsDialog"], ["#progress", "#scoresDialog"], ["#rulesButton", "#rulesDialog"]]) {
     await page.locator(button).click();
     if (sheet === "#settingsDialog") await page.locator("summary").click();
     expect(await violations(page)).toEqual([]);
