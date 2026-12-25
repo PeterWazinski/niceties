@@ -6,7 +6,7 @@
 /** @import { Translate } from "./view.js" */
 import { allowedBids, headbandBidding } from "./rules.js";
 import { ranking } from "./scoring.js";
-import { APP_VERSION, HUMAN, LEVEL_OPTIONS, ROUND_OPTIONS, SPEED_OPTIONS, SUITS, THEME_OPTIONS, WIZARD_LEAD_OPTIONS } from "./config.js";
+import { APP_VERSION, HUMAN, RELEASE, LEVEL_OPTIONS, ROUND_OPTIONS, SPEED_OPTIONS, SUITS, THEME_OPTIONS, WIZARD_LEAD_OPTIONS } from "./config.js";
 import { LINEUPS } from "./bots/profiles.js";
 import { cardElement, el, playerName, SUIT_SIGNS } from "./view.js";
 import { RULES } from "./rules-text.js";
@@ -291,7 +291,7 @@ export function createDialogs({ t, lang, onResume }) {
         dismiss(dialog);
         actions.newGame();
       })),
-      el("p", { class: "version" }, `Augur Version ${APP_VERSION}`),
+      el("p", { class: "version" }, `Augur ${RELEASE} · Version ${APP_VERSION}`),
     ]);
   }
 
