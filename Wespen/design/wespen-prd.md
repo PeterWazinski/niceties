@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel – Product Requirements Document
 
-Stand: 2026-12-25 · umgesetzt als Release 1.0 (Version 4)
+Stand: 2026-12-25 · umgesetzt als Release 1.0 (Version 5)
 
 „6 Wespen sind zu viel“ ist ein Karten-Ablegespiel für den Browser: ein Mensch gegen drei Bots. Alle
 wählen gleichzeitig eine Karte, die Karten wandern der Größe nach an vier Reihen; wer die sechste Karte an eine
@@ -228,7 +228,9 @@ Tests; ein kurzer geseedeter Unit-Test prüft nur, dass der Simulator läuft.
 | zusätzlich bei voller Reihe | 1,5 s | 0,95 s | 0,45 s |
 
 Eine Runde dauert damit bei „normal“ ohne Reihennahme etwa 6,5 s. Ein Tipp auf den Tisch überspringt den Rest der Runde, hält
-aber an, wenn der Mensch eine Reihe wählen muss; ein Doppeltipp auf eine Handkarte überspringt nichts.
+aber an, wenn der Mensch eine Reihe wählen muss; Tipps auf die Handkarten überspringen nichts.
+Während die Runde läuft, sind die Handkarten gesperrt. Wer dabei schnell weitertippt, spielt auch in der nächsten Runde nicht
+aus Versehen: Eine Karte oder Reihe lässt sich erst wählen, wenn 0,45 s lang kein Tipp ins Leere ging.
 `prefers-reduced-motion` ersetzt Bewegungen durch Ein- und Ausblenden.
 
 ### 5.4 Layout

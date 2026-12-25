@@ -10,8 +10,8 @@ import { deviceLanguage, playerName, translator } from "./i18n.js";
 import { apply, createGame, hasBegun, waitingFor } from "./state.js";
 import { createView } from "./view.js";
 
-/** A tap this soon after the last answer (a double tap) does not skip the animation. */
-const DOUBLE_TAP = 450;
+/** Taps closer together than this (ms) belong together: a double tap, or quick tapping while a turn is shown. */
+const TAP_REST = 450;
 
 /**
  * @param {{ settings: Settings, storage: ReturnType<typeof import("./storage.js").createStorage>, seed: number | null,
@@ -32,6 +32,8 @@ export function createController({ settings, storage, seed, instant = false, aut
   let question = null;
   let status = () => "";
   let answeredAt = -Infinity;
+  /** The last tap on the table that was no answer. */
+  let idleTapAt = -Infinity;
   const pace = () => (instant ? INSTANT : PACES[settings.speed]);
 
   const view = createView({
@@ -250,10 +252,20 @@ export function createController({ settings, storage, seed, instant = false, aut
   document.getElementById("rulesButton")?.addEventListener("click", openRules);
   document.getElementById("settingsButton")?.addEventListener("click", openSettings);
   document.getElementById("progress")?.addEventListener("click", () => dialogs.scores(state));
-  // A tap on the table skips the rest of the turn, but not the tap that has just played a card.
-  document.getElementById("app")?.addEventListener("click", (event) => {
-    if (question || /** @type {HTMLElement} */ (event.target).closest("nav, #progress")) return;
-    if (performance.now() - answeredAt > DOUBLE_TAP) animator.skip();
+  const table = /** @type {HTMLElement} */ (document.getElementById("app"));
+  const onTable = (/** @type {Event} */ event) => !(/** @type {HTMLElement} */ (event.target).closest("nav, #progress"));
+  // Someone who goes on tapping while the turn is shown does not mean the next question: taps count again after a short rest.
+  table.addEventListener("click", (event) => {
+    if (!onTable(event)) return;
+    const now = performance.now();
+    if (question && now - idleTapAt >= TAP_REST) return;
+    idleTapAt = now;
+    if (question) event.stopPropagation();
+  }, { capture: true });
+  // A tap on the table skips the rest of the turn, but not one on the hand, nor the tap that has just answered.
+  table.addEventListener("click", (event) => {
+    if (question || !onTable(event) || /** @type {HTMLElement} */ (event.target).closest("#hand")) return;
+    if (performance.now() - answeredAt > TAP_REST) animator.skip();
   });
   document.addEventListener("keydown", (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || dialogs.isOpen()) return;

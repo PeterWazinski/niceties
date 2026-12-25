@@ -17,6 +17,8 @@ test("settings and rules look as approved", async ({ page }) => {
   await page.goto(address(5));
   await question(page);
   await page.locator("#settingsButton").click();
+  // The picture must not change with every release.
+  await page.locator(".version").evaluate((element) => { element.textContent = "Version"; });
   await expect(page).toHaveScreenshot("settings.png");
   await page.locator("#settingsDialog .close").click();
   await page.locator("#rulesButton").click();

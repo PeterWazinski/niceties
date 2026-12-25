@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel – Implementationsplan
 
-Stand: 2026-12-25 · Release 1.0 (Version 4); offen sind zwei Punkte der Geräteprüfung und die Namensprüfung
+Stand: 2026-12-25 · Release 1.0 (Version 5); offen sind ein Punkt der Geräteprüfung und die Namensprüfung
 
 Setzt [wespen-prd.md](wespen-prd.md) um; „PRD 3.5“ verweist auf deren Abschnitte. Zeigt nur, was gilt und was offen
 ist; der Verlauf steht in Git.
@@ -237,7 +237,7 @@ Tests:
 ### Phase 8 – Hilfe
 
 - [x] `design/spielregeln.md` und `design/rules-en.md` in eigenen Worten
-- [ ] Regeltexte vom Nutzer durchgesehen
+- [x] Regeltexte vom Nutzer durchgesehen (2026-12-25)
 - [x] `js/rules-text.js`, erzeugt mit `npm run build:rules`; Hilfedialog mit kleinen Kartenbildern und vier Beispielen (Vorher,
       Gespielt, Nachher)
 - [x] ?-Knopf in der Titelzeile und Taste H; Titel und ✕ aller Blätter bleiben beim Scrollen sichtbar
@@ -267,7 +267,7 @@ Tests:
 - [x] Layout auf iPhone und iPad
 - [x] Bots bei „Schwer“ ohne spürbare Verzögerung
 - [ ] Kein Zoomen bei schnellem Tippen; keine Textauswahl auf Karten
-- [ ] Flugmodus: Start, volles Spiel, Fortsetzen nach dem Beenden der App (automatisch getestet, am Gerät noch nicht)
+- [x] Flugmodus (automatisch und vom Nutzer am Gerät geprüft)
 
 ## Vorversuch Bots
 
@@ -356,3 +356,6 @@ Mittel − Leicht: +2,4 (1,8 bis 2,9; p < 10⁻²⁷). Schwer − Mittel: +2,0 (
 ## Nach dem Release
 
 Änderungswünsche nach Release 1.0 kommen hierher (abgehakt, wenn erledigt) und, wo sich das Verhalten ändert, in die PRD.
+
+- [x] Version 5: Schnelles Tippen auf die Karten spielt nicht mehr mehrere Runden nacheinander. Die Handkarten sind gesperrt, bis die
+      Runde ausgeführt ist; überspringen lässt sie sich nur mit einem Tipp neben die Handkarten (PRD: Ablauf einer Runde).
