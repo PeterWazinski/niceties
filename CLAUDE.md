@@ -68,7 +68,10 @@ tooling for (e.g. no workflow) are done by hand or left out, and the final repor
    screenshot baselines: look at the images, then one more run that compares against them.
 7. **Deliver:** `git merge --no-ff` into `main`, push, wait for the quick checks and GitHub Pages.
 8. **Look at the live page:** it loads, shows the new version and can be played.
-9. **Report:** what changed, what stays open, what the user should check on the devices.
+9. **Release tag** (for a numbered release such as 1.0): an annotated tag on the merge commit in `main`,
+   named after the project folder in lower case, e.g. `git tag -a augur-1.0 <commit> -m "Augur release 1.0"`,
+   then `git push origin augur-1.0`; delete the merged release branch on GitHub (`git push origin --delete <branch>`).
+10. **Report:** what changed, what stays open, what the user should check on the devices.
 
 ## Things that bite
 
