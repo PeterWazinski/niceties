@@ -161,3 +161,31 @@ Wenn die Sprache in der Settings page festgelegt wird, braucht es den switcher b
 Wie hoch schätzt du den Aufwand auch eine Version für das Iphone zu erstellen? 
 Kann man einfach das ipad hochformat übernehmen?
 
+for i in $(seq 1 18); do v=$(curl -s "https://peterwazinski.github.io/niceties/augur/sw.js?t=$i"
+ | grep -o 'VERSION = "[0-9]*"'); [ "$v" = 'VERSION = "3"' ] && break; sleep 10; done; echo "$v"
+
+ The worker reads only one parameter: **`v`**. `t` isn't supported; it has no effect.
+
+```js
+const CACHE = "augur-v" + (new URL(self.location.href).searchParams.get("v") || VERSION);
+```
+
+- **`sw.js?v=99`** names the cache `augur-v99` instead of `augur-v3`. It exists only for the update test. The app itself registers plain `sw.js` in [main.js](js/main.js), so `VERSION` applies.
+- **`sw.js?t=1`** was my own cache-buster: I added a changing number to the `curl` check so that I wouldn't get a stale copy of the file while waiting for GitHub Pages. It only downloaded the file as text and didn't run a worker.
+
+**Requests from the page** are a separate matter: the worker drops their query string when looking in the cache, so `index.html?seed=5` and `index.html` share one cached entry.
+
+The parameters of the **page**, which [main.js](js/main.js) reads, are these:
+
+| Parameter | Values |
+|---|---|
+| `rounds` | `3`, `10`, `15` |
+| `level` (opponents) | `beginner`, `intermediate`, `expert` (easy, medium, hard) |
+| `dealerRule`, `headband` | `on`, `off` |
+| `wizardLead` | `nextSuit`, `free` |
+| `speed` | `slow`, `normal`, `fast`, `instant` (tests) |
+| `theme` | `navy`, `darkgreen` |
+| `lang` | `de`, `en` |
+| `seed` | a number; starts that deal instead of the stored game |
+| `auto` | `1`: a bot plays for you (tests) |
+
