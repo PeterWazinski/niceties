@@ -1,7 +1,7 @@
 # 6 Wespen sind zu viel
 
 Karten-Ablegespiel für den Browser nach dem Prinzip von „6 nimmt!“: ein Mensch gegen 3 Bots, offline-fähige PWA.
-Umsetzung in Phasen (Stand im Plan); manches ist aus [../augur/](../augur/) übernommen. Die allgemeinen Regeln des Repos
+Release 1.0 ist ausgeliefert, Änderungswünsche stehen im Plan unter „Nach dem Release“; manches ist aus [../augur/](../augur/) übernommen. Die allgemeinen Regeln des Repos
 ([../CLAUDE.md](../CLAUDE.md)) gelten auch hier.
 
 - **Spezifikation:** [design/wespen-prd.md](design/wespen-prd.md) – aktueller Soll-Stand, ohne Entscheidungsgeschichte. Vor
@@ -21,7 +21,8 @@ Umsetzung in Phasen (Stand im Plan); manches ist aus [../augur/](../augur/) übe
   Netzwerkanfragen nach dem ersten Laden.
 - **Logik zuerst:** Spiellogik in Modulen ohne DOM (unter Node testbar); nur View, Eingabe und Speicher fassen
   das DOM an. Aller Zufall über `js/rng.js` mit Seed; E2E-Tests öffnen die Seite mit `?seed=`.
-- **Texte** nur über `js/i18n.js`.
+- **Texte** nur über `js/i18n.js`; Spielregeln in `design/spielregeln.md` und `design/rules-en.md` ändern, danach
+  `npm run build:rules`.
 
 ## Ablauf und Tests
 

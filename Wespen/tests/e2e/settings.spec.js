@@ -3,7 +3,7 @@ import { address, inSettings, playOn, question, stateOf } from "./helpers.js";
 
 /** Without a seed, so that the stored game and settings count. */
 const OPEN = "index.html?test&speed=instant";
-const german = { counter: true, level: "medium", speed: "normal", language: "de" };
+const german = { counter: false, level: "medium", speed: "normal", language: "de" };
 const stored = (page, key) => page.evaluate((name) => JSON.parse(localStorage.getItem(`wespen.${name}`)), key);
 
 /** Puts something into the storage before the app starts. */
@@ -24,14 +24,14 @@ test("language, pace and counter change at once and stay after a reload", async 
     // The sheet itself speaks the new language and still has all values.
     await expect(sheet.locator("h2")).toHaveText("Settings");
     await expect(sheet.getByLabel("Fast")).toBeChecked();
-    await expect(sheet.getByRole("switch")).not.toBeChecked();
+    await expect(sheet.getByRole("switch")).toBeChecked();
   });
   await expect(page.locator("#status")).toHaveText("Choose a card");
   await expect(page).toHaveTitle("6 Wasps Are Too Many");
-  expect(await stored(page, "settings")).toEqual({ counter: false, level: "medium", speed: "fast", language: "en" });
+  expect(await stored(page, "settings")).toEqual({ counter: true, level: "medium", speed: "fast", language: "en" });
   await page.goto("index.html?test");
   await expect(page.locator("#status")).toHaveText("Choose a card");
-  await expect(page.locator(".comb:visible")).toHaveCount(0);
+  await expect(page.locator(".comb:visible")).toHaveCount(4);
 });
 
 test("the pace of the settings is used", async ({ page }) => {

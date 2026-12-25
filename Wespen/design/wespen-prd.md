@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel – Product Requirements Document
 
-Stand: **Entwurf 4** · 2026-12-24 · freigegeben, in Umsetzung
+Stand: 2026-12-25 · umgesetzt als Release 1.0 (Version 4)
 
 „6 Wespen sind zu viel“ ist ein Karten-Ablegespiel für den Browser: ein Mensch gegen drei Bots. Alle
 wählen gleichzeitig eine Karte, die Karten wandern der Größe nach an vier Reihen; wer die sechste Karte an eine
@@ -120,7 +120,7 @@ Eigene Beispiele als Vorlage für Unit-Tests. Endkarten der Reihen in Klammern:
 
 | Gruppe | Einstellung | Werte | Voreinstellung |
 |---|---|---|---|
-| Anzeige | Stichzähler | an / aus | an |
+| Anzeige | Stichzähler | an / aus | aus |
 | Bots | Schwierigkeit | Leicht / Mittel / Schwer (4.3) | Mittel |
 | | Tempo | langsam / normal / schnell (5.3) | normal |
 | Allgemein | Sprache | Deutsch / English | Gerätesprache |
@@ -310,7 +310,8 @@ viel“, englisch „6 Wasps Are Too Many“; App-Name und Icon-Text („6 Wespe
 ### 5.8 Hilfe mit den Spielregeln
 
 Regeltext in eigenen Worten, nicht aus der Referenz übernommen, mit eigenen Beispielen (3.7) und kleinen Kartenbildern. Textvorlage
-`design/spielregeln.md` und `design/rules-en.md`, im Spiel als Daten in `js/rules-text.js`. Öffnen über ?-Symbol oder
+`design/spielregeln.md` und `design/rules-en.md`; `npm run build:rules` erzeugt daraus `js/rules-text.js`. Jedes Beispiel zeigt Vorher,
+Gespielt und Nachher und wird im Test mit den Regeln des Spiels nachgerechnet. Öffnen über ?-Symbol oder
 Taste H; das Spiel wartet, solange die Hilfe offen ist.
 
 ## 6. Persistenz

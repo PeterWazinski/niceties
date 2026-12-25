@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit -p jsconfig.json",
     "check:version": "node tools/check-version.mjs",
     "test:e2e": "playwright test",
+    "build:rules": "node tools/build-rules.mjs",
     "bot-eval": "node tools/bot-eval.mjs",
     "test:all": "npm test && npm run typecheck && npm run test:e2e"
   },

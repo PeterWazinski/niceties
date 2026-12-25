@@ -103,3 +103,15 @@ export interface BotView {
   nests: Card[][];
   totals: number[];
 }
+
+/** The rules as shown in the help; `**bold**` is the only markup in texts. */
+export type RulesBlock =
+  | { type: "p"; text: string }
+  | { type: "ul" | "ol"; items: string[] }
+  | { type: "cards"; cards: Card[] }
+  /** `row`: the row chosen for a card that is too low, or null */
+  | { type: "example"; before: Card[][]; played: Card[]; row: number | null; after: Card[][] };
+export interface RulesSection {
+  title: string;
+  blocks: RulesBlock[];
+}

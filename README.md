@@ -9,7 +9,7 @@ GitHub Pages. The live versions are served from
 |---|---|---|
 | [Sudoku](Sudoku/) | An ad-free Sudoku with three levels (Beginner, Expert, Master), symmetric puzzles generated on the device, notes by long press, hints, colour schemes, and confetti when you win. No timer, no score. Works offline once loaded, and can be added to the iPhone/iPad Home Screen. | [Play](https://peterwazinski.github.io/niceties/Sudoku/) |
 | [Augur](augur/) | A trick-taking game with predictions against three bots (German and English, made for iPad in landscape and desktop). Works offline once loaded and can be added to the Home Screen. | [Play](https://peterwazinski.github.io/niceties/augur/) |
-| [6 Wespen sind zu viel](Wespen/) | In development: a card-shedding game against three bots. Everyone plays a card at the same time, and whoever adds the sixth card to a row takes it. | – |
+| [6 Wespen sind zu viel](Wespen/) | A card-shedding game against three bots: everyone plays a card at the same time, and whoever adds the sixth card to a row takes it (German and English, iPhone, iPad and desktop). Works offline once loaded and can be added to the Home Screen. | [Play](https://peterwazinski.github.io/niceties/Wespen/) |
 | [PenroseColors](PenroseColors/) | Work in progress: a tool that draws Penrose P3 tilings (thick and thin rhombs) and colours them with gradients from a plane through the HSL colour cone, with a shuffle-and-swap playground; the basis of a later colour-sorting puzzle. Start it with `PenroseColors/start.cmd`. | – |
 | [untangleMe](untangleMe/) | A planar-graph puzzle: the vertices of a scrambled graph are dragged until no two edges cross. Four size presets, a slider for 6–30 vertices, shareable puzzle links, and two themes. | [Play](https://peterwazinski.github.io/niceties/untangleMe/) |
 | [ColorSudoku](ColorSudoku/) | Generates three random, complete Sudokus that never share a digit at the same position and draws them nested into one colourful pattern. Inspired by nested colouring patterns. | [Open](https://peterwazinski.github.io/niceties/ColorSudoku/) |
@@ -45,6 +45,6 @@ ColorSudoku/     pattern generator
 AmmanBeenker/    tiling
 HealthInvaders/  arcade game
 augur/           trick-taking card game vs. three bots (in development: design/augur-prd.md, design/implementation.md)
-Wespen/          card game vs. three bots (in development: design/wespen-prd.md)
+Wespen/          card game vs. three bots (design/wespen-prd.md, design/implementation.md)
 scribble.txt     personal notes
 ```

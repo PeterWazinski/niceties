@@ -521,14 +521,105 @@ dialog p {
   line-height: 1.45;
 }
 
-.sheet h2 {
-  padding-right: 3.2rem;
+/* Title and ✕ stay in sight while the sheet scrolls. */
+.sheet {
+  padding-top: 0;
 }
 
-.close {
-  position: absolute;
-  top: .8rem;
-  right: .8rem;
+.sheet header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0 -1.4rem;
+  padding: .8rem .8rem .5rem 1.4rem;
+  background: var(--panel);
+}
+
+.sheet h2 {
+  margin: 0;
+}
+
+/* Rules */
+#rulesDialog {
+  width: min(42rem, calc(100vw - 2rem));
+}
+
+#rulesDialog section {
+  margin-top: 1.2rem;
+}
+
+#rulesDialog h3 {
+  margin: 0 0 .35rem;
+  font-size: 1.12rem;
+  color: var(--status);
+}
+
+#rulesDialog p, #rulesDialog li {
+  line-height: 1.5;
+}
+
+#rulesDialog p + p {
+  margin-top: .6rem;
+}
+
+#rulesDialog ul, #rulesDialog ol {
+  margin: .5rem 0;
+  padding-left: 1.4rem;
+}
+
+#rulesDialog li {
+  margin-bottom: .25rem;
+}
+
+#rulesDialog .cards {
+  display: flex;
+  gap: 3px;
+}
+
+#rulesDialog section > .cards {
+  gap: .5rem;
+  margin: .7rem 0;
+}
+
+#rulesDialog img {
+  width: 34px;
+  height: auto;
+  border-radius: 9%;
+}
+
+#rulesDialog section > .cards img {
+  width: 54px;
+}
+
+#rulesDialog .fresh {
+  box-shadow: 0 0 0 2px var(--action);
+}
+
+.example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: .6rem 1.4rem;
+  margin: .7rem 0;
+  padding: .7rem .8rem;
+  border-radius: .75rem;
+  background: var(--bg);
+}
+
+.example .rows {
+  display: grid;
+  gap: 5px;
+}
+
+.caption {
+  display: block;
+  margin-bottom: .35rem;
+  font-size: max(.82rem, 11px);
+  color: var(--muted);
 }
 
 fieldset {
@@ -994,7 +1085,7 @@ dialog .version {
 
 /* On iPhones the sheets come from below and may scroll. */
 @media (max-width: 699px), (max-height: 499px) {
-  .sheet {
+  .sheet, #rulesDialog {
     width: 100%;
     max-width: 34rem;
     max-height: 94%;
@@ -1002,6 +1093,15 @@ dialog .version {
     border-radius: 1.25rem 1.25rem 0 0;
     padding-bottom: max(1.2rem, env(safe-area-inset-bottom));
     overscroll-behavior: contain;
+  }
+
+  /* Before, played and after stay side by side. */
+  .example {
+    gap: .6rem .85rem;
+  }
+
+  #rulesDialog .example img {
+    width: 30px;
   }
 }
 

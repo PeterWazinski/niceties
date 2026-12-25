@@ -15,7 +15,7 @@ test("settings are saved and loaded", () => {
   const backend = memory();
   const storage = createStorage(() => backend);
   assert.deepEqual(storage.loadSettings(), { ...DEFAULT_SETTINGS });
-  const mine = { counter: false, level: "hard", speed: "slow", language: "en" };
+  const mine = { counter: true, level: "hard", speed: "slow", language: "en" };
   storage.saveSettings(mine);
   assert.deepEqual(storage.loadSettings(), mine);
 });

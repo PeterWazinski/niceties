@@ -1,6 +1,6 @@
 # 6 Wespen sind zu viel – Implementationsplan
 
-Stand: 2026-12-24 · Phasen 1–7 umgesetzt, Vorschau 3 zur Prüfung beim Nutzer
+Stand: 2026-12-25 · Release 1.0 (Version 4); offen sind zwei Punkte der Geräteprüfung und die Namensprüfung
 
 Setzt [wespen-prd.md](wespen-prd.md) um; „PRD 3.5“ verweist auf deren Abschnitte. Zeigt nur, was gilt und was offen
 ist; der Verlauf steht in Git.
@@ -55,7 +55,7 @@ Es gelten [../../CLAUDE.md](../../CLAUDE.md) und [../CLAUDE.md](../CLAUDE.md), h
 | `js/controller.js` | fragt Mensch und Bots, hält das Tempo | Muster Augur, Ablauf neu |
 | `js/dialogs.js` | alle Dialoge | Grundgerüst Augur |
 | `js/storage.js`, `js/i18n.js`, `js/main.js` | Speicher, Texte, Start | Vorlage, erweitert |
-| `js/rules-text.js` | Regeltext de/en | neu |
+| `js/rules-text.js` | Regeltext de/en, erzeugt von `tools/build-rules.mjs` | neu |
 | `js/bots/` | `bot.js`, `view.js`, `sim.js`, `pimc.js`, `bot-client.js`, `bot.worker.js` | Client und Worker aus Augur, Rest neu |
 
 Ohne DOM und unter Node testbar: alles außer `view`, `animation`, `controller`, `dialogs`, `storage`, `main`.
@@ -225,7 +225,7 @@ Tests:
 - [x] `tools/bot-eval.mjs`: Simulator, feste Seeds, Plätze rotiert, CSV
 - [x] H1 und H2 gemessen, Ergebnis unter „Bot-Validierung“; die Startwerte bleiben
 - [x] **Vorschau 3** nach `main` ausgeliefert
-- [ ] Vorschau 3 vom Nutzer geprüft: alle drei Schwierigkeiten gespielt
+- [x] Vorschau 3 vom Nutzer geprüft: Layout und Tempo der Bots in Ordnung
 
 Tests:
 - [x] Unit: `sim.js` liefert in 1000 zufälligen Durchgängen dieselben Stiche wie `state.js`
@@ -236,32 +236,38 @@ Tests:
 
 ### Phase 8 – Hilfe
 
-- [ ] `design/spielregeln.md` und `design/rules-en.md` in eigenen Worten, Durchsicht durch den Nutzer
-- [ ] `js/rules-text.js` und Hilfedialog mit kleinen Kartenbildern und den Beispielen aus PRD 3.7
+- [x] `design/spielregeln.md` und `design/rules-en.md` in eigenen Worten
+- [ ] Regeltexte vom Nutzer durchgesehen
+- [x] `js/rules-text.js`, erzeugt mit `npm run build:rules`; Hilfedialog mit kleinen Kartenbildern und vier Beispielen (Vorher,
+      Gespielt, Nachher)
+- [x] ?-Knopf in der Titelzeile und Taste H; Titel und ✕ aller Blätter bleiben beim Scrollen sichtbar
 
 Tests:
-- [ ] Unit: beide Sprachen haben dieselben Abschnitte; keine Begriffe der Referenz (AMIGO, 6 nimmt, Hornochse)
-- [ ] E2E: Öffnen per Knopf und Taste H, Schließen, Spiel wartet
+- [x] Unit: erzeugte Datei aktuell; beide Sprachen haben dieselben Abschnitte und Beispiele; keine Begriffe der Referenz
+- [x] Unit: jedes Beispiel wird mit `state.js` nachgerechnet, auch die genannten Stiche
+- [x] E2E: Öffnen per Knopf und Taste H, Schließen, Sprache, Spiel wartet, Beispiele nebeneinander, ganzer Text erreichbar
 
 ### Phase 9 – Abschluss und Release 1.0
 
-- [ ] Offline-Betrieb: ganzes Spiel ohne Netz; Update über `VERSION`
-- [ ] Barrierefreiheit: axe in allen Layouts und Dialogen, Tastaturbedienung, Ansage der Ereignisse für Screenreader
-- [ ] Screenshot-Baselines erzeugt und vom Nutzer abgenommen
-- [ ] Prüfliste auf echten Geräten (unten) abgearbeitet
-- [ ] Name geprüft (PRD 8), falls eine breitere Veröffentlichung geplant ist
-- [ ] README des Projekts und des Repos mit „Play“-Link, `CLAUDE.md` auf den neuen Stand, Release 1.0
+- [x] Offline-Betrieb: ganzes Spiel ohne Netz; Update über `VERSION`
+- [x] Barrierefreiheit: axe in allen Layouts und Dialogen; eine Runde ganz mit der Tastatur, der Fokus geht zur nächsten Frage;
+      Statuszeile als Ansage für Screenreader (`role="status"`)
+- [x] Stichzähler in der Voreinstellung aus (Rückmeldung aus Vorschau 3)
+- [x] Screenshot-Baselines für Tisch, Reihenwahl, volle Reihe, Einstellungen und Hilfe in allen Projekten, Bilder durchgesehen; Layout vom Nutzer auf
+      iPad und iPhone abgenommen
+- [x] README des Projekts und des Repos mit „Play“-Link, `CLAUDE.md` auf dem neuen Stand, Release 1.0
+- [ ] Name prüfen (PRD 8) – nur nötig vor einer breiteren Veröffentlichung
 
 Tests:
-- [ ] E2E alle Projekte: volles Spiel offline, keine Netzwerkanfrage nach dem ersten Laden, axe ohne Verstöße
+- [x] E2E alle Projekte: volles Spiel offline, keine Netzwerkanfrage nach dem ersten Laden, axe ohne Verstöße
 
-**Prüfliste echte Geräte** (iPhone 13 und iPad, je Safari und Homescreen-App, hoch und quer):
+**Prüfliste echte Geräte** (iPhone 13 und iPad Air 4; vom Nutzer am 2026-12-25 mit Vorschau 3 geprüft, soweit abgehakt):
 
-- [ ] iPad-App: Titelzeile frei unter der Statusleiste (25 px), Uhrzeit lesbar
-- [ ] Layout ohne Scrollen und ohne Überdeckung durch Notch oder Home-Balken; iPhone 13 quer in Safari zuerst
-- [ ] Animationen flüssig, auch während die Bots rechnen; Bots bei „Schwer“ unter 0,5 s
+- [x] iPad-App: Titelzeile frei unter der Statusleiste (25 px)
+- [x] Layout auf iPhone und iPad
+- [x] Bots bei „Schwer“ ohne spürbare Verzögerung
 - [ ] Kein Zoomen bei schnellem Tippen; keine Textauswahl auf Karten
-- [ ] Flugmodus: Start, volles Spiel, Fortsetzen nach dem Beenden der App
+- [ ] Flugmodus: Start, volles Spiel, Fortsetzen nach dem Beenden der App (automatisch getestet, am Gerät noch nicht)
 
 ## Vorversuch Bots
 
@@ -315,8 +321,8 @@ Mittel − Leicht: +2,4 (1,8 bis 2,9; p < 10⁻²⁷). Schwer − Mittel: +2,0 (
 
 - Die Streuung je Durchgang ist groß (Standardabweichung etwa 7–9 Stiche): In einem einzelnen Durchgang entscheidet oft das
   Kartenglück, der Unterschied zeigt sich über ganze Spiele.
-- Offen ist, wie stark ein Mensch im Vergleich zum Testspieler ist (Vorschau 3).
-- Rechenzeit auf iPad und iPhone: noch nicht gemessen (Prüfliste Phase 9).
+- Offen ist, wie stark ein Mensch im Vergleich zum Testspieler ist.
+- Rechenzeit auf iPad Air 4 und iPhone 13: bei „Schwer“ keine spürbare Verzögerung (Nutzer, 2026-12-25; nicht gemessen).
 - **Erneut messen** nach jeder Änderung an `sim.js`, `pimc.js` oder `SIMULATIONS`:
   `npm run bot-eval -- --bots easy,medium,hard,random --rounds 3000 --seed 1000` und
   `npm run bot-eval -- --bots estimate,hard,hard,hard --rounds 3000 --seed 1000` (ebenso mit `medium` und `easy`).

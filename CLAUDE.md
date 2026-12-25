@@ -4,7 +4,7 @@ A collection of small browser games and toys (see [README.md](README.md) for the
 project is a folder with static HTML/CSS/ES modules: **no framework, no build step**. Hosted on
 GitHub Pages. UI language is English. No ads, no tracking, no network requests after the first load.
 
-Projects with their own `CLAUDE.md`: [Sudoku](Sudoku/CLAUDE.md), [Augur](augur/CLAUDE.md) (in development, documents in German), [Wespen](Wespen/CLAUDE.md) (in development, documents in German), [PenroseColors](PenroseColors/color_tool/CLAUDE.md)
+Projects with their own `CLAUDE.md`: [Sudoku](Sudoku/CLAUDE.md), [Augur](augur/CLAUDE.md) (in development, documents in German), [Wespen](Wespen/CLAUDE.md) (documents in German), [PenroseColors](PenroseColors/color_tool/CLAUDE.md)
 (design state in [PenroseColors/design/CLAUDE.md](PenroseColors/design/CLAUDE.md)). Read them when working in that folder.
 `Sudoku` and `untangleMe` have automated tests; the others are single pages.
 
@@ -45,6 +45,26 @@ project that has such a plan.
    reproducible; e2e tests open the page with a fixed `?seed=`.
 8. **Keep it simple:** no new dependencies without a reason (dev dependency: `@playwright/test`,
    `@axe-core/playwright`). Match the style of the surrounding code.
+
+## Release checklist
+
+"Release" (or "final tests, docs, push") means all of this, in this order. Steps that a project has no
+tooling for (e.g. no workflow) are done by hand or left out, and the final report says so.
+
+1. **Scope:** the open wishes from the last review are in; open boxes in `implementation.md` are done or
+   carry a note why not.
+2. **Version:** `VERSION` in `sw.js` (and `APP_VERSION`, if the project has it) is higher than on `main`.
+3. **Tests that belong to a release:** a whole game offline, no network request after the first load, axe in
+   every layout and dialog, one turn with the keyboard alone, both languages, a changed default setting.
+4. **Docs, in the same commit:** PRD (current behaviour, defaults), `implementation.md` (boxes, status line),
+   rules/help text in the app, project `README.md`, project `CLAUDE.md`, the row in the root `README.md`
+   (Play link). Tick only what was tested or what the user confirmed; device checks nobody did stay open.
+5. **All tests green** locally, read the summary line ("failed", "flaky", "skipped"), not only the exit code.
+6. **Commit and push the branch**, wait for the green GitHub run (WebKit runs only there). New or changed
+   screenshot baselines: look at the images, then one more run that compares against them.
+7. **Deliver:** `git merge --no-ff` into `main`, push, wait for the quick checks and GitHub Pages.
+8. **Look at the live page:** it loads, shows the new version and can be played.
+9. **Report:** what changed, what stays open, what the user should check on the devices.
 
 ## Things that bite
 
