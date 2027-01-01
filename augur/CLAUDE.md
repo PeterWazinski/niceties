@@ -18,12 +18,12 @@ auch hier.
 
 ## Stand (2027-01-01)
 
-**Version 8** (2027-01-01): große Eckzeichen auf dem iPhone (Trumpf, Handkarten, Stich), im iPad-Hochformat beim
+**Release 1.2** (Version 9, 2027-01-01, Tag `augur-1.2`) ist ausgeliefert. Neu gegenüber 1.1: große Eckzeichen auf dem iPhone (Trumpf, Handkarten, Stich), im iPad-Hochformat beim
 Trumpf; neues Ansagefenster wie am Tisch; Knopf „Neues Spiel“ in der Titelzeile; Pokale am Spielende; Bots rechnen
-in der Seite, falls der Worker nicht anläuft. Auf dem iPhone vom Nutzer angesehen. `RELEASE` bleibt 1.1.
+in der Seite, falls der Worker nicht anläuft. Auf dem iPhone vom Nutzer angesehen.
 
 **Release 1.1** (Version 7, 2026-12-27: Bussard auch auf Kartenrückseite und App-Icon; davor Release 1.0,
-Version 6, 2026-12-25, Tag `augur-1.0`) ist ausgeliefert: Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,
+Version 6, 2026-12-25, Tag `augur-1.0`): Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,
 offline-fähige PWA) plus iPad hoch überarbeitet, iPhone quer und hoch, Bussard-Gestaltung in beiden Themen. Ausgeliefert
 unter <https://peterwazinski.github.io/niceties/augur/>. Auf iPhone (quer und hoch) und iPad vom
 Nutzer geprüft (2026-12-25). Offline und Bot-Tempo auf dem iPad in Ordnung, Layout abgenommen. Weiter geht es mit
@@ -153,6 +153,16 @@ npm run bot-eval -- --help                 # Bot-Simulator (Phase 6)
 
 ## Was beißt
 
+- Vor einem neuen Branch `git fetch`: ein veraltetes `origin/main` führte zu einer doppelt vergebenen Version.
+- `[update-snapshots]`: die von CI committeten Baselines lösen keinen Lauf aus. Danach `git pull`, Bilder ansehen und
+  mit dem nächsten Push gegen sie vergleichen lassen.
+- Echtes Safari verwirft ungültiges CSS ganz (`justify-content: safe space-evenly`), Playwright-WebKit nahm es an.
+- Wackelige Tests mit `--repeat-each=30` nachstellen. So gefunden: WebKit startet den Bot-Worker selten ohne
+  Fehlermeldung nicht (PRD 4.2).
+- Ansehen auf iPad/iPhone vor dem Push: `node tests/e2e/server.js`, dann `http://<IP des Laptops>:4175/` im selben
+  WLAN (ohne Offline-Modus, da kein https).
+- Release-Tags klein (`augur-1.2`); der Tag `Augur-1.1` weicht davon ab.
+- `design/scribble.txt` sind die Notizen des Nutzers: nicht bearbeiten.
 - Service Worker: bei jeder Änderung an ausgelieferten Dateien `VERSION` in `sw.js` erhöhen, sonst
   behalten installierte iPad-Kopien die alte Version.
 - Übersprungene Tests sind verboten; Tests, die nur in bestimmten Playwright-Projekten sinnvoll sind

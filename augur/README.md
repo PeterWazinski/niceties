@@ -4,7 +4,7 @@ Stichspiel mit Vorhersage für den Browser: du gegen drei Bots. Vor jeder Runde 
 Stiche er gewinnt; nur wer genau trifft, bekommt Pluspunkte. Die Regeln stehen in
 [design/spielregeln.md](design/spielregeln.md).
 
-**Release 1.0** (Dezember 2026). Läuft auf iPad und iPhone (quer und hoch) sowie im Desktop-Browser, nach dem
+**Release 1.2** (Januar 2027). Läuft auf iPad und iPhone (quer und hoch) sowie im Desktop-Browser, nach dem
 ersten Laden auch offline. Auf iPad und iPhone in Safari „Teilen → Zum Home-Bildschirm“ wählen, dann startet
 Augur wie eine App. Zwei Farbthemen (Navy, Dunkelgrün), Deutsch und Englisch, drei Gegnerstärken und einstellbare
 Hausregeln.
@@ -17,8 +17,8 @@ Hausregeln.
 node tests/e2e/server.js      # http://localhost:4175/
 ```
 
-Spielen: Karte antippen; ↺ Stichübersicht, ? Regeln (Taste H), ⚙ Einstellungen (Taste S), neues Spiel mit
-Taste N.
+Spielen: Karte antippen; ↺ Stichübersicht, ? Regeln (Taste H), ⚙ Einstellungen (Taste S), Karte mit Plus
+neues Spiel (Taste N).
 
 ## Tests
 
