@@ -155,3 +155,30 @@ in die PRD.
       Stirnrunde) zeigten noch das Auge; jetzt das Bussard-Medaillon (`buzzardMedallion()` in `cardart.js`,
       `tools/make-icons.mjs`, neue PNGs in `icons/`). `VERSION` 7, `RELEASE` 1.1. Unit-Test: Rückseite enthält den
       Bussard-Pfad, gleich mit `assets/bussard/head.svg`. Baselines neu (Stirnrunde, Kartenblatt).
+
+### Version 8 – Layout (Wünsche vom 2027-01-01)
+
+Reihenfolge: erst Trumpffeld, Stirnrunde, Spielende und Titelzeile, dann Summe und Ansagefenster zusammen. `VERSION` und
+`APP_VERSION` auf 8.
+
+- [x] **Trumpffeld** (PRD 5.1): iPad hoch, iPhone hoch und quer zeigen große Eckzeichen statt der Karte, auch
+      für Zauberer und Narr. Tests in den Projekten `ipad-portrait`, `iphone`, `iphone-landscape`.
+- [x] **Bot-Worker, der still nicht anläuft** (PRD 4.2): ohne Lebenszeichen nach 5 s rechnen die Bots in der
+      Seite. Unit-Test. (Gefunden als wackeliger Test in WebKit: Spiel blieb bei „Bot 3 ist am Zug“ stehen.)
+- [x] **Sprung zur Regel** (PRD 5.6): Fokus geht mit auf die Regel, Safari blieb sonst gelegentlich oben stehen.
+- [x] **Handkarten auf dem iPhone** (PRD 5.1): ebenfalls große Eckzeichen, nebeneinander ohne Überlappung. Test in
+      allen Projekten, auch mit 15 Karten.
+- [x] **Stichkarten auf dem iPhone** (PRD 5.1): Karten im Stich (hoch und quer) als große Eckzeichen, iPad und
+      Desktop unverändert. Test in allen Projekten.
+- [x] **Stirnrunde** (PRD 3.6): „Bisher angesagt“ entfällt; Satz zur Position nur noch, wenn der Mensch Geber
+      ist. Tests für beide Fälle; die offenen Karten bleiben frei.
+- [x] **Spielende** (PRD 3.7): zwei Pokale neben der Überschrift.
+- [x] **Knopf „Neues Spiel“** (PRD 5.1): in der Titelzeile rechts neben dem Zahnrad, Symbol Karte mit Plus als eigene Zeichnung;
+      aus den Einstellungen entfernen. Tests in allen Layouts (Platz in der Titelzeile, Nachfrage bei laufendem
+      Spiel).
+- [x] **Summe aus der Rundeninfo entfernen** (PRD 3.4, 5.1), alle Layouts.
+- [x] **Neues Ansagefenster** (PRD 3.4): Spieler wie am Tisch, Summe „Bisher angesagt: N Stiche“ (Einzahl
+      „1 Stich“). Tests in allen Layouts, auch Runde 15 auf dem iPhone quer (alles sichtbar, Tippflächen
+      mindestens 44 px), axe.
+- [x] Bestehende Tests zum Ansagefenster anpassen, Hilfe-Texte auf Hinweise zur Summe prüfen, neue
+      Screenshot-Baselines ansehen.

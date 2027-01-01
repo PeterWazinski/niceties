@@ -106,6 +106,51 @@ button:disabled {
   font-size: 1.1rem;
 }
 
+/* "New game": a card with a plus (own drawing). */
+#newGameButton::before {
+  content: "";
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: auto;
+  background: currentColor;
+  -webkit-mask: url("../assets/symbols/new-game.svg") center / contain no-repeat;
+  mask: url("../assets/symbols/new-game.svg") center / contain no-repeat;
+}
+
+/* A small cup on each side of "game over". */
+#gameOverDialogTitle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .6rem;
+}
+
+#gameOverDialogTitle::before,
+#gameOverDialogTitle::after {
+  content: "";
+  width: 1.4em;
+  height: 1.4em;
+  background: var(--line);
+  -webkit-mask: url("../assets/symbols/cup.svg") center / contain no-repeat;
+  mask: url("../assets/symbols/cup.svg") center / contain no-repeat;
+}
+
+/* The corner of a card, large: small layouts show it instead of the picture (trump; on phones also the table). */
+.card-index {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: .3rem;
+  line-height: 1;
+}
+
+.card-index img {
+  display: block;
+}
+
 /* The buzzard (own drawing, assets/bussard/): crest in the title, watermark under the trick, small head at the
    seat whose turn it is. Drawn as a mask, so it takes the line colour of the theme. */
 .titlebar h1,
@@ -357,7 +402,7 @@ th, td {
 .slot-right { grid-area: r; --from-x: 200%; --from-y: 0; }
 .slot-bottom { grid-area: b; --from-x: 0; --from-y: 160%; }
 
-.slot .card {
+.slot > * {
   animation: enter .25s ease-out;
 }
 
@@ -365,14 +410,14 @@ th, td {
   from { transform: translate(var(--from-x), var(--from-y)); opacity: .3; }
 }
 
-.trick .card {
+.slot > * {
   transition: transform .3s ease-in, opacity .3s ease-in;
 }
 
-.trick.to0 .card { transform: translateY(5rem); opacity: 0; }
-.trick.to1 .card { transform: translateX(-9rem); opacity: 0; }
-.trick.to2 .card { transform: translateY(-5rem); opacity: 0; }
-.trick.to3 .card { transform: translateX(9rem); opacity: 0; }
+.trick.to0 .slot > * { transform: translateY(5rem); opacity: 0; }
+.trick.to1 .slot > * { transform: translateX(-9rem); opacity: 0; }
+.trick.to2 .slot > * { transform: translateY(-5rem); opacity: 0; }
+.trick.to3 .slot > * { transform: translateX(9rem); opacity: 0; }
 
 .card {
   display: block;
@@ -487,6 +532,87 @@ dialog.game {
 .table:has(.seat-card) dialog.game {
   inset: auto auto .5rem 50%;
   max-width: min(19rem, calc(100% - 1rem));
+}
+
+/* The bid window outside the forehead round (PRD 3.4): nearly as large as the table, the players placed as
+   they sit there. The selectors are stronger than those that place the other windows of the game. */
+dialog.game.spread {
+  inset: 0;
+  transform: none;
+  margin: auto;
+  width: min(100% - 50px, 46rem);
+  max-width: none;
+  height: min(100% - 50px, 32rem);
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: .4rem;
+  padding: .5rem .8rem;
+}
+
+/* The space between the parts comes from the window: with 16 numbers every line counts. */
+dialog.game.spread p,
+dialog.game.spread .choices {
+  margin: 0;
+}
+
+/* Numbers to tap: at least 44px, also where the font is small (iPad in portrait). */
+dialog.game.spread .choice {
+  min-width: max(2.9rem, 44px);
+  min-height: max(2.75rem, 44px);
+}
+
+.bid-table {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: ". top ." "left . right" ". me .";
+  align-items: center;
+  justify-items: center;
+  width: 100%;
+  /* Room between the rows of players, as far as the window has it. */
+  row-gap: 3vh;
+}
+
+/* Two lines of numbers (from 10 on) need that room themselves. */
+dialog.game.spread:has(.choice:nth-child(10)) .bid-table {
+  row-gap: 0;
+}
+
+.bidder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 5rem;
+  padding: 0 .6rem;
+  border: 2px solid transparent;
+  border-radius: .6rem;
+}
+
+.bidder0 {
+  grid-area: me;
+  border-color: var(--highlight);
+}
+
+.bidder1 { grid-area: left; }
+.bidder2 { grid-area: top; }
+.bidder3 { grid-area: right; }
+
+.bidder .who {
+  font-family: var(--caps);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bidder b {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.bids-so-far {
+  font-weight: 600;
 }
 
 #roundDialog {
@@ -698,8 +824,8 @@ dialog.modal::backdrop {
 
   .info {
     display: grid;
-    grid-template-columns: auto auto auto auto 1fr;
-    grid-template-areas: "round trump led bids score" "status trump led bids score";
+    grid-template-columns: auto auto auto 1fr;
+    grid-template-areas: "round trump led score" "status trump led score";
     align-items: center;
     column-gap: 1.1rem;
     row-gap: .1rem;
@@ -717,7 +843,6 @@ dialog.modal::backdrop {
   .info .status { grid-area: status; min-height: 0; }
   .info > div:nth-of-type(1) { grid-area: trump; }
   .info > div:nth-of-type(2) { grid-area: led; }
-  .info > div:nth-of-type(3) { grid-area: bids; }
 
   .info > div:nth-of-type(1) {
     display: grid;
@@ -729,7 +854,10 @@ dialog.modal::backdrop {
 
   .info > div:nth-of-type(1) small { grid-area: label; margin: 0; }
   #trump { display: contents; }
-  #trump .card { grid-area: card; width: 2.6rem; height: 3.64rem; }
+  #trump .card { display: none; }
+  #trump .card-index { display: flex; grid-area: card; width: 2.8rem; height: 3.64rem; }
+  #trump .card-index b { font-size: 1.9rem; }
+  #trump .card-index img { width: 1.5rem; height: 1.5rem; }
   #trump .suit-name { grid-area: name; margin: 0; font-size: 1.1rem; }
 
   .led {
@@ -897,8 +1025,8 @@ dialog.modal::backdrop {
   /* Round and status one above the other; the others as label over value. */
   .info {
     display: grid;
-    grid-template-columns: auto auto auto auto minmax(0, 1fr);
-    grid-template-areas: "round trump led bids score" "status trump led bids score";
+    grid-template-columns: auto auto auto minmax(0, 1fr);
+    grid-template-areas: "round trump led score" "status trump led score";
     align-items: center;
     column-gap: .9rem;
     row-gap: 0;
@@ -909,7 +1037,6 @@ dialog.modal::backdrop {
   .info h2 { grid-area: round; font-size: 1rem; }
   .info .status { grid-area: status; min-height: 0; font-size: max(10px, .8rem); }
   .info > div:nth-of-type(2) { grid-area: led; }
-  .info > div:nth-of-type(3) { grid-area: bids; }
 
   .info small {
     font-size: max(10px, .75rem);
@@ -927,14 +1054,13 @@ dialog.modal::backdrop {
 
   .info > div:nth-of-type(1) small { grid-area: label; }
   #trump { display: contents; }
-  #trump .card { grid-area: card; width: 1.7rem; height: 2.38rem; }
+  #trump .card { display: none; }
+  #trump .card-index { display: flex; grid-area: card; width: 2.1rem; height: 2.8rem; }
+  #trump .card-index b { font-size: 1.45rem; }
+  #trump .card-index img { width: 1.15rem; height: 1.15rem; }
   #trump .suit-name { grid-area: name; margin: 0; font-size: .9rem; }
 
   .led {
-    font-size: .9rem;
-  }
-
-  #bidSum {
     font-size: .9rem;
   }
 
@@ -992,9 +1118,17 @@ dialog.modal::backdrop {
   .seat .seat-card { grid-area: card; }
 
   .seat-card .card {
+    display: none;
+  }
+
+  .seat-card .card-index {
+    display: flex;
     width: 2.1rem;
     height: 2.94rem;
   }
+
+  .seat-card .card-index b { font-size: 1.45rem; }
+  .seat-card .card-index img { width: 1.15rem; height: 1.15rem; }
 
   .boxes {
     display: none;
@@ -1018,25 +1152,30 @@ dialog.modal::backdrop {
     outline: 2px solid var(--hit);
   }
 
-  .slot, .slot .card {
+  .slot, .slot .card, .slot .card-index {
     width: 3.4rem;
     height: 4.76rem;
   }
+
+  .slot .card { display: none; }
+  .slot .card-index { display: flex; }
+  .slot .card-index b { font-size: 2rem; }
+  .slot .card-index img { width: 1.6rem; height: 1.6rem; }
 
   .trick {
     grid-template-rows: 2.2rem 2.2rem 4.76rem;
     gap: 0 .3rem;
   }
 
-  .trick.to0 .card { transform: translateY(3rem); }
-  .trick.to2 .card { transform: translateY(-3rem); }
+  .trick.to0 .slot > * { transform: translateY(3rem); }
+  .trick.to2 .slot > * { transform: translateY(-3rem); }
 
-  /* One row; the cards overlap more the more there are. */
+  /* One row, side by side: the cards get narrower the more there are. */
   .hand {
     container-type: inline-size;
     min-height: 0;
     padding-top: .5rem;
-    --cw: min(4.2rem, calc((100cqw + (var(--count) - 1) * 1.1rem) / var(--count)));
+    --cw: min(4.2rem, calc((100cqw - (var(--count) - 1) * .2rem) / var(--count)));
   }
 
   .hand .card {
@@ -1045,7 +1184,7 @@ dialog.modal::backdrop {
   }
 
   .hand .card:not(:first-child) {
-    margin-left: -1.1rem;
+    margin-left: .2rem;
   }
 
   .hand .card.playable {
@@ -1170,8 +1309,8 @@ dialog.modal::backdrop {
 
   .info {
     display: grid;
-    grid-template-columns: auto auto auto auto;
-    grid-template-areas: "round trump led bids" "status trump led bids" "score score score score";
+    grid-template-columns: auto auto auto;
+    grid-template-areas: "round trump led" "status trump led" "score score score";
     justify-content: space-between;
     align-items: center;
     column-gap: .6rem;
@@ -1182,7 +1321,6 @@ dialog.modal::backdrop {
   .info h2 { grid-area: round; font-size: 1rem; white-space: nowrap; }
   .info .status { grid-area: status; min-height: 0; font-size: max(10px, .8rem); white-space: nowrap; }
   .info > div:nth-of-type(2) { grid-area: led; }
-  .info > div:nth-of-type(3) { grid-area: bids; }
 
   .info small {
     font-size: max(10px, .75rem);
@@ -1202,10 +1340,13 @@ dialog.modal::backdrop {
 
   .info > div:nth-of-type(1) small { grid-area: label; }
   #trump { display: contents; }
-  #trump .card { grid-area: card; width: 1.8rem; height: 2.52rem; }
+  #trump .card { display: none; }
+  #trump .card-index { display: flex; grid-area: card; width: 2.2rem; height: 2.9rem; }
+  #trump .card-index b { font-size: 1.5rem; }
+  #trump .card-index img { width: 1.2rem; height: 1.2rem; }
   #trump .suit-name { grid-area: name; margin: 0; font-size: .9rem; white-space: nowrap; }
 
-  .led, #bidSum {
+  .led {
     font-size: .9rem;
     white-space: nowrap;
   }
@@ -1278,9 +1419,17 @@ dialog.modal::backdrop {
   .seat .seat-card { grid-area: card; }
 
   .seat-card .card {
+    display: none;
+  }
+
+  .seat-card .card-index {
+    display: flex;
     width: 2.1rem;
     height: 2.94rem;
   }
+
+  .seat-card .card-index b { font-size: 1.45rem; }
+  .seat-card .card-index img { width: 1.15rem; height: 1.15rem; }
 
   .boxes {
     display: none;
@@ -1305,20 +1454,25 @@ dialog.modal::backdrop {
     outline: 2px solid var(--hit);
   }
 
-  .slot, .slot .card {
+  .slot, .slot .card, .slot .card-index {
     width: 3.4rem;
     height: 4.76rem;
   }
+
+  .slot .card { display: none; }
+  .slot .card-index { display: flex; }
+  .slot .card-index b { font-size: 2rem; }
+  .slot .card-index img { width: 1.6rem; height: 1.6rem; }
 
   .trick {
     grid-template-rows: 2.2rem 2.2rem 4.76rem;
     gap: 0 .3rem;
   }
 
-  .trick.to0 .card { transform: translateY(3rem); }
-  .trick.to2 .card { transform: translateY(-3rem); }
+  .trick.to0 .slot > * { transform: translateY(3rem); }
+  .trick.to2 .slot > * { transform: translateY(-3rem); }
 
-  /* Two rows up to 10 cards, three from 11 on; each row overlaps the one above by a quarter card width. */
+  /* Two rows up to 10 cards, three from 11 on; the cards lie side by side. */
   .hand {
     container-type: size;
     min-height: 0;
@@ -1326,19 +1480,18 @@ dialog.modal::backdrop {
     flex-wrap: wrap;
     align-items: flex-start;
     align-content: flex-start;
-    --ov: .8rem;
-    --cw: min(5.6rem,
-      calc((100cqw + (var(--per-row-phone) - 1) * var(--ov)) / var(--per-row-phone)),
-      calc((100cqh - .8rem) / (var(--rows-phone) * 1.4 - (var(--rows-phone) - 1) * .25)));
+    --cw: min(4.6rem,
+      calc((100cqw - (var(--per-row-phone) - 1) * .3rem) / var(--per-row-phone)),
+      calc((100cqh - .6rem - var(--rows-phone) * .45rem) / var(--rows-phone) / 1.25));
   }
 
   .hand .card {
     width: var(--cw);
-    height: calc(var(--cw) * 1.4);
+    height: calc(var(--cw) * 1.25);
   }
 
   .hand .card:not(:first-child) {
-    margin-left: calc(-1 * var(--ov));
+    margin-left: .3rem;
   }
 
   .hand:not(.three) .row-break.r2,
@@ -1355,7 +1508,7 @@ dialog.modal::backdrop {
 
   .hand:not(.three) .row-break.r2 ~ .card,
   .hand.three .row-break.r3 ~ .card {
-    margin-top: calc(var(--cw) * -.25);
+    margin-top: .45rem;
   }
 
   .hand .card.playable {
@@ -1398,6 +1551,27 @@ dialog.modal::backdrop {
     font-size: .85rem;
   }
 
+  /* The hand holds a single card then: the table takes more of the height, so that the bids at the seats stay
+     above the window, also with the two extra lines of the dealer. */
+  #app:has(.seat-card) {
+    grid-template-rows: auto auto minmax(0, max(44vh, 18rem)) minmax(0, 1fr);
+  }
+
+  /* The side seats move up, so that their bids stay above the window. */
+  .table:has(.seat-card) #seat1, .table:has(.seat-card) #seat3 { align-self: start; }
+
+  .table:has(.seat-card) dialog.game {
+    padding: .2rem .5rem;
+  }
+
+  .table:has(.seat-card) dialog.game h2 {
+    font-size: .9rem;
+  }
+
+  .table:has(.seat-card) dialog.game .choices {
+    margin: .1rem auto 0;
+  }
+
   .table:has(.seat-card) #seat1 { justify-self: start; }
   .table:has(.seat-card) #seat3 { justify-self: end; }
 
@@ -1422,9 +1596,83 @@ dialog.modal::backdrop {
   }
 }
 
+/* Phones (PRD 3.4): the bid window keeps at most 8px to the edge of the table. The players stay placed as at
+   the table, in two rows instead of three; many numbers wrap. */
+@media (orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 699px) {
+  dialog.game.spread {
+    inset: 0;
+    width: calc(100% - 6px);
+    height: calc(100% - 6px);
+    max-height: none;
+    padding: .2rem 0;
+    gap: .1rem;
+  }
+
+  dialog.game.spread h2 {
+    font-size: .95rem;
+    line-height: 1.15;
+  }
+
+  dialog.game.spread .note {
+    font-size: max(10px, .8rem);
+    line-height: 1.15;
+  }
+
+  dialog.game.spread .choices {
+    gap: 1px;
+    margin: 0;
+    max-width: none;
+  }
+
+  dialog.game.spread .action {
+    padding: 0;
+  }
+
+  .bid-table {
+    grid-template-areas: "left top right" "left me right";
+    row-gap: .1rem;
+  }
+
+  .bidder {
+    flex-direction: row;
+    align-items: center;
+    gap: .35rem;
+    min-width: 0;
+    padding: 0 .3rem;
+  }
+
+  .bidder .dealer {
+    margin-left: .25rem;
+    padding: 0 .3rem;
+    font-size: max(10px, .65rem);
+  }
+
+  .bidder b {
+    font-size: 1.2rem;
+  }
+}
+
+/* 16 numbers of 44px fit one line of the low table only without gaps. */
+@media (orientation: landscape) and (max-height: 500px) {
+  dialog.game.spread .choices {
+    gap: 0;
+  }
+}
+
+/* Phones: the own cards show their large corners, like the cards on the table (PRD 5.1). */
+@media (orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 699px) {
+  .hand button.card { padding: 0; background: #fff; }
+  .hand button.card > img { display: none; }
+  .hand .card .card-index { display: flex; width: 100%; height: 100%; }
+  .hand .card .card-index b { font-size: 2rem; }
+  .hand .card .card-index img { width: 1.6rem; height: 1.6rem; }
+  .hand .card.dim .card-index { filter: brightness(.55); }
+  .hand .card.dim .card-index img { filter: none; }
+}
+
 /* Short iPhones in portrait (iPhone SE, Safari with bars): smaller trick cards, so that the cross fits. */
 @media (orientation: portrait) and (max-width: 699px) and (max-height: 620px) {
-  .slot, .slot .card {
+  .slot, .slot .card, .slot .card-index {
     width: 3rem;
     height: 4.2rem;
   }

@@ -2,7 +2,7 @@
 // All app files are cached when the worker installs; afterwards they are served cache-first and
 // refreshed in the background. Bump VERSION whenever a shipped file changes: the new worker caches
 // every file fresh from the network and takes over at once; main.js then reloads the page once.
-const VERSION = "7";
+const VERSION = "8";
 // ?v=... only exists for the update test; a normal registration uses VERSION.
 const CACHE = "augur-v" + (new URL(self.location.href).searchParams.get("v") || VERSION);
 
@@ -48,6 +48,8 @@ const PRECACHE = [
   "assets/bussard/feather-open.svg",
   "assets/bussard/feather.svg",
   "assets/bussard/head.svg",
+  "assets/symbols/cup.svg",
+  "assets/symbols/new-game.svg",
   "assets/fonts/cormorant-sc-latin-700-normal.woff2",
   "icons/apple-touch-icon.png",
   "icons/icon-192.png",

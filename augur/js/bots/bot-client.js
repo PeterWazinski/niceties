@@ -6,18 +6,22 @@ import { decide } from "./bot.js";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * @param {{ useWorker?: boolean, delay?: () => number }} [options] without a worker the bots run in
- *   the calling thread (tests); `delay` is the least time per decision in ms
+ * @param {{ useWorker?: boolean, delay?: () => number, startTimeout?: number }} [options] without a worker
+ *   the bots run in the calling thread (tests); `delay` is the least time per decision in ms;
+ *   `startTimeout` is how long a new worker may take to report that it runs
  */
-export function createBotClient({ useWorker = typeof Worker !== "undefined", delay = () => 0 } = {}) {
+export function createBotClient({ useWorker = typeof Worker !== "undefined", delay = () => 0, startTimeout = 5000 } = {}) {
   /** Started with the first question, not before. @type {Worker | null} */
   let worker = null;
   let broken = !useWorker;
   /** @type {Map<number, { args: Parameters<typeof decide>, resolve: (value: any) => void, reject: (error: Error) => void }>} */
   const waiting = new Map();
   let lastId = 0;
+  /** Runs until the worker has reported. @type {ReturnType<typeof setTimeout> | undefined} */
+  let starting;
 
   function stop() {
+    clearTimeout(starting);
     worker?.terminate();
     worker = null;
   }
@@ -38,7 +42,10 @@ export function createBotClient({ useWorker = typeof Worker !== "undefined", del
 
   function start() {
     const started = new Worker(new URL("./bot.worker.js", import.meta.url), { type: "module" });
+    // WebKit can fail to run a worker without any error: it then never reports, and nothing answers.
+    starting = setTimeout(fallBack, startTimeout);
     started.addEventListener("message", ({ data }) => {
+      if (data.ready) return clearTimeout(starting);
       const request = waiting.get(data.id);
       waiting.delete(data.id);
       if (data.error) request?.reject(new Error(data.error));

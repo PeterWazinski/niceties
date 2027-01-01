@@ -16,7 +16,11 @@ auch hier.
 - **Referenzmaterial:** [design/reference/](design/reference/) (Screenshots der alten App; in Phase 0
   ergänzt um vollständige Aufnahmen, Bot-Vergleichswerte und Spielverläufe).
 
-## Stand (2026-12-27)
+## Stand (2027-01-01)
+
+**Version 8** (2027-01-01): große Eckzeichen auf dem iPhone (Trumpf, Handkarten, Stich), im iPad-Hochformat beim
+Trumpf; neues Ansagefenster wie am Tisch; Knopf „Neues Spiel“ in der Titelzeile; Pokale am Spielende; Bots rechnen
+in der Seite, falls der Worker nicht anläuft. Auf dem iPhone vom Nutzer angesehen. `RELEASE` bleibt 1.1.
 
 **Release 1.1** (Version 7, 2026-12-27: Bussard auch auf Kartenrückseite und App-Icon; davor Release 1.0,
 Version 6, 2026-12-25, Tag `augur-1.0`) ist ausgeliefert: Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,

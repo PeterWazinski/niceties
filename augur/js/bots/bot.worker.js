@@ -11,3 +11,6 @@ self.addEventListener("message", (/** @type {MessageEvent} */ event) => {
     self.postMessage({ id, error: String(error) });
   }
 });
+
+// Tells the page that the worker runs (bot-client.js).
+self.postMessage({ ready: true });

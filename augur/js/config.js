@@ -1,7 +1,7 @@
 /** @import { BotLevel, BotSpeed, RoundCount, Settings, Suit, Theme, WizardLead } from "./types" */
 
 /** Shown at the end of the settings; the same as `VERSION` in sw.js (checked by a test). */
-export const APP_VERSION = "7";
+export const APP_VERSION = "8";
 
 /** Release shown to players (PRD 3.8); APP_VERSION counts every delivery. */
 export const RELEASE = "1.1";
