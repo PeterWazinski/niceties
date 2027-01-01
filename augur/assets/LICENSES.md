@@ -23,3 +23,8 @@ Die Bilder der Zauberer und Narren und die Rückseite sind eigene Zeichnungen (`
 Eigene Zeichnungen (2026-12-23) für Version 4: [bussard/head.svg](bussard/head.svg) (Bussardkopf: Wappen,
 Wasserzeichen, Kopf am Spieler am Zug), [bussard/feather.svg](bussard/feather.svg) und
 [bussard/feather-open.svg](bussard/feather-open.svg) (Stichanzeige).
+
+## Symbole
+
+Eigene Zeichnungen für Version 7: [symbols/new-game.svg](symbols/new-game.svg) (Karte mit Plus, Knopf „Neues Spiel“)
+und [symbols/cup.svg](symbols/cup.svg) (Pokal beim Spielende).

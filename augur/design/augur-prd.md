@@ -70,8 +70,15 @@ Gestaltung.
 - Erlaubt sind 0 bis n Stiche; der Geber sagt zuletzt an.
 - **Geberregel** (Voreinstellung an): Der letzte Bieter darf nicht so ansagen, dass die Summe aller Ansagen
   der Stichzahl entspricht. Der gesperrte Wert ist nicht wählbar und mit Hinweis gekennzeichnet.
-- Der Ansagedialog zeigt die eigene Position und die bisherigen Ansagen, **ohne Summe**. Die Summe steht in der
-  Rundeninfo („Ansagen zusammen“).
+- **Ansagefenster** (außer in der Stirnrunde, 3.6): fast so groß wie der Spieltisch (25 px Rand, auf dem
+  iPhone höchstens 8 px; am Desktop in der Größe begrenzt, damit es nicht leer wirkt). Hand und Rundeninfo
+  bleiben sichtbar. Von oben nach unten:
+  - „Wie viele Stiche machst du?“ mit der Rundennummer;
+  - die Spieler angeordnet wie am Tisch (Bot 2 oben, Bot 1 links, Bot 3 rechts, der Mensch unten), jeder mit
+    seiner Ansage („–“ = noch offen), der Geber markiert;
+  - „Bisher angesagt: N Stiche“ (Summe);
+  - die Zahlenknöpfe (bei vielen Werten in mehreren Zeilen) und der Hinweis zur Geberregel.
+- Die Summe der Ansagen steht nur im Ansagefenster, nicht in der Rundeninfo.
 - Wer Geber ist, zeigt ein Abzeichen am Platz.
 
 ### 3.5 Ausspielen und Bedienen
@@ -90,13 +97,17 @@ Voreinstellung **an**. In Runde 1 liegt die eigene Karte verdeckt, die Karten de
 Plätzen. Nach allen Ansagen wird aufgedeckt und gespielt. Bots rechnen alle möglichen eigenen Karten durch
 und sagen 1 ab einer Gewinnwahrscheinlichkeit von 3/7 an (Wertung +30/−10 gegen +20/−10), Rauschen und
 Neigung ihrer Stufe wirken darauf. Ansage- und Trumpffenster sind in dieser Runde schmal und sitzen unten,
-damit die offenen Karten frei bleiben.
+damit die offenen Karten frei bleiben. Das Ansagefenster zeigt die Frage, den Hinweis zur Stirnrunde, die
+Zahlenknöpfe und den Hinweis zur Geberregel, aber keine bisherigen Ansagen (sie stehen an den Plätzen). Nur wenn
+der Mensch Geber ist, steht darin „Du bist der Geber und sagst als 4. an“, weil das Fenster die
+Geber-Markierung am eigenen Platz verdeckt.
 
 ### 3.7 Wertung und Spielende
 
 Nach jeder Runde ein Dialog mit Ansage, Stichen und Punkten aller Spieler (über dem Tisch, der letzte Stich
 bleibt im Querformat sichtbar). Nach der letzten Runde Rangliste (gleiche Punkte = gleicher Platz) mit
-„Neues Spiel“ und „Ende“.
+„Neues Spiel“. Links und rechts der Überschrift „Spielende“ steht je ein
+kleiner Pokal (eigene Zeichnung in der Linienfarbe des Themas).
 
 ### 3.8 Einstellungen
 
@@ -197,10 +208,15 @@ Neuronale Verfahren sind eine Option für später (9).
 
 ### 5.1 Elemente des Spieltischs
 
-- **Titelzeile:** Bussard-Wappen und „Augur“; rechts Stichübersicht, Regeln, Einstellungen. In der
+- **Titelzeile:** Bussard-Wappen und „Augur“; rechts Stichübersicht, Regeln, Einstellungen und ganz
+  rechts „Neues Spiel“ (Symbol: Karte mit Plus, eigene Zeichnung; läuft ein Spiel, wird vorher nachgefragt; auch Taste N). Die
+  Einstellungen haben keinen eigenen Knopf „Neues Spiel“. In der
   installierten iPad-App beginnt die Zeile 25 px unter der Statusleiste.
 - **Rundeninfo:** Runde („Runde 3 / 10“), Statuszeile („Du bist dran“, „Deine Ansage“, „Bot 2 ist am Zug“),
-  Trumpf, angespielte Farbe, „Ansagen zusammen · Stiche“.
+  Trumpf, angespielte Farbe.
+- **Trumpfanzeige:** im Querformat (iPad, Desktop) die ganze Karte. Im iPad-Hochformat und auf dem iPhone (hoch
+  und quer) statt des Kartenbilds ein eigenes Feld mit den großen Eckzeichen der linken oberen Ecke: Wert und
+  Farbsymbol, bei Zauberer und Narr Z/N bzw. W/J.
 - **Tisch:** Stich in der Mitte über dem Bussard-Wasserzeichen; Bots links, oben, rechts, der Mensch unten.
   Am Spieler am Zug ein kleiner Bussardkopf, der Platz ist hervorgehoben.
 - **Stichanzeige je Spieler:** im Querformat Federn (Umriss = offen, gefüllt = gewonnen, grün bei genau
@@ -222,9 +238,9 @@ Rundeninfo links bzw. oben, Spielstand rechts bzw. als Zeile. Größen skalieren
 | Layout | Bedingung (CSS) | Aufbau |
 |---|---|---|
 | **Querformat** (iPad, Desktop) | Standard | Rundeninfo links, Tisch Mitte, Spielstand rechts; Hand in einer Reihe, bis 15 Karten überlappend |
-| **iPad hoch** | `orientation: portrait` und Breite ≥ 700 px | eine Info-Zeile (Runde/Status, Trumpf als kleine Karte, Bedienfarbe, Ansagen, Spielstand-Zeile); Tisch 42 % der Höhe, Stich als kompaktes Kreuz; Hand ab 6 Karten in **zwei Reihen** |
+| **iPad hoch** | `orientation: portrait` und Breite ≥ 700 px | eine Info-Zeile (Runde/Status, Trumpf als Eckfeld, Bedienfarbe, Spielstand-Zeile); Tisch 42 % der Höhe, Stich als kompaktes Kreuz; Hand ab 6 Karten in **zwei Reihen** |
 | **iPhone quer** | `orientation: landscape` und Höhe < 500 px | Info-Zeile mit den Knöpfen, Titel nur für Screenreader; kompakter Tisch mit Namensschildern und Info-Blasen; Hand in einer Reihe; Rundenergebnis über dem ganzen Tisch |
-| **iPhone hoch** | `orientation: portrait` und Breite < 700 px | Titelzeile mit Knöpfen; Info-Block (Runde/Status, Trumpf, Bedienfarbe, Ansagen, darunter die Spielstand-Zeile); Tisch ein Drittel der Höhe (mindestens 13,5rem) mit Namensschildern, Info-Blasen und Stich als Kreuz; Hand bis 10 Karten in **zwei**, ab 11 Karten in **drei Reihen**. Ansage-, Trumpf- und Rundenfenster liegen über dem Tisch (die Hand bleibt sichtbar); Spielstand, Stichübersicht, Regeln und Einstellungen kommen als Blatt von unten |
+| **iPhone hoch** | `orientation: portrait` und Breite < 700 px | Titelzeile mit Knöpfen; Info-Block (Runde/Status, Trumpf, Bedienfarbe, darunter die Spielstand-Zeile); Tisch ein Drittel der Höhe (mindestens 13,5rem) mit Namensschildern, Info-Blasen und Stich als Kreuz; Hand bis 10 Karten in **zwei**, ab 11 Karten in **drei Reihen**. Ansage-, Trumpf- und Rundenfenster liegen über dem Tisch (die Hand bleibt sichtbar); Spielstand, Stichübersicht, Regeln und Einstellungen kommen als Blatt von unten |
 
 Kartenbreiten werden in CSS aus Platz und Kartenzahl berechnet (`view.js` setzt `--count`, `--rows`,
 `--per-row` an `#hand`):

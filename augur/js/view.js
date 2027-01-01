@@ -1,8 +1,9 @@
 /** Draws the table from the game state (PRD 5.1). No rules and no decisions here. */
 /** @import { CardId, GameState, Language, PlayerId, Theme } from "./types" */
-import { backSvg, cardSvg } from "./cardart.js";
+import { backSvg, cardSvg, SUIT_COLORS } from "./cardart.js";
+import { PIPS } from "./cardart-data.js";
 import { isJester, isWizard, rankOf, suitOf } from "./cards.js";
-import { HUMAN, PLAYERS } from "./config.js";
+import { HUMAN, PLAYERS, SUITS } from "./config.js";
 import { headbandBidding, legalCards, leadSuit } from "./rules.js";
 import { seatLevel } from "./bots/profiles.js";
 
@@ -45,6 +46,25 @@ export function cardName(card, t) {
 /** @param {CardId} card @param {Language} lang @param {Translate} t */
 export const cardElement = (card, lang, t) =>
   el("span", { class: "card", role: "img", "aria-label": cardName(card, t), "data-card": String(card) }, picture(card, lang));
+
+/**
+ * The corner of a card, large: rank or letter over the suit. The small layouts show it instead of the
+ * picture of the trump card, on which the suits are hard to tell apart (PRD 5.1).
+ * @param {CardId} card @param {Translate} t
+ */
+function cardIndex(card, t) {
+  const rank = rankOf(card);
+  const text = isWizard(card) ? t("indexWizard") : isJester(card) ? t("indexJester")
+    : /** @type {number} */ (rank) > 10 ? t(/** @type {"index11"} */ (`index${rank}`)) : String(rank);
+  // Wizards and jesters carry the suits in the same order as their pictures (cardart.js).
+  const suit = isWizard(card) ? SUITS[(card - 52) % 4] : isJester(card) ? SUITS[card % 4]
+    : /** @type {import("./types").Suit} */ (suitOf(card));
+  const pip = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-600 -600 1200 1200"><path d="${PIPS[suit]}" fill="${SUIT_COLORS[suit]}"/></svg>`;
+  const index = el("span", { class: "card-index", role: "img", "aria-label": cardName(card, t) },
+    el("b", {}, text), el("img", { src: "data:image/svg+xml," + encodeURIComponent(pip), alt: "" }));
+  index.style.color = SUIT_COLORS[suit];
+  return index;
+}
 
 /** What a player still has to do, for the portrait layout: "2 to go", "exactly", "1 too many". @param {number} left @param {Translate} t */
 function bubble(left, t) {
@@ -161,12 +181,10 @@ export function createView(onCard) {
   function info(state, t, lang) {
     byId("round").textContent = t("round", { n: state.round, of: state.settings.rounds });
     const trumpName = state.trump ? `${SUIT_SIGNS[state.trump]} ${t(state.trump)}` : t("noTrump");
-    const trumpCard = state.trumpCard === null ? [] : [cardElement(state.trumpCard, lang, t)];
+    const trumpCard = state.trumpCard === null ? [] : [cardElement(state.trumpCard, lang, t), cardIndex(state.trumpCard, t)];
     byId("trump").replaceChildren(...trumpCard, el("div", { class: "suit-name" }, state.phase === "CHOOSE_TRUMP" ? t("none") : trumpName));
     const led = leadSuit(state.trick, state.settings);
     byId("led").textContent = led ? `${SUIT_SIGNS[led]} ${t(led)}` : t("none");
-    const sum = state.bids.reduce((/** @type {number} */ total, bid) => total + (bid ?? 0), 0);
-    byId("bidSum").textContent = t("bidSumValue", { sum, round: state.round });
   }
 
   /** One line for the portrait layout: "Du 120 · B1 80 · B2 95 · B3 60"; a tap opens the whole table. @param {GameState} state @param {Translate} t */

@@ -35,13 +35,35 @@ test("the dealer rule blocks one bid, without it every bid is free", async ({ pa
   await expect(page.locator("#bidDialog .choice:disabled")).toHaveCount(0);
 });
 
-test("the bid dialog lists the bids so far without their sum (PRD 3.4)", async ({ page }) => {
+test("the bid window shows every player with the bid, and the sum so far (PRD 3.4)", async ({ page }) => {
   const { seed, state } = findGame(humanBids);
-  const expected = state.bids.flatMap((bid, player) => (bid === null ? [] : [`Bot ${player}: ${bid}`])).join(", ");
   await page.goto(address(seed, "&rounds=3"));
   await playOn(page, (s) => humanBids(s) && s.round === state.round);
-  await expect(page.locator("#bidDialog .bids-so-far")).toHaveText(`Bisher angesagt: ${expected}`);
-  await expect(page.locator("#bidDialog")).not.toContainText("Stiche:");
+  await expect(page.locator("#bidDialog h2")).toHaveText(`Wie viele Stiche machst du in Runde ${state.round}?`);
+  await expect(page.locator("#bidDialog .bidder b")).toHaveText(state.bids.map((bid) => String(bid ?? "–")));
+  const sum = state.bids.reduce((total, bid) => total + (bid ?? 0), 0);
+  await expect(page.locator("#bidDialog .bids-so-far")).toHaveText(`Bisher angesagt: ${sum === 1 ? "1 Stich" : `${sum} Stiche`}`);
+  await expect(page.locator("#bidDialog .bidder .dealer")).toHaveCount(1);
+  await expect(page.locator(`#bidDialog .bidder${state.dealer} .dealer`)).toHaveCount(1);
+  await expect(page.locator(".info")).not.toContainText("Ansagen");
+});
+
+test("forehead round: no list of bids; the dealer is told so in the window (PRD 3.6)", async ({ page }) => {
+  for (const dealer of [true, false]) {
+    /** The human's turn to bid in round 1: as the dealer the fourth, otherwise earlier. */
+    const wanted = (s) => s.round === 1 && s.phase === "BID" && (s.dealer === 0) === dealer
+      && (s.dealer + 1 + s.bids.filter((bid) => bid !== null).length) % 4 === 0;
+    const { seed } = findGame(wanted, { headband: true });
+    await page.goto(address(seed, "&rounds=3&headband=on"));
+    await playOn(page, wanted);
+    await expect(page.locator("#bidDialog h2")).toHaveText("Wie viele Stiche machst du?");
+    await expect(page.locator("#bidDialog")).toContainText("Stirnrunde");
+    await expect(page.locator("#bidDialog")).not.toContainText("Bisher angesagt");
+    await expect(page.locator("#bidDialog .bid-table")).toHaveCount(0);
+    const line = page.locator("#bidDialog p", { hasText: "sagst als" });
+    if (dealer) await expect(line).toHaveText("Du bist der Geber und sagst als 4. an.");
+    else await expect(line).toHaveCount(0);
+  }
 });
 
 test("the human dealer chooses the trump after a wizard", async ({ page }) => {
@@ -96,7 +118,8 @@ test("settings: theme, language and speed at once, rules with the next game", as
   await expect(page.locator("#set-rounds")).toHaveValue("15");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "darkgreen");
   await expect(page.locator("#round")).toHaveText("Round 1 / 10"); // the running game keeps its rules
-  await page.locator("#settingsDialog button", { hasText: "New game" }).click();
+  await page.locator("#settingsDialog header .icon").click();
+  await page.locator("#newGameButton").click();
   await page.locator("#confirmDialog button", { hasText: "New game" }).click();
   await expect(page.locator("#round")).toHaveText("Round 1 / 15");
   const { settings } = await stateOf(page);
@@ -149,7 +172,8 @@ test("the rules open in three ways, show the settings of the game and fit the sc
   await expect(help.locator("#rules-dealerRule")).toBeInViewport();
   await help.locator("button.icon").click();
   await page.locator("#set-dealerRule").selectOption("off");
-  await page.locator("#settingsDialog button", { hasText: "Neues Spiel" }).click();
+  await page.locator("#settingsDialog header .icon").click();
+  await page.locator("#newGameButton").click();
   await page.locator("#confirmDialog button", { hasText: "Neues Spiel" }).click();
   await page.locator("#helpButton").click();
   await expect(help.locator(".summary")).toContainText("Geberregel: aus");
@@ -234,7 +258,8 @@ test("the forehead round is a setting that applies from the next game and shows 
   await page.goto(address(5, "&rounds=3"));
   await page.locator("#settingsButton").click();
   await page.locator("#set-headband").selectOption("on");
-  await page.locator("#settingsDialog .buttons .confirm").click();
+  await page.locator("#settingsDialog header .icon").click();
+  await page.locator("#newGameButton").click();
   await page.locator("#confirmDialog button", { hasText: "Neues Spiel" }).click();
   await page.waitForFunction(() => window.augur.state.settings.headband === true);
   // The new game is shuffled at random: the human, as dealer, may have to choose the trump first.

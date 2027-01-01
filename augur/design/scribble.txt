@@ -189,3 +189,22 @@ The parameters of the **page**, which [main.js](js/main.js) reads, are these:
 | `seed` | a number; starts that deal instead of the stored game |
 | `auto` | `1`: a bot plays for you (tests) |
 
+---
+zum cockpit bereich im hochformat: beim iphone sind die Karten nur sehr schwer zu erkennen, spade vs clubs bzw. diamonds vs hearts.
+statt der ganzen Karte kann man auch nur die linke Obere Ecke anzeigen. Dann sieht man deutlicher um welche Karte es sich handelt.
+
+Wieviele Stiche machst Du in Runde 7?
+
+            Bot2: 3
+Bot1: -              Bot3: 2
+(Geber)      Du: 
+
+Bisher angesagt: 5 Stiche
+
+0 | 1 | 2 | 3 ....
+
+Bei der Sturnrunde müssen die Karten der Bots sichtbar sein 
+und man sieht auch die Ansage der anderen Bots. D.h. die aktuelle Lösung mit der zentrierten
+box ist bereits ok. Der SAtz "Bisher angesagt..." ist redundant und soll entfallen. 
+Wenn ich der Geber bin ist die Info verdeckt. Deshalb bitte der Satz "Du bist der Geber und sagst als 4. an"
+einfügen.

@@ -70,7 +70,7 @@ export function createController({ settings, seed, storage, instant = false, aut
   }
 
   /** Keys of the title bar buttons (see the keydown handler below). */
-  const SHORTCUTS = /** @type {Record<string, string>} */ ({ settings: "S", rules: "H" });
+  const SHORTCUTS = /** @type {Record<string, string>} */ ({ settings: "S", rules: "H", newGame: "N" });
 
   /** Texts that are not redrawn with the state. */
   function applyLanguage() {
@@ -210,7 +210,6 @@ export function createController({ settings, seed, storage, instant = false, aut
 
   const openSettings = () => dialogs.settings({ ...settings, language: lang() }, {
     change,
-    newGame: requestNewGame,
     explain: (section) => dialogs.help(state.settings, section),
   });
   const openHelp = () => dialogs.help(state.settings);
@@ -220,6 +219,7 @@ export function createController({ settings, seed, storage, instant = false, aut
     scoreLine: () => dialogs.scoreTable(),
     helpButton: openHelp,
     settingsButton: openSettings,
+    newGameButton: requestNewGame,
   });
   for (const [id, action] of Object.entries(actions)) document.getElementById(id)?.addEventListener("click", action);
 

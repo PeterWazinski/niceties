@@ -43,7 +43,7 @@ test("the settings are grouped and end with the version", async ({ page }) => {
 
 test("the language is chosen in the settings only", async ({ page }) => {
   await page.goto(address(1));
-  await expect(page.locator(".titlebar button")).toHaveCount(3);
+  await expect(page.locator(".titlebar button")).toHaveCount(4);
   await expect(page.locator("#languageButton")).toHaveCount(0);
 });
 
@@ -59,7 +59,8 @@ test("the chosen opponents decide who sits at the table", async ({ page }) => {
     await page.locator("#settingsButton").click();
     await page.locator("#set-level").selectOption(value);
     await expect(page.locator("#settingsDialog .lineup")).toHaveText(text);
-    await page.locator("#settingsDialog button.confirm").click();
+    await page.locator("#settingsDialog header .icon").click();
+    await page.locator("#newGameButton").click();
     const confirm = page.locator("#confirmDialog button.confirm");
     if (await confirm.count()) await confirm.click();
     await expect.poll(seats).toEqual({ "Bot 1": table[0], "Bot 2": table[1], "Bot 3": table[2] });

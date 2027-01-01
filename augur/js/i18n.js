@@ -3,7 +3,7 @@
 
 const de = {
   round: "Runde {n} / {of}", trump: "Trumpf", noTrump: "ohne Trumpf", led: "Angespielte Farbe",
-  none: "–", bidSum: "Ansagen zusammen", bidSumValue: "{sum} · Stiche: {round}", you: "Du", bot: "Bot {n}",
+  none: "–", you: "Du", bot: "Bot {n}",
   dealer: "Geber",
   spades: "Pik", hearts: "Herz", diamonds: "Karo", clubs: "Kreuz", wizard: "Zauberer", jester: "Narr",
   rank11: "Bube", rank12: "Dame", rank13: "König", rank14: "Ass", suitCard: "{suit} {rank}",
@@ -12,8 +12,10 @@ const de = {
   won: "{won} von {bid} Stichen", wonNoBid: "noch keine Ansage", hand: "Deine Karten",
   history: "Stichübersicht", language: "Sprache", rules: "Regeln", settings: "Einstellungen",
   mustFollow: "Du musst {suit} bedienen.",
-  bidTitle: "Wie viele Stiche machst du?", bidPosition: "Du sagst als {n}. an.", bidsSoFar: "Bisher angesagt",
-  nobody: "noch niemand", blocked: "{value} ist nicht erlaubt: Die Summe darf nicht {round} ergeben (Geberregel).",
+  bidTitle: "Wie viele Stiche machst du?", bidTitleRound: "Wie viele Stiche machst du in Runde {n}?",
+  bidDealer: "Du bist der Geber und sagst als 4. an.", bidsSum: "Bisher angesagt: {n} Stiche", bidsSumOne: "Bisher angesagt: 1 Stich",
+  indexWizard: "Z", indexJester: "N", index11: "B", index12: "D", index13: "K", index14: "A",
+  blocked: "{value} ist nicht erlaubt: Die Summe darf nicht {round} ergeben (Geberregel).",
   trumpTitle: "Ein Zauberer wurde aufgedeckt. Wähle den Trumpf.",
   roundTitle: "Ergebnis Runde {n}", player: "Spieler", bid: "Ansage", tricks: "Stiche", points: "Punkte",
   total: "Gesamt", next: "Weiter", place: "Platz", youWin: "Du hast gewonnen!", winner: "{name} gewinnt.", winners: "Gleichstand: {names} gewinnen.",
@@ -42,7 +44,7 @@ const de = {
 /** @type {typeof de} */
 const en = {
   round: "Round {n} / {of}", trump: "Trump", noTrump: "no trump", led: "Suit to follow",
-  none: "–", bidSum: "Bids in total", bidSumValue: "{sum} · tricks: {round}", you: "You", bot: "Bot {n}",
+  none: "–", you: "You", bot: "Bot {n}",
   dealer: "Dealer",
   spades: "Spades", hearts: "Hearts", diamonds: "Diamonds", clubs: "Clubs", wizard: "Wizard", jester: "Jester",
   rank11: "Jack", rank12: "Queen", rank13: "King", rank14: "Ace", suitCard: "{rank} of {suit}",
@@ -51,8 +53,10 @@ const en = {
   won: "{won} of {bid} tricks", wonNoBid: "no bid yet", hand: "Your cards",
   history: "Tricks", language: "Language", rules: "Rules", settings: "Settings",
   mustFollow: "You have to follow {suit}.",
-  bidTitle: "How many tricks will you take?", bidPosition: "You are number {n} to bid.", bidsSoFar: "Bids so far",
-  nobody: "none yet", blocked: "{value} is not allowed: the bids must not add up to {round} (dealer rule).",
+  bidTitle: "How many tricks will you take?", bidTitleRound: "How many tricks will you take in round {n}?",
+  bidDealer: "You are the dealer and bid 4th.", bidsSum: "Bids so far: {n} tricks", bidsSumOne: "Bids so far: 1 trick",
+  indexWizard: "W", indexJester: "J", index11: "J", index12: "Q", index13: "K", index14: "A",
+  blocked: "{value} is not allowed: the bids must not add up to {round} (dealer rule).",
   trumpTitle: "A wizard was turned up. Choose the trump.",
   roundTitle: "Result of round {n}", player: "Player", bid: "Bid", tricks: "Tricks", points: "Points",
   total: "Total", next: "Continue", place: "Rank", youWin: "You win!", winner: "{name} wins.", winners: "A tie: {names} win.",

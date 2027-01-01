@@ -150,3 +150,23 @@ Tisch Anfänger / Fortgeschritten / Experte / Fortgeschritten, 400 Partien:
 
 Änderungswünsche nach Release 1.0 kommen hierher (abgehakt, wenn erledigt) und, wo sich das Verhalten ändert,
 in die PRD.
+
+### Version 7 – Layout (Wünsche vom 2027-01-01)
+
+Reihenfolge: erst Trumpffeld, Stirnrunde, Spielende und Titelzeile, dann Summe und Ansagefenster zusammen. `VERSION` und
+`APP_VERSION` auf 7.
+
+- [ ] **Trumpffeld** (PRD 5.1): iPad hoch, iPhone hoch und quer zeigen große Eckzeichen statt der Karte, auch
+      für Zauberer und Narr. Tests in den Projekten `ipad-portrait`, `iphone`, `iphone-landscape`.
+- [ ] **Stirnrunde** (PRD 3.6): „Bisher angesagt“ entfällt; Satz zur Position nur noch, wenn der Mensch Geber
+      ist. Tests für beide Fälle; die offenen Karten bleiben frei.
+- [ ] **Spielende** (PRD 3.7): zwei Pokale neben der Überschrift.
+- [ ] **Knopf „Neues Spiel“** (PRD 5.1): in der Titelzeile rechts neben dem Zahnrad, Symbol Karte mit Plus als eigene Zeichnung;
+      aus den Einstellungen entfernen. Tests in allen Layouts (Platz in der Titelzeile, Nachfrage bei laufendem
+      Spiel).
+- [ ] **Summe aus der Rundeninfo entfernen** (PRD 3.4, 5.1), alle Layouts.
+- [ ] **Neues Ansagefenster** (PRD 3.4): Spieler wie am Tisch, Summe „Bisher angesagt: N Stiche“ (Einzahl
+      „1 Stich“). Tests in allen Layouts, auch Runde 15 auf dem iPhone quer (alles sichtbar, Tippflächen
+      mindestens 44 px), axe.
+- [ ] Bestehende Tests zum Ansagefenster anpassen, Hilfe-Texte auf Hinweise zur Summe prüfen, neue
+      Screenshot-Baselines ansehen.

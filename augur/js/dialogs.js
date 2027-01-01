@@ -40,10 +40,10 @@ export function createDialogs({ t, lang, onResume }) {
 
   /**
    * A dialog of the game: not modal, replaced by the next one.
-   * @param {string} id @param {string} title @param {Node[]} content
+   * @param {string} id @param {string} title @param {Node[]} content @param {string} [kind] a further class
    */
-  function gameDialog(id, title, content) {
-    const dialog = /** @type {HTMLDialogElement} */ (el("dialog", { id, class: "game", "aria-labelledby": `${id}Title` },
+  function gameDialog(id, title, content, kind = "") {
+    const dialog = /** @type {HTMLDialogElement} */ (el("dialog", { id, class: `game ${kind}`.trim(), "aria-labelledby": `${id}Title` },
       el("h2", { id: `${id}Title` }, title), ...content));
     gameHost.replaceChildren(dialog);
     dialog.show();
@@ -87,13 +87,29 @@ export function createDialogs({ t, lang, onResume }) {
     return dialog;
   }
 
+  /**
+   * The players as they sit at the table, each with the bid, and the sum so far (PRD 3.4).
+   * @param {GameState} state @param {Translate} tr
+   */
+  function bidTable(state, tr) {
+    const sum = state.bids.reduce((/** @type {number} */ total, value) => total + (value ?? 0), 0);
+    const bidders = state.bids.map((value, player) => {
+      const name = el("span", { class: "who" }, playerName(player, tr));
+      if (state.dealer === player) name.append(el("span", { class: "dealer" }, tr("dealer")));
+      return el("div", { class: `bidder bidder${player}` }, name, el("b", {}, String(value ?? tr("none"))));
+    });
+    return [
+      el("div", { class: "bid-table" }, ...bidders),
+      el("p", { class: "bids-so-far" }, tr(sum === 1 ? "bidsSumOne" : "bidsSum", { n: sum })),
+    ];
+  }
+
   /** @param {GameState} state @returns {Promise<number>} */
   function bid(state) {
     const allowed = allowedBids(state.round, state.bids, state.settings);
     const values = Array.from({ length: state.round + 1 }, (_, i) => i);
     return new Promise((resolve) => show(() => {
       const tr = t();
-      const done = state.bids.flatMap((value, player) => (value === null ? [] : [`${playerName(player, tr)}: ${value}`]));
       const choices = values.map((value) => {
         const choice = button(String(value), "choice", () => {
           closeGame();
@@ -102,15 +118,19 @@ export function createDialogs({ t, lang, onResume }) {
         choice.disabled = !allowed.includes(value);
         return choice;
       });
-      gameDialog("bidDialog", tr("bidTitle"), [
-        el("p", {}, tr("bidPosition", { n: done.length + 1 })),
-        ...(headbandBidding(state) ? [el("p", { class: "note" }, tr("headbandNote"))] : []),
-        // No running total here (PRD 3.4): the player adds up the bids so far, the info panel keeps the sum.
-        el("p", { class: "bids-so-far" }, `${tr("bidsSoFar")}: ${done.join(", ") || tr("nobody")}`),
+      // In the forehead round the window stays small, so that the open cards and the bids at the seats can be
+      // seen (PRD 3.6); only the own dealer badge is hidden behind it.
+      const forehead = headbandBidding(state);
+      const intro = forehead ? [
+        ...(state.dealer === HUMAN ? [el("p", {}, tr("bidDealer"))] : []),
+        el("p", { class: "note" }, tr("headbandNote")),
+      ] : bidTable(state, tr);
+      gameDialog("bidDialog", forehead ? tr("bidTitle") : tr("bidTitleRound", { n: state.round }), [
+        ...intro,
         el("div", { class: "choices" }, ...choices),
         ...values.filter((value) => !allowed.includes(value))
           .map((value) => el("p", { class: "note" }, tr("blocked", { value, round: state.round }))),
-      ]);
+      ], forehead ? "" : "spread");
     }));
   }
 
@@ -220,7 +240,7 @@ export function createDialogs({ t, lang, onResume }) {
 
   /**
    * @param {Settings} settings the current ones
-   * @param {{ change: (changes: Partial<Settings>) => void, newGame: () => void, explain: (section: string) => void }} actions
+   * @param {{ change: (changes: Partial<Settings>) => void, explain: (section: string) => void }} actions
    */
   function settingsDialog(settings, actions) {
     const tr = t();
@@ -256,7 +276,7 @@ export function createDialogs({ t, lang, onResume }) {
     /** @param {"general" | "houseRules" | "bots"} name @param {HTMLElement[]} rows */
     const group = (name, ...rows) => el("section", { class: "group", "aria-labelledby": `group-${name}` },
       el("h3", { id: `group-${name}` }, tr(name)), ...rows);
-    const dialog = modal("settingsDialog", tr("settings"), [
+    modal("settingsDialog", tr("settings"), [
       group("general",
         select("rounds", tr("rounds"), ROUND_OPTIONS, String, settings.rounds,
           (v) => ({ rounds: /** @type {Settings["rounds"]} */ (Number(v)) })),
@@ -287,10 +307,6 @@ export function createDialogs({ t, lang, onResume }) {
           el("a", { href: "https://creativecommons.org/publicdomain/zero/1.0/", target: "_blank", rel: "noopener" }, "CC0 1.0"), ": ",
           el("a", { href: "https://www.me.uk/cards/", target: "_blank", rel: "noopener" }, "me.uk/cards")),
         el("p", {}, tr("creditsOwn"))),
-      el("div", { class: "buttons" }, button(tr("newGame"), "confirm", () => {
-        dismiss(dialog);
-        actions.newGame();
-      })),
       el("p", { class: "version" }, `Augur ${RELEASE} · Version ${APP_VERSION}`),
     ]);
   }
