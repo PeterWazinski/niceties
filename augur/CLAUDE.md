@@ -153,6 +153,16 @@ npm run bot-eval -- --help                 # Bot-Simulator (Phase 6)
 
 ## Was beißt
 
+- Vor einem neuen Branch `git fetch`: ein veraltetes `origin/main` führte zu einer doppelt vergebenen Version.
+- `[update-snapshots]`: die von CI committeten Baselines lösen keinen Lauf aus. Danach `git pull`, Bilder ansehen und
+  mit dem nächsten Push gegen sie vergleichen lassen.
+- Echtes Safari verwirft ungültiges CSS ganz (`justify-content: safe space-evenly`), Playwright-WebKit nahm es an.
+- Wackelige Tests mit `--repeat-each=30` nachstellen. So gefunden: WebKit startet den Bot-Worker selten ohne
+  Fehlermeldung nicht (PRD 4.2).
+- Ansehen auf iPad/iPhone vor dem Push: `node tests/e2e/server.js`, dann `http://<IP des Laptops>:4175/` im selben
+  WLAN (ohne Offline-Modus, da kein https).
+- Release-Tags klein (`augur-1.2`); der Tag `Augur-1.1` weicht davon ab.
+- `design/scribble.txt` sind die Notizen des Nutzers: nicht bearbeiten.
 - Service Worker: bei jeder Änderung an ausgelieferten Dateien `VERSION` in `sw.js` erhöhen, sonst
   behalten installierte iPad-Kopien die alte Version.
 - Übersprungene Tests sind verboten; Tests, die nur in bestimmten Playwright-Projekten sinnvoll sind
