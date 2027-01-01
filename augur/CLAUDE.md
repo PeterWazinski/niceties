@@ -16,9 +16,10 @@ auch hier.
 - **Referenzmaterial:** [design/reference/](design/reference/) (Screenshots der alten App; in Phase 0
   ergänzt um vollständige Aufnahmen, Bot-Vergleichswerte und Spielverläufe).
 
-## Stand (2026-12-24)
+## Stand (2026-12-27)
 
-**Release 1.0** (Version 6, 2026-12-25, Tag `augur-1.0`) ist ausgeliefert: Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,
+**Release 1.1** (Version 7, 2026-12-27: Bussard auch auf Kartenrückseite und App-Icon; davor Release 1.0,
+Version 6, 2026-12-25, Tag `augur-1.0`) ist ausgeliefert: Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,
 offline-fähige PWA) plus iPad hoch überarbeitet, iPhone quer und hoch, Bussard-Gestaltung in beiden Themen. Ausgeliefert
 unter <https://peterwazinski.github.io/niceties/augur/>. Auf iPhone (quer und hoch) und iPad vom
 Nutzer geprüft (2026-12-25). Offline und Bot-Tempo auf dem iPad in Ordnung, Layout abgenommen. Weiter geht es mit
@@ -42,7 +43,7 @@ Windows-Laptop in VS Code (`augur.code-workspace`) oder in der Claude-Sandbox; g
   schwarz, Herz und Karo rot; Vorgabe des Nutzers, das vierfarbige Blatt irritierte), Eckzeichen B/D/K/A
   (de) bzw. J/Q/K/A (en); Ass höchste. Zauberer und Narren mit **selbst gezeichnetem Hut** (Zaubererhut
   bzw. Narrenkappe, vom Nutzer ausgewählt) plus Farbsymbol, Buchstaben Z/N (de) bzw. W/J (en). Rückseite
-  selbst gestaltet. Alle fremden Ressourcen in `assets/LICENSES.md` und unter „Credits“ in den Einstellungen. Flaticon verworfen
+  selbst gestaltet (Bussard-Medaillon, wie das App-Icon). Alle fremden Ressourcen in `assets/LICENSES.md` und unter „Credits“ in den Einstellungen. Flaticon verworfen
   (Weitergabeverbot, öffentliches Repo); die PNGs der Python-App (Byron Knoll) werden nicht übernommen.
 
 ## Tests auf GitHub Actions (ab 2026-12-24)

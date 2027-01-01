@@ -1,7 +1,7 @@
 # Augur – Implementationsplan
 
-Setzt [augur-prd.md](augur-prd.md) um; „PRD 3.4“ verweist auf deren Abschnitte. Stand: **2026-12-25,
-Release 1.0 (Version 6)**. Die Phasen 0–13 von Release 1 und die Änderungen von Version 4 sind umgesetzt; ihr Verlauf steht in
+Setzt [augur-prd.md](augur-prd.md) um; „PRD 3.4“ verweist auf deren Abschnitte. Stand: **2026-12-27,
+Release 1.1 (Version 7)**. Die Phasen 0–13 von Release 1 und die Änderungen von Version 4 sind umgesetzt; ihr Verlauf steht in
 der Git-Historie (Commits `Augur: Phase N – …` und `Augur: v4 – …`). Diese Datei zeigt nur noch, was gilt und
 was offen ist.
 
@@ -151,10 +151,15 @@ Tisch Anfänger / Fortgeschritten / Experte / Fortgeschritten, 400 Partien:
 Änderungswünsche nach Release 1.0 kommen hierher (abgehakt, wenn erledigt) und, wo sich das Verhalten ändert,
 in die PRD.
 
-### Version 7 – Layout (Wünsche vom 2027-01-01)
+- [ ] **Release 1.1 (2026-12-27):** Homescreen-Icon und Kartenrückseite (z. B. die eigene verdeckte Karte in der
+      Stirnrunde) zeigten noch das Auge; jetzt das Bussard-Medaillon (`buzzardMedallion()` in `cardart.js`,
+      `tools/make-icons.mjs`, neue PNGs in `icons/`). `VERSION` 7, `RELEASE` 1.1. Unit-Test: Rückseite enthält den
+      Bussard-Pfad, gleich mit `assets/bussard/head.svg`. Baselines neu (Stirnrunde, Kartenblatt).
+
+### Version 8 – Layout (Wünsche vom 2027-01-01)
 
 Reihenfolge: erst Trumpffeld, Stirnrunde, Spielende und Titelzeile, dann Summe und Ansagefenster zusammen. `VERSION` und
-`APP_VERSION` auf 7.
+`APP_VERSION` auf 8.
 
 - [ ] **Trumpffeld** (PRD 5.1): iPad hoch, iPhone hoch und quer zeigen große Eckzeichen statt der Karte, auch
       für Zauberer und Narr. Tests in den Projekten `ipad-portrait`, `iphone`, `iphone-landscape`.

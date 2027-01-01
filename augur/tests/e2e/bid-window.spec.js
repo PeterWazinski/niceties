@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { address, assertLayout, playOn, stateOf, watchErrors } from "./helpers.js";
+import { address, assertLayout, findGame, playOn, stateOf, watchErrors } from "./helpers.js";
 
 // Runs in every project: the bid window, the trump display, the title bar and the end of a game (PRD 3.4–5.1).
 
@@ -53,6 +53,23 @@ test("the bid window is large, places the players as at the table and fits also 
   expect(errors).toEqual([]);
 });
 
+test("the parts of the bid window are spread over its height", async ({ page }) => {
+  await page.goto(address(5, "&rounds=10"));
+  await playOn(page, awaitingBid(2));
+  const { above, below, free } = await page.locator("#bidDialog").evaluate((dialog) => {
+    const window = dialog.getBoundingClientRect();
+    const parts = [...dialog.children].map((part) => part.getBoundingClientRect());
+    return {
+      above: parts[0].top - window.top,
+      below: window.bottom - parts.at(-1).bottom,
+      free: window.height - parts.reduce((sum, part) => sum + part.height, 0),
+    };
+  });
+  // No pile at the top with the rest of the window empty.
+  expect(Math.abs(above - below)).toBeLessThanOrEqual(12);
+  expect(below).toBeLessThanOrEqual(free / 2);
+});
+
 test("the bid window has no accessibility violations", async ({ page }) => {
   await page.goto(address(5, "&rounds=10"));
   await playOn(page, awaitingBid(3));
@@ -71,6 +88,35 @@ test("the trump is the whole card in landscape and its large corner on phones an
   await expect(page.locator("#trump .card-index")).toHaveAttribute("aria-label",
     await page.locator("#trump .card").getAttribute("aria-label"));
   await expect(page.locator("#trump .card-index b")).toHaveText(/^([2-9]|10|[BDKAZN])$/);
+});
+
+test("forehead round: phones show the large corners of the open cards, elsewhere the cards", async ({ page }) => {
+  await page.goto(address(5, "&rounds=3&headband=on"));
+  await page.locator("#bidDialog .choice:not(:disabled)").first().waitFor();
+  const { phone } = await layout(page);
+  await expect(page.locator(".seat-card")).toHaveCount(3);
+  for (const seatCard of await page.locator(".seat-card").all()) {
+    await expect(seatCard.locator(".card")).toBeVisible({ visible: !phone });
+    await expect(seatCard.locator(".card-index")).toBeVisible({ visible: phone });
+  }
+});
+
+test("forehead round: the window leaves the bids at the seats free, also for the dealer", async ({ page }) => {
+  for (const dealer of [false, true]) {
+    const wanted = (s) => s.round === 1 && s.phase === "BID" && (s.dealer === 0) === dealer
+      && (s.dealer + 1 + s.bids.filter((bid) => bid !== null).length) % 4 === 0
+      && s.bids.some((bid) => bid !== null);
+    const { seed } = findGame(wanted, { headband: true });
+    await page.goto(address(seed, "&rounds=3&headband=on"));
+    await playOn(page, wanted);
+    const window = await page.locator("#bidDialog").boundingBox();
+    for (const count of await page.locator(".seat:not(.seat-me) .count").all()) {
+      const box = await count.boundingBox();
+      const x = Math.min(window.x + window.width, box.x + box.width) - Math.max(window.x, box.x);
+      const y = Math.min(window.y + window.height, box.y + box.height) - Math.max(window.y, box.y);
+      expect(x > 1 && y > 1, `the window covers a bid (dealer: ${dealer})`).toBe(false);
+    }
+  }
 });
 
 test("new game has its own button next to the settings and asks first", async ({ page }) => {

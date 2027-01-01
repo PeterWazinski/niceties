@@ -20,8 +20,8 @@ Die Bilder der Zauberer und Narren und die Rückseite sind eigene Zeichnungen (`
 
 ## Bussard und Federn
 
-Eigene Zeichnungen (2026-12-23) für Version 4: [bussard/head.svg](bussard/head.svg) (Bussardkopf: Wappen,
-Wasserzeichen, Kopf am Spieler am Zug), [bussard/feather.svg](bussard/feather.svg) und
+Eigene Zeichnungen (2026-12-23): [bussard/head.svg](bussard/head.svg) (Bussardkopf: Wappen, Wasserzeichen,
+Kopf am Spieler am Zug; als Medaillon auch auf der Kartenrückseite und im App-Icon unter `icons/`), [bussard/feather.svg](bussard/feather.svg) und
 [bussard/feather-open.svg](bussard/feather-open.svg) (Stichanzeige).
 
 ## Symbole

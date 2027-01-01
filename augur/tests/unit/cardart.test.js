@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { backSvg, cardSvg, SUIT_COLORS } from "../../js/cardart.js";
+import fs from "node:fs";
+import { backSvg, BUZZARD_HEAD, cardSvg, SUIT_COLORS } from "../../js/cardart.js";
 import { cardId } from "../../js/cards.js";
 import { INDEX } from "../../js/cardart-data.js";
 
@@ -88,5 +89,15 @@ test("every file under assets/ is listed in LICENSES.md", () => {
   assert.equal(files.filter((name) => face.test(name)).length, 52);
   for (const name of files.filter((name) => !face.test(name))) {
     assert.ok(licenses.includes(name.split("/").pop()), name);
+  }
+});
+
+test("the card back shows the buzzard, drawn with the same path as assets/bussard/head.svg (PRD 5.4, 5.7)", () => {
+  const file = fs.readFileSync(new URL("../../assets/bussard/head.svg", import.meta.url), "utf8");
+  const path = /\sd="([^"]+)"/.exec(file)?.[1].split(/\s+/).filter(Boolean).join(" ");
+  assert.equal(BUZZARD_HEAD, path);
+  for (const theme of /** @type {const} */ (["navy", "darkgreen"])) {
+    assert.ok(backSvg(theme).includes(BUZZARD_HEAD), theme);
+    assert.doesNotMatch(backSvg(theme), /rotate\(/, "no rays of the old eye");
   }
 });

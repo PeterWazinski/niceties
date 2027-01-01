@@ -173,7 +173,7 @@ export function createView(onCard) {
       ...(bid === null ? [] : [bubble(bid - won, t)]),
       el("div", { class: "count", "aria-label": bid === null ? t("wonNoBid") : t("won", { won, bid }) },
         `${won} / ${bid ?? t("none")}`),
-      ...open.map((card) => el("div", { class: "seat-card" }, cardElement(card, lang, t))),
+      ...open.map((card) => el("div", { class: "seat-card" }, cardElement(card, lang, t), cardIndex(card, t))),
     );
   }
 

@@ -1,6 +1,6 @@
 # Augur – Product Requirements Document
 
-Stand: **Release 1.0** (Version 6) · 2026-12-25 · ausgeliefert unter <https://peterwazinski.github.io/niceties/augur/>
+Stand: **Release 1.1** (Version 7) · 2026-12-27 · ausgeliefert unter <https://peterwazinski.github.io/niceties/augur/>
 
 Augur ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Statisches HTML, CSS und
 ES-Module ohne Server, offline-fähig, installierbar als Homescreen-App. Entstanden als Re-Engineering der
@@ -123,7 +123,7 @@ kleiner Pokal (eigene Zeichnung in der Linienfarbe des Themas).
 | | Bot-Tempo | langsam / normal / schnell (2 / 1 / 0,4 s je Zug) | normal |
 
 Regeländerungen gelten ab dem nächsten Spiel; Thema, Sprache und Tempo sofort. Darunter „Credits“ (8) und
-klein Release und Version („Augur 1.0 · Version 6“; `RELEASE` und `APP_VERSION` in `config.js`, die
+klein Release und Version („Augur 1.1 · Version 7“; `RELEASE` und `APP_VERSION` in `config.js`, die
 Version = `VERSION` in `sw.js`). Mit Maus ist die Schrift in Einstellungen und
 Regeln etwas kleiner.
 
@@ -216,7 +216,8 @@ Neuronale Verfahren sind eine Option für später (9).
   Trumpf, angespielte Farbe.
 - **Trumpfanzeige:** im Querformat (iPad, Desktop) die ganze Karte. Im iPad-Hochformat und auf dem iPhone (hoch
   und quer) statt des Kartenbilds ein eigenes Feld mit den großen Eckzeichen der linken oberen Ecke: Wert und
-  Farbsymbol, bei Zauberer und Narr Z/N bzw. W/J.
+  Farbsymbol, bei Zauberer und Narr Z/N bzw. W/J. Auf dem iPhone zeigen
+  in der Stirnrunde auch die offenen Karten der Bots dieses Feld.
 - **Tisch:** Stich in der Mitte über dem Bussard-Wasserzeichen; Bots links, oben, rechts, der Mensch unten.
   Am Spieler am Zug ein kleiner Bussardkopf, der Platz ist hervorgehoben.
 - **Stichanzeige je Spieler:** im Querformat Federn (Umriss = offen, gefüllt = gewonnen, grün bei genau
@@ -284,7 +285,7 @@ Dunkelgrün für kleine Schrift zu schwach und wird nur für Linien und große S
   dunkler (`#17377A`). Eckzeichen B/D/K/A (de) bzw. J/Q/K/A (en) als eigene Pfade.
 - **Zauberer und Narren:** eigene Zeichnungen, Zaubererhut bzw. Narrenkappe mit Farbsymbol; Buchstaben Z/N (de)
   bzw. W/J (en).
-- **Rückseite:** eigenes Motiv (Auge mit Strahlenkranz, Gold auf Nachtblau).
+- **Rückseite:** Bussard-Medaillon (5.7) auf Rautengitter, Linien in Gold, Grund Nachtblau bzw. Dunkelgrün je Thema.
 - Jede Figuren- und Sonderkarte hat ein Bild. Erzeugt von `js/cardart.js` aus `js/cardart-data.js`.
 
 ### 5.5 Sprache
@@ -308,7 +309,10 @@ sichtbarer Text im Code außer über Schlüssel.
 Leitidee: Ein Augur deutet den Vogelflug. In beiden Farbthemen:
 
 - **Bussardkopf** (eigene Zeichnung, `assets/bussard/head.svg`, Profil mit Hakenschnabel und strengem Blick) als
-  Wappen vor „Augur“, als Wasserzeichen hinter dem Stich (12 % Deckkraft) und klein am Namen des Spielers am Zug.
+  Wappen vor „Augur“, als Wasserzeichen hinter dem Stich (12 % Deckkraft), klein am Namen des Spielers am Zug,
+  als Medaillon (Kreis, Kopf darin angeschnitten) auf der Kartenrückseite und im App-Icon (Homescreen). Pfad
+  einmal in `assets/bussard/head.svg` und als `BUZZARD_HEAD` in `js/cardart.js` (Unit-Test prüft Gleichheit);
+  Icons erzeugt `tools/make-icons.mjs`.
 - **Federn** (`feather.svg`, `feather-open.svg`) als Stichanzeige (5.1).
 - Alle Motive sind CSS-Masken in der Linienfarbe des Themas (`--line`), mit `-webkit-mask` für Safari.
 - **Schrift:** Titel, Runde, Namen und „Spielstand“ in Cormorant SC Bold (SIL OFL, mit ausgeliefert,

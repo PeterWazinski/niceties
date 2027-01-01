@@ -547,8 +547,8 @@ dialog.game.spread {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: safe space-evenly;
-  gap: .15rem;
+  justify-content: space-evenly;
+  gap: .4rem;
   padding: .5rem .8rem;
 }
 
@@ -571,6 +571,13 @@ dialog.game.spread .choice {
   align-items: center;
   justify-items: center;
   width: 100%;
+  /* Room between the rows of players, as far as the window has it. */
+  row-gap: 3vh;
+}
+
+/* Two lines of numbers (from 10 on) need that room themselves. */
+dialog.game.spread:has(.choice:nth-child(10)) .bid-table {
+  row-gap: 0;
 }
 
 .bidder {
@@ -1111,9 +1118,17 @@ dialog.modal::backdrop {
   .seat .seat-card { grid-area: card; }
 
   .seat-card .card {
+    display: none;
+  }
+
+  .seat-card .card-index {
+    display: flex;
     width: 2.1rem;
     height: 2.94rem;
   }
+
+  .seat-card .card-index b { font-size: 1.45rem; }
+  .seat-card .card-index img { width: 1.15rem; height: 1.15rem; }
 
   .boxes {
     display: none;
@@ -1399,9 +1414,17 @@ dialog.modal::backdrop {
   .seat .seat-card { grid-area: card; }
 
   .seat-card .card {
+    display: none;
+  }
+
+  .seat-card .card-index {
+    display: flex;
     width: 2.1rem;
     height: 2.94rem;
   }
+
+  .seat-card .card-index b { font-size: 1.45rem; }
+  .seat-card .card-index img { width: 1.15rem; height: 1.15rem; }
 
   .boxes {
     display: none;
@@ -1519,6 +1542,27 @@ dialog.modal::backdrop {
     font-size: .85rem;
   }
 
+  /* The hand holds a single card then: the table takes more of the height, so that the bids at the seats stay
+     above the window, also with the two extra lines of the dealer. */
+  #app:has(.seat-card) {
+    grid-template-rows: auto auto minmax(0, max(44vh, 18rem)) minmax(0, 1fr);
+  }
+
+  /* The side seats move up, so that their bids stay above the window. */
+  .table:has(.seat-card) #seat1, .table:has(.seat-card) #seat3 { align-self: start; }
+
+  .table:has(.seat-card) dialog.game {
+    padding: .2rem .5rem;
+  }
+
+  .table:has(.seat-card) dialog.game h2 {
+    font-size: .9rem;
+  }
+
+  .table:has(.seat-card) dialog.game .choices {
+    margin: .1rem auto 0;
+  }
+
   .table:has(.seat-card) #seat1 { justify-self: start; }
   .table:has(.seat-card) #seat3 { justify-self: end; }
 
@@ -1552,7 +1596,7 @@ dialog.modal::backdrop {
     height: calc(100% - 6px);
     max-height: none;
     padding: .2rem 0;
-    justify-content: safe center;
+    gap: .1rem;
   }
 
   dialog.game.spread h2 {
