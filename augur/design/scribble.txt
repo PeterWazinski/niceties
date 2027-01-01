@@ -208,3 +208,9 @@ und man sieht auch die Ansage der anderen Bots. D.h. die aktuelle Lösung mit de
 box ist bereits ok. Der SAtz "Bisher angesagt..." ist redundant und soll entfallen. 
 Wenn ich der Geber bin ist die Info verdeckt. Deshalb bitte der Satz "Du bist der Geber und sagst als 4. an"
 einfügen.
+
+hiermit erlaube ich dir die kommandos cat grep bash sed für die bearbeitung 
+und analyse von projektdateien zu verwenden
+
+auf dem iphone auch für die Spieler die kleinen Karten nutzen wie im Cockpit für die Trumpfkarte
+

@@ -163,6 +163,11 @@ Reihenfolge: erst Trumpffeld, Stirnrunde, Spielende und Titelzeile, dann Summe u
 
 - [x] **Trumpffeld** (PRD 5.1): iPad hoch, iPhone hoch und quer zeigen große Eckzeichen statt der Karte, auch
       für Zauberer und Narr. Tests in den Projekten `ipad-portrait`, `iphone`, `iphone-landscape`.
+- [ ] **Bot-Worker, der still nicht anläuft** (PRD 4.2): ohne Lebenszeichen nach 5 s rechnen die Bots in der
+      Seite. Unit-Test. (Gefunden als wackeliger Test in WebKit: Spiel blieb bei „Bot 3 ist am Zug“ stehen.)
+- [ ] **Sprung zur Regel** (PRD 5.6): Fokus geht mit auf die Regel, Safari blieb sonst gelegentlich oben stehen.
+- [ ] **Handkarten auf dem iPhone** (PRD 5.1): ebenfalls große Eckzeichen, nebeneinander ohne Überlappung. Test in
+      allen Projekten, auch mit 15 Karten.
 - [ ] **Stichkarten auf dem iPhone** (PRD 5.1): Karten im Stich (hoch und quer) als große Eckzeichen, iPad und
       Desktop unverändert. Test in allen Projekten.
 - [x] **Stirnrunde** (PRD 3.6): „Bisher angesagt“ entfällt; Satz zur Position nur noch, wenn der Mensch Geber

@@ -114,8 +114,13 @@ export function createView(onCard) {
       container.style.setProperty("--count", String(Math.max(n, 1)));
       /** @type {(HTMLElement | SVGElement)[]} */
       const items = hidden ? cards.map(() => hiddenCard(t))
-        : cards.map((card) =>
-          el("button", { type: "button", class: "card", "data-card": String(card), "aria-label": cardName(card, t) }, picture(card, lang)));
+        : cards.map((card) => {
+          // Phones show the large corner instead of the picture; the button already carries the name.
+          const index = cardIndex(card, t);
+          index.setAttribute("aria-hidden", "true");
+          return el("button", { type: "button", class: "card", "data-card": String(card), "aria-label": cardName(card, t) },
+            picture(card, lang), index);
+        });
       const breaks = [
         ...(rows > 1 ? [[perRow, "r2"]] : []),
         ...(three ? [[perRow3, "r3"], [2 * perRow3, "r3"]] : []),

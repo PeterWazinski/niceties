@@ -1170,12 +1170,12 @@ dialog.modal::backdrop {
   .trick.to0 .slot > * { transform: translateY(3rem); }
   .trick.to2 .slot > * { transform: translateY(-3rem); }
 
-  /* One row; the cards overlap more the more there are. */
+  /* One row, side by side: the cards get narrower the more there are. */
   .hand {
     container-type: inline-size;
     min-height: 0;
     padding-top: .5rem;
-    --cw: min(4.2rem, calc((100cqw + (var(--count) - 1) * 1.1rem) / var(--count)));
+    --cw: min(4.2rem, calc((100cqw - (var(--count) - 1) * .2rem) / var(--count)));
   }
 
   .hand .card {
@@ -1184,7 +1184,7 @@ dialog.modal::backdrop {
   }
 
   .hand .card:not(:first-child) {
-    margin-left: -1.1rem;
+    margin-left: .2rem;
   }
 
   .hand .card.playable {
@@ -1472,7 +1472,7 @@ dialog.modal::backdrop {
   .trick.to0 .slot > * { transform: translateY(3rem); }
   .trick.to2 .slot > * { transform: translateY(-3rem); }
 
-  /* Two rows up to 10 cards, three from 11 on; each row overlaps the one above by a quarter card width. */
+  /* Two rows up to 10 cards, three from 11 on; the cards lie side by side. */
   .hand {
     container-type: size;
     min-height: 0;
@@ -1480,19 +1480,18 @@ dialog.modal::backdrop {
     flex-wrap: wrap;
     align-items: flex-start;
     align-content: flex-start;
-    --ov: .8rem;
-    --cw: min(5.6rem,
-      calc((100cqw + (var(--per-row-phone) - 1) * var(--ov)) / var(--per-row-phone)),
-      calc((100cqh - .8rem) / (var(--rows-phone) * 1.4 - (var(--rows-phone) - 1) * .25)));
+    --cw: min(4.6rem,
+      calc((100cqw - (var(--per-row-phone) - 1) * .3rem) / var(--per-row-phone)),
+      calc((100cqh - .6rem - var(--rows-phone) * .45rem) / var(--rows-phone) / 1.25));
   }
 
   .hand .card {
     width: var(--cw);
-    height: calc(var(--cw) * 1.4);
+    height: calc(var(--cw) * 1.25);
   }
 
   .hand .card:not(:first-child) {
-    margin-left: calc(-1 * var(--ov));
+    margin-left: .3rem;
   }
 
   .hand:not(.three) .row-break.r2,
@@ -1509,7 +1508,7 @@ dialog.modal::backdrop {
 
   .hand:not(.three) .row-break.r2 ~ .card,
   .hand.three .row-break.r3 ~ .card {
-    margin-top: calc(var(--cw) * -.25);
+    margin-top: .45rem;
   }
 
   .hand .card.playable {
@@ -1658,6 +1657,17 @@ dialog.modal::backdrop {
   dialog.game.spread .choices {
     gap: 0;
   }
+}
+
+/* Phones: the own cards show their large corners, like the cards on the table (PRD 5.1). */
+@media (orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-width: 699px) {
+  .hand button.card { padding: 0; background: #fff; }
+  .hand button.card > img { display: none; }
+  .hand .card .card-index { display: flex; width: 100%; height: 100%; }
+  .hand .card .card-index b { font-size: 2rem; }
+  .hand .card .card-index img { width: 1.6rem; height: 1.6rem; }
+  .hand .card.dim .card-index { filter: brightness(.55); }
+  .hand .card.dim .card-index img { filter: none; }
 }
 
 /* Short iPhones in portrait (iPhone SE, Safari with bars): smaller trick cards, so that the cross fits. */

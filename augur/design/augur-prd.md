@@ -148,7 +148,8 @@ stehen als Daten in `js/bots/profiles.js` und lassen sich ohne Code-Änderung an
 | `play.timeLimitMs` | Schutz vor Ausreißern auf langsamen Geräten (2 s) |
 | `trump.method` | Trumpfwahl als Geber |
 
-Die Suche läuft in einem Web Worker; lädt der Worker nicht (offline in WebKit beobachtet), rechnet
+Die Suche läuft in einem Web Worker; lädt der Worker nicht (offline in WebKit beobachtet) oder meldet er sich
+nach dem Start 5 s lang nicht (in WebKit läuft er selten ohne jede Fehlermeldung nicht an), rechnet
 `bot-client.js` im Seiten-Thread weiter. Bots sehen nur ihre eigene Sicht (`bots/view.js`); ihr Zufall wird je
 Entscheidung aus Spiel-Seed und Stellung abgeleitet (reproduzierbar, auch nach dem Laden).
 
@@ -217,8 +218,9 @@ Neuronale Verfahren sind eine Option für später (9).
 - **Trumpfanzeige:** im Querformat (iPad, Desktop) die ganze Karte. Im iPad-Hochformat und auf dem iPhone (hoch
   und quer) statt des Kartenbilds ein eigenes Feld mit den großen Eckzeichen der linken oberen Ecke: Wert und
   Farbsymbol, bei Zauberer und Narr Z/N bzw. W/J. Auf dem iPhone zeigen
-  in der Stirnrunde auch die offenen Karten der Bots und in allen Runden die Karten im Stich auf dem Tisch dieses Feld
-  (iPad und Desktop: die ganze Karte).
+  in der Stirnrunde auch die offenen Karten der Bots und in allen Runden die Karten im Stich auf dem Tisch und die
+  eigenen Handkarten dieses Feld; die Handkarten liegen dort ohne Überlappung nebeneinander (iPad und Desktop: die
+  ganze Karte).
 - **Tisch:** Stich in der Mitte über dem Bussard-Wasserzeichen; Bots links, oben, rechts, der Mensch unten.
   Am Spieler am Zug ein kleiner Bussardkopf, der Platz ist hervorgehoben.
 - **Stichanzeige je Spieler:** im Querformat Federn (Umriss = offen, gefüllt = gewonnen, grün bei genau
@@ -241,7 +243,7 @@ Rundeninfo links bzw. oben, Spielstand rechts bzw. als Zeile. Größen skalieren
 |---|---|---|
 | **Querformat** (iPad, Desktop) | Standard | Rundeninfo links, Tisch Mitte, Spielstand rechts; Hand in einer Reihe, bis 15 Karten überlappend |
 | **iPad hoch** | `orientation: portrait` und Breite ≥ 700 px | eine Info-Zeile (Runde/Status, Trumpf als Eckfeld, Bedienfarbe, Spielstand-Zeile); Tisch 42 % der Höhe, Stich als kompaktes Kreuz; Hand ab 6 Karten in **zwei Reihen** |
-| **iPhone quer** | `orientation: landscape` und Höhe < 500 px | Info-Zeile mit den Knöpfen, Titel nur für Screenreader; kompakter Tisch mit Namensschildern und Info-Blasen; Hand in einer Reihe; Rundenergebnis über dem ganzen Tisch |
+| **iPhone quer** | `orientation: landscape` und Höhe < 500 px | Info-Zeile mit den Knöpfen, Titel nur für Screenreader; kompakter Tisch mit Namensschildern und Info-Blasen; Hand in einer Reihe ohne Überlappung; Rundenergebnis über dem ganzen Tisch |
 | **iPhone hoch** | `orientation: portrait` und Breite < 700 px | Titelzeile mit Knöpfen; Info-Block (Runde/Status, Trumpf, Bedienfarbe, darunter die Spielstand-Zeile); Tisch ein Drittel der Höhe (mindestens 13,5rem) mit Namensschildern, Info-Blasen und Stich als Kreuz; Hand bis 10 Karten in **zwei**, ab 11 Karten in **drei Reihen**. Ansage-, Trumpf- und Rundenfenster liegen über dem Tisch (die Hand bleibt sichtbar); Spielstand, Stichübersicht, Regeln und Einstellungen kommen als Blatt von unten |
 
 Kartenbreiten werden in CSS aus Platz und Kartenzahl berechnet (`view.js` setzt `--count`, `--rows`,
@@ -250,10 +252,10 @@ Kartenbreiten werden in CSS aus Platz und Kartenzahl berechnet (`view.js` setzt 
 - **iPad hoch:** `min(9.6rem, (100cqw + (n−1)·1rem)/n, (100cqh − 1.2rem)/(1,4·r − 0,25·(r−1)))` mit n Karten je
   Reihe und r Reihen; die zweite Reihe überlappt die erste um ¼ Kartenbreite. Bei 820 px Breite: bis 10 Karten
   150 px, 15 Karten (8 + 7) etwa 100 px.
-- **iPhone quer:** `min(4.2rem, (100cqw + (n−1)·1.1rem)/n)`, etwa 50–56 px breit; 15 Karten passen in eine Reihe.
-- **iPhone hoch:** wie iPad hoch mit Obergrenze 5.6rem, 0.8rem Überlappung und eigener Reihenzahl
-  (`--rows-phone`, `--per-row-phone`; Umbrüche `.row-break.r2` bzw. `.r3`, Klasse `three` ab 11 Karten). Bei
-  390 × 664: 10 Karten etwa 70 px, 15 Karten (5 + 5 + 5) etwa 57 px breit.
+- **iPhone quer:** `min(4.2rem, (100cqw − (n−1)·0.2rem)/n)`, ohne Überlappung; 15 Karten passen in eine Reihe.
+- **iPhone hoch:** `min(4.6rem, (100cqw − (n−1)·0.3rem)/n, (100cqh − 0.6rem − r·0.45rem)/r/1,25)`, ohne
+  Überlappung, Höhe 1,25 × Breite, eigene Reihenzahl (`--rows-phone`, `--per-row-phone`; Umbrüche
+  `.row-break.r2` bzw. `.r3`, Klasse `three` ab 11 Karten).
 
 iPhone, Mindestgrößen: Grundschrift 12–15 px, Beschriftungen, Statuszeile, Geber-Abzeichen und Info-Blasen
 mindestens 10 px, Knöpfe mindestens 44 × 44 px. Quer: bis 720 px Breite stehen die Beschriftungen zweizeilig;

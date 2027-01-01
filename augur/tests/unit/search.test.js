@@ -199,6 +199,23 @@ test("without a worker the client runs the bot directly", async () => {
   assert.equal(await client.decide("card", DUMP_WIZARD, searcher("B", 100), 1), Z);
 });
 
+test("a worker that never reports is given up and the bot runs directly", async () => {
+  let terminated = 0;
+  const real = globalThis.Worker;
+  globalThis.Worker = /** @type {any} */ (class {
+    addEventListener() {}
+    postMessage() {}
+    terminate() { terminated++; }
+  });
+  try {
+    const client = createBotClient({ useWorker: true, startTimeout: 20 });
+    assert.equal(await client.decide("card", DUMP_WIZARD, searcher("B", 100), 1), Z);
+    assert.equal(terminated, 1);
+  } finally {
+    globalThis.Worker = real;
+  }
+});
+
 test("the client keeps a decision back for the set bot speed", async () => {
   const client = createBotClient({ useWorker: false, delay: () => 80 });
   const start = performance.now();

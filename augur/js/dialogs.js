@@ -342,7 +342,13 @@ export function createDialogs({ t, lang, onResume }) {
       el("p", { class: "note" }, tr("activeNote")));
     const dialog = modal("helpDialog", tr("rules"), [summary, contents, el("div", { lang: lang() }, ...sections)]);
     // Safari needs the dialog laid out before it can scroll in it.
-    if (jumpTo) requestAnimationFrame(() => dialog.querySelector(`#rules-${jumpTo}`)?.scrollIntoView());
+    // The focus goes to the rule as well: Safari may otherwise scroll back to the focused close button.
+    if (jumpTo) requestAnimationFrame(() => {
+      const rule = /** @type {HTMLElement | null} */ (dialog.querySelector(`#rules-${jumpTo}`));
+      rule?.setAttribute("tabindex", "-1");
+      rule?.focus({ preventScroll: true });
+      rule?.scrollIntoView();
+    });
   }
 
   return {

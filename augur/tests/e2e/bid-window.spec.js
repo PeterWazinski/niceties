@@ -166,3 +166,28 @@ test("the cards of the trick: large corners on phones, the whole cards elsewhere
     expect(Math.abs(inner.height - outer.height)).toBeLessThanOrEqual(1);
   }
 });
+
+test("the own cards: large corners side by side on phones, the pictures elsewhere", async ({ page }) => {
+  test.setTimeout(150000);
+  await page.goto(address(5, "&rounds=15"));
+  for (const round of [4, 15]) {
+    await playOn(page, awaitingBid(round));
+    const { phone } = await layout(page);
+    const cards = page.locator("#hand button.card");
+    await expect(cards).toHaveCount(round);
+    await expect(cards.first().locator("> img")).toBeVisible({ visible: !phone });
+    await expect(cards.first().locator(".card-index")).toBeVisible({ visible: phone });
+    if (!phone) continue;
+    const boxes = await cards.evaluateAll((all) => all.map((card) => card.getBoundingClientRect().toJSON()));
+    for (const [i, a] of boxes.entries()) {
+      expect(a.left).toBeGreaterThanOrEqual(0);
+      expect(a.right).toBeLessThanOrEqual(page.viewportSize().width);
+      expect(a.bottom).toBeLessThanOrEqual(page.viewportSize().height);
+      for (const b of boxes.slice(i + 1)) {
+        const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        expect(x > 1 && y > 1, `cards overlap in round ${round}`).toBe(false);
+      }
+    }
+  }
+});

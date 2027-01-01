@@ -79,7 +79,7 @@ test("switching the language changes the texts, the rules and the letters of wiz
   await page.goto(address(seed, "&rounds=3"));
   await playOn(page, (s) => s.round === state.round && s.phase === "BID" && s.bids[0] === null);
 
-  const image = page.locator(`#hand button[data-card="${wizard}"] img`);
+  const image = page.locator(`#hand button[data-card="${wizard}"] > img`);
   const visible = () => page.locator("body").innerText();
   const german = ["Runde", "Deine Ansage", "Trumpf", "Angespielte Farbe", "Geber", "Anfänger"];
   for (const word of german) expect(await visible()).toContain(word);
