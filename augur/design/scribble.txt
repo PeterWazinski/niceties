@@ -214,3 +214,4 @@ und analyse von projektdateien zu verwenden
 
 auf dem iphone auch für die Spieler die kleinen Karten nutzen wie im Cockpit für die Trumpfkarte
 
+until r=$(curl -s "https://api.github.com/repos/PeterWazinski/niceties/actions/runs?branch=augur-v7&per_page=1") && echo "$r" | grep -q '"head_sha": *"8c10073' && echo "$r" | grep -q '"status": *"completed"'; do sleep 60; done; echo "$r" | grep -E '"(status|conclusion|head_sha)":' | head -3
