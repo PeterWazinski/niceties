@@ -1,7 +1,7 @@
 # Augur – Implementationsplan
 
-Setzt [augur-prd.md](augur-prd.md) um; „PRD 3.4“ verweist auf deren Abschnitte. Stand: **2026-12-27,
-Release 1.1 (Version 7)**. Die Phasen 0–13 von Release 1 und die Änderungen von Version 4 sind umgesetzt; ihr Verlauf steht in
+Setzt [augur-prd.md](augur-prd.md) um; „PRD 3.4“ verweist auf deren Abschnitte. Stand: **2027-01-01,
+Release 1.2 (Version 9)**. Die Phasen 0–13 von Release 1 und die Änderungen von Version 4 sind umgesetzt; ihr Verlauf steht in
 der Git-Historie (Commits `Augur: Phase N – …` und `Augur: v4 – …`). Diese Datei zeigt nur noch, was gilt und
 was offen ist.
 
@@ -151,7 +151,7 @@ Tisch Anfänger / Fortgeschritten / Experte / Fortgeschritten, 400 Partien:
 Änderungswünsche nach Release 1.0 kommen hierher (abgehakt, wenn erledigt) und, wo sich das Verhalten ändert,
 in die PRD.
 
-- [ ] **Release 1.1 (2026-12-27):** Homescreen-Icon und Kartenrückseite (z. B. die eigene verdeckte Karte in der
+- [x] **Release 1.1 (2026-12-27):** Homescreen-Icon und Kartenrückseite (z. B. die eigene verdeckte Karte in der
       Stirnrunde) zeigten noch das Auge; jetzt das Bussard-Medaillon (`buzzardMedallion()` in `cardart.js`,
       `tools/make-icons.mjs`, neue PNGs in `icons/`). `VERSION` 7, `RELEASE` 1.1. Unit-Test: Rückseite enthält den
       Bussard-Pfad, gleich mit `assets/bussard/head.svg`. Baselines neu (Stirnrunde, Kartenblatt).
@@ -182,3 +182,7 @@ Reihenfolge: erst Trumpffeld, Stirnrunde, Spielende und Titelzeile, dann Summe u
       mindestens 44 px), axe.
 - [x] Bestehende Tests zum Ansagefenster anpassen, Hilfe-Texte auf Hinweise zur Summe prüfen, neue
       Screenshot-Baselines ansehen.
+
+### Release 1.2 (2027-01-01)
+
+- [x] `RELEASE` 1.2, `VERSION` 9; Version 8 damit als Release, Tag `augur-1.2`.

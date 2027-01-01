@@ -1,6 +1,6 @@
 # Augur – Product Requirements Document
 
-Stand: **Release 1.1** (Version 7) · 2026-12-27 · ausgeliefert unter <https://peterwazinski.github.io/niceties/augur/>
+Stand: **Release 1.2** (Version 9) · 2027-01-01 · ausgeliefert unter <https://peterwazinski.github.io/niceties/augur/>
 
 Augur ist ein Stichspiel mit Vorhersage für den Browser: ein Mensch gegen drei Bots. Statisches HTML, CSS und
 ES-Module ohne Server, offline-fähig, installierbar als Homescreen-App. Entstanden als Re-Engineering der
@@ -123,7 +123,7 @@ kleiner Pokal (eigene Zeichnung in der Linienfarbe des Themas).
 | | Bot-Tempo | langsam / normal / schnell (2 / 1 / 0,4 s je Zug) | normal |
 
 Regeländerungen gelten ab dem nächsten Spiel; Thema, Sprache und Tempo sofort. Darunter „Credits“ (8) und
-klein Release und Version („Augur 1.1 · Version 7“; `RELEASE` und `APP_VERSION` in `config.js`, die
+klein Release und Version („Augur 1.2 · Version 9“; `RELEASE` und `APP_VERSION` in `config.js`, die
 Version = `VERSION` in `sw.js`). Mit Maus ist die Schrift in Einstellungen und
 Regeln etwas kleiner.
 

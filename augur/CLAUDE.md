@@ -18,12 +18,12 @@ auch hier.
 
 ## Stand (2027-01-01)
 
-**Version 8** (2027-01-01): große Eckzeichen auf dem iPhone (Trumpf, Handkarten, Stich), im iPad-Hochformat beim
+**Release 1.2** (Version 9, 2027-01-01, Tag `augur-1.2`) ist ausgeliefert. Neu gegenüber 1.1: große Eckzeichen auf dem iPhone (Trumpf, Handkarten, Stich), im iPad-Hochformat beim
 Trumpf; neues Ansagefenster wie am Tisch; Knopf „Neues Spiel“ in der Titelzeile; Pokale am Spielende; Bots rechnen
-in der Seite, falls der Worker nicht anläuft. Auf dem iPhone vom Nutzer angesehen. `RELEASE` bleibt 1.1.
+in der Seite, falls der Worker nicht anläuft. Auf dem iPhone vom Nutzer angesehen.
 
 **Release 1.1** (Version 7, 2026-12-27: Bussard auch auf Kartenrückseite und App-Icon; davor Release 1.0,
-Version 6, 2026-12-25, Tag `augur-1.0`) ist ausgeliefert: Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,
+Version 6, 2026-12-25, Tag `augur-1.0`): Release-1-Umfang (Regeln, Bots in drei Stufen, Karten, Dialoge, Stirnrunde,
 offline-fähige PWA) plus iPad hoch überarbeitet, iPhone quer und hoch, Bussard-Gestaltung in beiden Themen. Ausgeliefert
 unter <https://peterwazinski.github.io/niceties/augur/>. Auf iPhone (quer und hoch) und iPad vom
 Nutzer geprüft (2026-12-25). Offline und Bot-Tempo auf dem iPad in Ordnung, Layout abgenommen. Weiter geht es mit
