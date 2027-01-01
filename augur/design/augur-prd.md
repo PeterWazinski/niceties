@@ -217,7 +217,8 @@ Neuronale Verfahren sind eine Option für später (9).
 - **Trumpfanzeige:** im Querformat (iPad, Desktop) die ganze Karte. Im iPad-Hochformat und auf dem iPhone (hoch
   und quer) statt des Kartenbilds ein eigenes Feld mit den großen Eckzeichen der linken oberen Ecke: Wert und
   Farbsymbol, bei Zauberer und Narr Z/N bzw. W/J. Auf dem iPhone zeigen
-  in der Stirnrunde auch die offenen Karten der Bots dieses Feld.
+  in der Stirnrunde auch die offenen Karten der Bots und in allen Runden die Karten im Stich auf dem Tisch dieses Feld
+  (iPad und Desktop: die ganze Karte).
 - **Tisch:** Stich in der Mitte über dem Bussard-Wasserzeichen; Bots links, oben, rechts, der Mensch unten.
   Am Spieler am Zug ein kleiner Bussardkopf, der Platz ist hervorgehoben.
 - **Stichanzeige je Spieler:** im Querformat Federn (Umriss = offen, gefüllt = gewonnen, grün bei genau

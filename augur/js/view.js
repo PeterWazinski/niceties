@@ -145,7 +145,7 @@ export function createView(onCard) {
       const key = card === undefined ? "" : `${lang}${card}`;
       if (slot.dataset.key === key) return; // no second animation for a card that is already there
       slot.dataset.key = key;
-      slot.replaceChildren(...(card === undefined ? [] : [cardElement(card, lang, t)]));
+      slot.replaceChildren(...(card === undefined ? [] : [cardElement(card, lang, t), cardIndex(card, t)]));
     });
   }
 

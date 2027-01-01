@@ -149,3 +149,20 @@ test("the end of a game has a cup on each side of its title", async ({ page }) =
   expect(cups).toEqual([[true, true], [true, true]]);
   await expect(page.locator("#gameOverDialog button")).toHaveText(["Neues Spiel"]);
 });
+
+test("the cards of the trick: large corners on phones, the whole cards elsewhere", async ({ page }) => {
+  await page.goto(address(5, "&rounds=10"));
+  await playOn(page, (state) => state.round === 3 && state.phase === "PLAY" && state.trick.length > 0);
+  const { phone } = await layout(page);
+  const { trick } = await stateOf(page);
+  await expect(page.locator("#trick .card")).toHaveCount(trick.length);
+  for (const slot of await page.locator("#trick .slot:has(.card)").all()) {
+    await expect(slot.locator(".card")).toBeVisible({ visible: !phone });
+    await expect(slot.locator(".card-index")).toBeVisible({ visible: phone });
+    if (!phone) continue;
+    await expect(slot.locator(".card-index")).toHaveAttribute("aria-label", await slot.locator(".card").getAttribute("aria-label"));
+    const [outer, inner] = await Promise.all([slot.boundingBox(), slot.locator(".card-index").boundingBox()]);
+    expect(Math.abs(inner.width - outer.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(inner.height - outer.height)).toBeLessThanOrEqual(1);
+  }
+});
